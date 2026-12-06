@@ -1,1 +1,0 @@
-// HistoryManager.h

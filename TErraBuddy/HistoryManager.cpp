@@ -1,1 +1,0 @@
-// HistoryManager.cpp

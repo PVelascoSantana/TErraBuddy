@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "id": 5,
+  "slug": "snake_plant",
+  "name": "Sansevieria",
+  "scientific_name": "Dracaena trifasciata",
+  "provisional": true,
+  "identification_confirmed": null,
+  "temperature": {
+    "critical_min": {
+      "value": 13,
+      "confidence": "M"
+    },
+    "optimal_min": {
+      "value": 18,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 28,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": 38,
+      "confidence": "B"
+    }
+  },
+  "soil_moisture": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 10,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 35,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": 75,
+      "confidence": "B"
+    }
+  },
+  "light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 1000,
+      "confidence": "M"
+    },
+    "optimal_max": {
+      "value": 10000,
+      "confidence": "M"
+    },
+    "critical_max": {
+      "value": null,
+      "confidence": "ND"
+    }
+  },
+  "daily_light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 12000,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 120000,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": null,
+      "confidence": "ND"
+    }
+  },
+  "persistence": {
+    "temperature": {
+      "critical_min": {
+        "value": 120,
+        "confidence": "B"
+      },
+      "optimal_min": {
+        "value": 7200,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 120,
+        "confidence": "B"
+      }
+    },
+    "soil_moisture": {
+      "critical_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_min": {
+        "value": 604800,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 43200,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 14400,
+        "confidence": "B"
+      }
+    },
+    "light": {
+      "critical_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 300,
+        "confidence": "B"
+      }
+    },
+    "daily_light": {
+      "below_optimal_days": {
+        "value": 3,
+        "confidence": "B"
+      },
+      "above_optimal_days": {
+        "value": 2,
+        "confidence": "B"
+      }
+    }
+  },
+  "sources": {
+    "temperature": [
+      {
+        "title": "Royal Horticultural Society — Moving houseplants outdoors",
+        "url": "https://www.rhs.org.uk/plants/types/houseplants/moving-houseplants-outdoors"
+      },
+      {
+        "title": "Royal Horticultural Society — Sansevierias growing guide",
+        "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      }
+    ],
+    "soil_moisture": [
+      {
+        "title": "Royal Horticultural Society — Sansevierias growing guide",
+        "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      }
+    ],
+    "light": [
+      {
+        "title": "NC State University — Plants grown in containers",
+        "url": "https://content.ces.ncsu.edu/extension-gardener-handbook/18-plants-grown-in-containers"
+      },
+      {
+        "title": "Royal Horticultural Society — Light-loving houseplants",
+        "url": "https://www.rhs.org.uk/shows-events/rhs-urban-show/houseplant-profiles/houseplants-for-sunlight"
+      },
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ],
+    "daily_light": [
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ]
+  }
+}

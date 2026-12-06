@@ -1,0 +1,19 @@
+6. Orden de implementación
+1. Definición de tipos y estructuras de datos.
+2. Abstracción de sensores y adquisición periódica mediante FreeRTOS.
+3. Definición de perfiles botánicos.
+4. Evaluación del riesgo instantáneo.
+5. Evaluación temporal e histórica.
+6. Evaluación de riesgos combinados.
+7. Determinación dinámica de prioridades.
+8. Máquina de estados con histéresis.
+9. Gestión de alertas.
+10. Persistencia y validación experimental.
+7. Principios de diseño
+- Bajo acoplamiento y alta cohesión.
+- Separación entre datos y lógica.
+- Comunicación segura entre tareas concurrentes.
+- Memoria histórica acotada mediante búferes circulares.
+- Evaluadores independientes del hardware, facilitando las pruebas unitarias.
+- Tratamiento explícito de lecturas inválidas.
+- Ausencia de esperas bloqueantes innecesarias.

@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "id": 7,
+  "slug": "jade",
+  "name": "Jade",
+  "scientific_name": "Crassula ovata",
+  "provisional": true,
+  "identification_confirmed": null,
+  "temperature": {
+    "critical_min": {
+      "value": 10,
+      "confidence": "M"
+    },
+    "optimal_min": {
+      "value": 18,
+      "confidence": "A"
+    },
+    "optimal_max": {
+      "value": 24,
+      "confidence": "A"
+    },
+    "critical_max": {
+      "value": 38,
+      "confidence": "B"
+    }
+  },
+  "soil_moisture": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 10,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 35,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": 75,
+      "confidence": "B"
+    }
+  },
+  "light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 10000,
+      "confidence": "M"
+    },
+    "optimal_max": {
+      "value": 30000,
+      "confidence": "M"
+    },
+    "critical_max": {
+      "value": null,
+      "confidence": "ND"
+    }
+  },
+  "daily_light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 120000,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 360000,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": null,
+      "confidence": "ND"
+    }
+  },
+  "persistence": {
+    "temperature": {
+      "critical_min": {
+        "value": 120,
+        "confidence": "B"
+      },
+      "optimal_min": {
+        "value": 7200,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 120,
+        "confidence": "B"
+      }
+    },
+    "soil_moisture": {
+      "critical_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_min": {
+        "value": 604800,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 43200,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 14400,
+        "confidence": "B"
+      }
+    },
+    "light": {
+      "critical_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 300,
+        "confidence": "B"
+      }
+    },
+    "daily_light": {
+      "below_optimal_days": {
+        "value": 3,
+        "confidence": "B"
+      },
+      "above_optimal_days": {
+        "value": 2,
+        "confidence": "B"
+      }
+    }
+  },
+  "sources": {
+    "temperature": [
+      {
+        "title": "Royal Horticultural Society — Light-loving houseplants",
+        "url": "https://www.rhs.org.uk/shows-events/rhs-urban-show/houseplant-profiles/houseplants-for-sunlight"
+      }
+    ],
+    "soil_moisture": [
+      {
+        "title": "Royal Horticultural Society — Light-loving houseplants",
+        "url": "https://www.rhs.org.uk/shows-events/rhs-urban-show/houseplant-profiles/houseplants-for-sunlight"
+      }
+    ],
+    "light": [
+      {
+        "title": "NC State University — Plants grown in containers",
+        "url": "https://content.ces.ncsu.edu/extension-gardener-handbook/18-plants-grown-in-containers"
+      },
+      {
+        "title": "Royal Horticultural Society — Light-loving houseplants",
+        "url": "https://www.rhs.org.uk/shows-events/rhs-urban-show/houseplant-profiles/houseplants-for-sunlight"
+      },
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ],
+    "daily_light": [
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ]
+  }
+}

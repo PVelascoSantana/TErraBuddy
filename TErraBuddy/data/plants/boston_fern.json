@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "id": 1,
+  "slug": "boston_fern",
+  "name": "Helecho de Boston",
+  "scientific_name": "Nephrolepis exaltata",
+  "provisional": true,
+  "identification_confirmed": false,
+  "temperature": {
+    "critical_min": {
+      "value": 12,
+      "confidence": "M"
+    },
+    "optimal_min": {
+      "value": 16,
+      "confidence": "M"
+    },
+    "optimal_max": {
+      "value": 24,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": 32,
+      "confidence": "B"
+    }
+  },
+  "soil_moisture": {
+    "critical_min": {
+      "value": 20,
+      "confidence": "B"
+    },
+    "optimal_min": {
+      "value": 45,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 75,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": 90,
+      "confidence": "B"
+    }
+  },
+  "light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 2700,
+      "confidence": "M"
+    },
+    "optimal_max": {
+      "value": 10000,
+      "confidence": "M"
+    },
+    "critical_max": {
+      "value": 25000,
+      "confidence": "B"
+    }
+  },
+  "daily_light": {
+    "critical_min": {
+      "value": null,
+      "confidence": "ND"
+    },
+    "optimal_min": {
+      "value": 32400,
+      "confidence": "B"
+    },
+    "optimal_max": {
+      "value": 120000,
+      "confidence": "B"
+    },
+    "critical_max": {
+      "value": null,
+      "confidence": "ND"
+    }
+  },
+  "persistence": {
+    "temperature": {
+      "critical_min": {
+        "value": 120,
+        "confidence": "B"
+      },
+      "optimal_min": {
+        "value": 7200,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 120,
+        "confidence": "B"
+      }
+    },
+    "soil_moisture": {
+      "critical_min": {
+        "value": 900,
+        "confidence": "B"
+      },
+      "optimal_min": {
+        "value": 7200,
+        "confidence": "B"
+      },
+      "optimal_max": {
+        "value": 43200,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 21600,
+        "confidence": "B"
+      }
+    },
+    "light": {
+      "critical_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_min": {
+        "value": null,
+        "confidence": "ND"
+      },
+      "optimal_max": {
+        "value": 3600,
+        "confidence": "B"
+      },
+      "critical_max": {
+        "value": 300,
+        "confidence": "B"
+      }
+    },
+    "daily_light": {
+      "below_optimal_days": {
+        "value": 3,
+        "confidence": "B"
+      },
+      "above_optimal_days": {
+        "value": 2,
+        "confidence": "B"
+      }
+    }
+  },
+  "sources": {
+    "temperature": [
+      {
+        "title": "University of Minnesota — Growing tropical ferns indoors",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/tropical-ferns"
+      },
+      {
+        "title": "Royal Horticultural Society — Nephrolepis exaltata",
+        "url": "https://www.rhs.org.uk/plants/11508/nephrolepis-exaltata/details"
+      },
+      {
+        "title": "Recomendaciones del vivero comunicadas por el usuario",
+        "url": null
+      }
+    ],
+    "soil_moisture": [
+      {
+        "title": "University of Minnesota — Growing tropical ferns indoors",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/tropical-ferns"
+      },
+      {
+        "title": "Royal Horticultural Society — Nephrolepis exaltata",
+        "url": "https://www.rhs.org.uk/plants/11508/nephrolepis-exaltata/details"
+      }
+    ],
+    "light": [
+      {
+        "title": "NC State University — Plants grown in containers",
+        "url": "https://content.ces.ncsu.edu/extension-gardener-handbook/18-plants-grown-in-containers"
+      },
+      {
+        "title": "Royal Horticultural Society — Light-loving houseplants",
+        "url": "https://www.rhs.org.uk/shows-events/rhs-urban-show/houseplant-profiles/houseplants-for-sunlight"
+      },
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ],
+    "daily_light": [
+      {
+        "title": "University of Minnesota — Lighting for indoor plants",
+        "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/lighting-for-indoor-plants"
+      },
+      {
+        "title": "Mississippi State University — Care and selection of indoor plants",
+        "url": "https://extension.msstate.edu/publications/care-selection-indoor-plants"
+      }
+    ]
+  }
+}
