@@ -8,8 +8,6 @@ English · [Español](README.es.md)
 
 ## Overview
 
-## Overview
-
 TErraBuddy is a Tamagotchi-inspired embedded plant monitoring system built around the ESP32, designed to interpret environmental conditions and communicate a plant's needs.
 
 Rather than simply displaying sensor readings, TErraBuddy evaluates environmental risks according to species-specific requirements, temporal persistence and interactions between environmental parameters. Its decision-making engine is powered by **GPSAM (Generalized Plant Stress Assessment Model)**, a custom heuristic developed for this project.
