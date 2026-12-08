@@ -8,13 +8,17 @@ English · [Español](README.es.md)
 
 ## Overview
 
-TErraBuddy is an embedded plant monitoring system that interprets environmental measurements according to species-specific requirements. Rather than simply displaying sensor values, it estimates environmental risk, tracks persistent deviations and determines which conditions require attention.
+## Overview
 
-The backend combines concurrent acquisition, a configurable risk model, a stable plant state machine and independent alert lifecycles, with persistent checkpoints and autonomous experimental logging.
+TErraBuddy is a Tamagotchi-inspired embedded plant monitoring system built around the ESP32, designed to interpret environmental conditions and communicate a plant's needs.
 
-> **Prototype photographs:** pending. The current OLED interface is a diagnostic tool, not the final user interface.
+Rather than simply displaying sensor readings, TErraBuddy evaluates environmental risks according to species-specific requirements, temporal persistence and interactions between environmental parameters. Its decision-making engine is powered by **GPSAM (Generalized Plant Stress Assessment Model)**, a custom heuristic developed for this project.
 
-## Development status
+The backend combines concurrent sensor acquisition, dynamic risk assessment, plant state management, independent alert lifecycles and persistent data logging.
+
+> **Prototype photographs:** pending.
+
+## Development status and roadmap
 
 | Area | Status |
 |---|---|
@@ -25,6 +29,17 @@ The backend combines concurrent acquisition, a configurable risk model, a stable
 | Final frontend, web server and Telegram | Planned |
 | Automatic nighttime detection | Planned |
 
+- [x] Sensor acquisition and botanical catalogue
+- [x] GPSAM risk evaluation, history and interactions
+- [x] Dynamic priorities, state machine and alerts
+- [x] Persistent storage, UTC integration and diagnostics
+- [x] Autonomous logging infrastructure
+- [ ] Complete the 48-hour experiment and analyse logs
+- [ ] Recompile the archived test suite and refine calibration
+- [ ] Automatic nighttime detection
+- [ ] Final frontend, ESP32 web server and Telegram integration
+- [ ] Further botanical and scientific validation
+
 ## Main features
 
 - **Concurrent acquisition:** three periodic FreeRTOS tasks, shared I2C bus synchronisation and thread-safe snapshots.
@@ -34,19 +49,6 @@ The backend combines concurrent acquisition, a configurable risk model, a stable
 - **Persistent storage:** profile selection, hourly records, daily light and alert checkpoints protected by schema and integrity checks.
 - **Autonomous validation:** periodic CSV records, event logs, serial extraction and OLED diagnostics.
 - **Dual time references:** monotonic timing for control logic and SNTP-derived UTC for dated records and daily boundaries.
-
-## Technology stack
-
-| Technology | Role |
-|---|---|
-| C++ / Arduino / ESP32 | Embedded firmware and hardware integration |
-| FreeRTOS | Concurrent acquisition and synchronisation |
-| I2C / ADC | Digital and analog sensor interfaces |
-| ArduinoJson / JSON / LittleFS | Botanical profiles and filesystem |
-| NVS / Preferences | Persistent checkpoints |
-| WiFi / SNTP | UTC time synchronisation |
-| U8g2 | OLED diagnostic display |
-| Python / PySerial | Test preparation and serial log extraction |
 
 ## Software architecture
 
@@ -76,7 +78,7 @@ flowchart TD
 
 Daily light assessments enter priorities and alerts separately from instantaneous interactions. The main sketch coordinates all modules. Instantaneous evaluation can continue without WiFi.
 
-[Detailed architecture and interfaces](docs/ARCHITECTURE.md)
+[Detailed architecture, interfaces and technplogy stack](docs/ARCHITECTURE.md)
 
 ## GPSAM
 
@@ -130,11 +132,15 @@ A 48-hour autonomous trial with a Boston fern is underway, targeting approximate
 
 ## Development methodology
 
-TErraBuddy applies **Spec-Driven Development (SDD)** principles with AI-assisted, multi-agent development. Module behaviour is specified before implementation, then reviewed, tested and documented incrementally.
+TErraBuddy follows **Spec-Driven Development (SDD)** principles through an AI-assisted, multi-agent workflow.
 
-The human developer makes architectural and technical decisions and collaborates on backend programming. Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development. The entire `test/` directory, including its sketches, helper and README, was generated **100% by AI**.
+I define the system architecture, technical requirements and module specifications, actively participate in backend implementation, and review and validate the resulting software on physical hardware.
 
-[Workflow, responsibilities and provenance](docs/DEVELOPMENT.md)
+Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development. 
+
+The entire `test/` directory, including its sketches, helper and README, was generated **100% by AI**.
+
+[Development workflow and AI contributions](docs/DEVELOPMENT.md)
 
 ## Documentation
 
@@ -148,32 +154,3 @@ The human developer makes architectural and technical decisions and collaborates
 | [Data logging](docs/DATA_LOGGING.md) | 47-field CSV dictionary, commands and export |
 | [Validation](docs/VALIDATION.md) | Tests, reproducibility and experiment results |
 | [Development](docs/DEVELOPMENT.md) | SDD, AI roles and incremental workflow |
-
-## Repository structure
-
-```text
-.
-├── README.md
-├── README.es.md
-├── docs/                 # Technical guides
-└── TErraBuddy/
-    ├── data/plants/      # Botanical catalogue
-    ├── src/include/      # Public headers and configuration
-    ├── src/              # Backend implementations
-    ├── test/             # Independent test sketches
-    ├── extract_logs.py
-    └── TErraBuddy.ino    # Integrated validation firmware
-```
-
-## Roadmap
-
-- [x] Sensor acquisition and botanical catalogue
-- [x] GPSAM risk evaluation, history and interactions
-- [x] Dynamic priorities, state machine and alerts
-- [x] Persistent storage, UTC integration and diagnostics
-- [x] Autonomous logging infrastructure
-- [ ] Complete the 48-hour experiment and analyse logs
-- [ ] Recompile the archived test suite and refine calibration
-- [ ] Automatic nighttime detection
-- [ ] Final frontend, ESP32 web server and Telegram integration
-- [ ] Further botanical and scientific validation

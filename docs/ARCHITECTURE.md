@@ -2,6 +2,19 @@
 
 [Project README](../README.md) · [Documentation index](../README.md#documentation)
 
+## Technology stack
+
+| Technology | Role |
+|---|---|
+| C++ / Arduino / ESP32 | Embedded firmware and hardware integration |
+| FreeRTOS | Concurrent acquisition and synchronisation |
+| I2C / ADC | Digital and analog sensor interfaces |
+| ArduinoJson / JSON / LittleFS | Botanical profiles and filesystem |
+| NVS / Preferences | Persistent checkpoints |
+| WiFi / SNTP | UTC time synchronisation |
+| U8g2 | OLED diagnostic display |
+| Python / PySerial | Test preparation and serial log extraction |
+
 ## Integrated processing pipeline
 
 ```mermaid
@@ -103,3 +116,19 @@ flowchart LR
 The sensor tasks use priority 1 and stack setting 4096. Main-loop consumers use a copied snapshot; the I2C bus is locked separately. Freshness limits are 1.5 times the sampling period (45 s for temperature, humidity and light; 450 s for soil). Invalid inputs explicitly break history continuity. `HistoryManager` has no internal mutex; the integrated main loop owns evaluation and logging. Evaluators are stateless except history, daily integration, state and alert lifecycle managers. Fixed arrays hold 16 samples per tracked parameter, three interactions, four ranked conditions, seven alerts and 24 hourly records. JSON loading and hardware libraries may allocate memory; the entire firmware is not allocation-free.
 
 See [GPSAM](GPSAM.md), [storage](STORAGE.md) and [logging](DATA_LOGGING.md) for algorithm and interface details. UTC is used for dated records and daily boundaries; monotonic milliseconds govern scheduling and temporal logic.
+
+## Repository structure
+
+```text
+.
+├── README.md
+├── README.es.md
+├── docs/                 # Technical guides
+└── TErraBuddy/
+    ├── data/plants/      # Botanical catalogue
+    ├── src/include/      # Public headers and configuration
+    ├── src/              # Backend implementations
+    ├── test/             # Independent test sketches
+    ├── extract_logs.py
+    └── TErraBuddy.ino    # Integrated validation firmware
+```
