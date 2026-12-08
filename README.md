@@ -1,6 +1,6 @@
 # TErraBuddy
 
-**Autonomous plant monitoring and environmental risk assessment on ESP32**
+Autonomous plant monitoring and environmental risk assessment on ESP32
 
 English · [Español](README.es.md)
 

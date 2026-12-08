@@ -1,6 +1,6 @@
 # TErraBuddy
 
-**Monitorización autónoma de plantas y evaluación del riesgo ambiental sobre ESP32**
+Monitorización autónoma de plantas y evaluación del riesgo ambiental sobre ESP32
 
 [English](README.md) · Español
 
