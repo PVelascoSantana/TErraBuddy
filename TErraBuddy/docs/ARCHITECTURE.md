@@ -1,6 +1,6 @@
 # Software architecture
 
-[Project README](../README.md) · [Documentation index](../README.md#documentation)
+[Project README](../../README.md) · [Documentation index](../../README.md#documentation)
 
 ## Integrated processing pipeline
 
@@ -38,25 +38,25 @@ The main sketch coordinates the pipeline. Daily light enters priority and alert 
 
 | Module | Responsibility |
 | --- | --- |
-| [`SensorManager`](../TErraBuddy/src/SensorManager.cpp) | Sensor acquisition, calibration, filtering and validation. |
-| [`ProfileStore`](../TErraBuddy/src/ProfileStore.cpp) | Loading and validation of JSON botanical profiles from LittleFS. |
-| [`HistoryManager`](../TErraBuddy/src/HistoryManager.cpp) | Circular buffers, historical statistics, trends and continuous exposure durations. |
-| [`DailyLightTracker`](../TErraBuddy/src/HistoryManager.cpp) | Historical test implementation: explicit day boundaries and consecutive-day tracking (within [`HistoryManager`](../TErraBuddy/src/HistoryManager.cpp) files). |
-| [`TemporalEvaluator`](../TErraBuddy/src/TemporalEvaluator.cpp) | Comparison of exposure durations against botanical tolerances. |
-| [`RiskEvaluator`](../TErraBuddy/src/RiskEvaluator.cpp) | Individual GPSAM risk assessment for each parameter (0–100). |
-| [`CombinedRiskEvaluator`](../TErraBuddy/src/CombinedRiskEvaluator.cpp) | Evaluation of environmental interactions and adjusted risk scores. |
-| [`PriorityManager`](../TErraBuddy/src/PriorityManager.cpp) | Dynamic ranking of environmental deviations by severity and temporal criteria. |
-| [`StateManager`](../TErraBuddy/src/StateManager.cpp) | Consolidation of plant states through hysteresis and transition confirmation. |
-| [`AlertManager`](../TErraBuddy/src/AlertManager.cpp) | Independent alert lifecycles and event generation. |
-| [`StorageManager`](../TErraBuddy/src/StorageManager.cpp) | Versioned NVS checkpoints and profile selection. |
-| [`UtcLightTracker`](../TErraBuddy/src/UtcLightTracker.cpp) | UTC-aligned daily light integration. |
-| [`DataLogger`](../TErraBuddy/src/DataLogger.cpp) | Autonomous LittleFS logs and serial export. |
-| [`DiagnosticDisplay`](../TErraBuddy/src/DiagnosticDisplay.cpp) | Temporary OLED hardware diagnostics. |
-| [`TErraBuddy.ino`](../TErraBuddy/TErraBuddy.ino) | Integrated 48-hour validation sketch. |
+| [`SensorManager`](../src/SensorManager.cpp) | Sensor acquisition, calibration, filtering and validation. |
+| [`ProfileStore`](../src/ProfileStore.cpp) | Loading and validation of JSON botanical profiles from LittleFS. |
+| [`HistoryManager`](../src/HistoryManager.cpp) | Circular buffers, historical statistics, trends and continuous exposure durations. |
+| [`DailyLightTracker`](../src/HistoryManager.cpp) | Historical test implementation: explicit day boundaries and consecutive-day tracking (within [`HistoryManager`](../src/HistoryManager.cpp) files). |
+| [`TemporalEvaluator`](../src/TemporalEvaluator.cpp) | Comparison of exposure durations against botanical tolerances. |
+| [`RiskEvaluator`](../src/RiskEvaluator.cpp) | Individual GPSAM risk assessment for each parameter (0–100). |
+| [`CombinedRiskEvaluator`](../src/CombinedRiskEvaluator.cpp) | Evaluation of environmental interactions and adjusted risk scores. |
+| [`PriorityManager`](../src/PriorityManager.cpp) | Dynamic ranking of environmental deviations by severity and temporal criteria. |
+| [`StateManager`](../src/StateManager.cpp) | Consolidation of plant states through hysteresis and transition confirmation. |
+| [`AlertManager`](../src/AlertManager.cpp) | Independent alert lifecycles and event generation. |
+| [`StorageManager`](../src/StorageManager.cpp) | Versioned NVS checkpoints and profile selection. |
+| [`UtcLightTracker`](../src/UtcLightTracker.cpp) | UTC-aligned daily light integration. |
+| [`DataLogger`](../src/DataLogger.cpp) | Autonomous LittleFS logs and serial export. |
+| [`DiagnosticDisplay`](../src/DiagnosticDisplay.cpp) | Temporary OLED hardware diagnostics. |
+| [`TErraBuddy.ino`](../TErraBuddy.ino) | Integrated 48-hour validation sketch. |
 
 ## Sensors and acquisition
 
-[`SensorManager`](../TErraBuddy/src/SensorManager.cpp) encapsulates hardware access and exposes the latest measurements through `getSnapshot()`. Three independent FreeRTOS tasks perform periodic acquisition using `vTaskDelayUntil()`.
+[`SensorManager`](../src/SensorManager.cpp) encapsulates hardware access and exposes the latest measurements through `getSnapshot()`. Three independent FreeRTOS tasks perform periodic acquisition using `vTaskDelayUntil()`.
 
 | Sensor | Measurements | Sampling period |
 | --- | --- | --- |
@@ -68,11 +68,11 @@ The main sketch coordinates the pipeline. Daily light enters priority and alert 
 - Temperature and air humidity are acquired together and share a timestamp. Timestamps use `millis()` (milliseconds since boot). A snapshot contains the latest reading of each parameter, not necessarily simultaneous measurements.
 - Soil moisture is calculated from the average of 16 ADC samples, mapped between the dry and wet calibration values and clamped to 0–100%. This is a relative calibrated index, not volumetric water content.
 - Temperature, air humidity and light readings are validated. Soil readings are currently always marked valid.
-- [`Config.h`](../TErraBuddy/src/include/Config.h) centralises GPIO assignments, I2C addresses, sampling periods, soil calibration and FreeRTOS task settings.
+- [`Config.h`](../src/include/Config.h) centralises GPIO assignments, I2C addresses, sampling periods, soil calibration and FreeRTOS task settings.
 
 ## Backend integration
 
-[`TErraBuddy.ino`](../TErraBuddy/TErraBuddy.ino) loads the profile and checkpoint, starts optional WiFi/SNTP, sensor tasks and diagnostics, then evaluates fresh readings through history, instantaneous and temporal risks, daily light, combined risk, priorities, states and alerts. It logs and persists results. The loop delays 1000 ms, so diagnostic refresh is approximate. Coverage requires valid quantified temperature and soil risk, valid light with a quantified or below-optimal assessment, and an available previous valid daily assessment. Night is passed as `false`; automatic night detection is not implemented.
+[`TErraBuddy.ino`](../TErraBuddy.ino) loads the profile and checkpoint, starts optional WiFi/SNTP, sensor tasks and diagnostics, then evaluates fresh readings through history, instantaneous and temporal risks, daily light, combined risk, priorities, states and alerts. It logs and persists results. The loop delays 1000 ms, so diagnostic refresh is approximate. Coverage requires valid quantified temperature and soil risk, valid light with a quantified or below-optimal assessment, and an available previous valid daily assessment. Night is passed as `false`; automatic night detection is not implemented.
 
 ## Data model
 
