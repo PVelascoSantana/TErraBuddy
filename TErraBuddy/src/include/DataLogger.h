@@ -1,0 +1,47 @@
+/**
+ * @file DataLogger.h
+ * @brief Autonomous LittleFS logging interface.
+ *
+ * Provides bounded append-only logs and serial extraction commands.
+ */
+
+#pragma once
+#include <Arduino.h>
+#include <LittleFS.h>
+
+// Only the main loop may access this logger; LittleFS must already be mounted.
+class DataLogger {
+public:
+    static constexpr uint32_t PERIOD_MS = 60000UL;
+    static constexpr size_t CSV_LIMIT = 1024UL * 1024;
+    static constexpr size_t EVENT_LIMIT = 96UL * 1024;
+
+    /** @brief Initialises logging and creates the CSV header if needed. */
+    bool begin();
+
+    /** @brief Appends a periodic monitoring record. */
+    bool record(const char* line);
+
+    /** @brief Appends an operational or environmental event. */
+    bool event(const char* line);
+
+    /** @brief Processes bounded serial command input. */
+    void poll();
+
+    // Enabled and initialised; individual streams may still be blocked.
+    bool active() const { return ready && enabled; }
+    bool isReady() const { return ready; }
+    bool blocked() const { return csvBlocked || eventBlocked; }
+    void info();
+private:
+    bool ready=false, enabled=true, csvBlocked=false, eventBlocked=false;
+    char command[40]{};
+    size_t used=0;
+    bool overflow=false;
+    
+    bool append(const char* path,const char* line,size_t limit,bool& blocked);
+    void dump(const char* path,const char* label);
+    void execute();
+    size_t sizeOf(const char* path);
+};
+ 
