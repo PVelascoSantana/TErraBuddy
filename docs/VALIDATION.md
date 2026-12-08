@@ -12,7 +12,7 @@ A 48-hour autonomous trial with the Boston fern reference plant, powered by a US
 | Persistence and UTC light | All tests reportedly passed on ESP32; individual results not supplied |
 | 48-hour autonomous trial | Results pending; no monitoring files analysed |
 
-**Current limitations:** botanical thresholds, soil calibration (10-bit ADC dry/wet references 1023/365), GPSAM coefficients and timing rules remain provisional. Physical ADC probe disconnection cannot be reliably detected; air humidity is monitored but excluded from risk scoring. Automatic night detection, final frontend and notification delivery remain pending. A 48-hour trial cannot establish three consecutive complete deficient days or scientifically validate physiological stress. Software tests do not constitute biological validation.
+**Current limitations:** botanical thresholds, soil calibration (ADC dry/wet references 1023/365. Not common to all soils), GPSAM coefficients and timing rules remain provisional. Physical ADC probe disconnection cannot be reliably detected; air humidity is monitored but excluded from risk scoring. Automatic night detection, final frontend and notification delivery remain pending. A 48-hour trial cannot establish three consecutive complete deficient days or scientifically validate physiological stress. Software tests do not constitute biological validation.
 
 ### Test suite
 
