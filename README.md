@@ -132,7 +132,7 @@ A 48-hour autonomous trial with a Boston fern is underway, targeting approximate
 
 TErraBuddy applies **Spec-Driven Development (SDD)** principles with AI-assisted, multi-agent development. Module behaviour is specified before implementation, then reviewed, tested and documented incrementally.
 
-The human developer makes architectural and technical decisions and collaborates on backend programming. Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development. The entire `test/` directory, including its sketches, helper and README, was generated **100% by AI**. This attribution does not extend to the collaboratively developed backend.
+The human developer makes architectural and technical decisions and collaborates on backend programming. Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development. The entire `test/` directory, including its sketches, helper and README, was generated **100% by AI**.
 
 [Workflow, responsibilities and provenance](docs/DEVELOPMENT.md)
 

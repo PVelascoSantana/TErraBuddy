@@ -132,7 +132,7 @@ Está en curso un ensayo autónomo de 48 horas con un helecho de Boston, con apr
 
 TErraBuddy aplica principios de **desarrollo guiado por especificaciones (SDD)** con desarrollo asistido por IA y un flujo multiagente. Se especifica el comportamiento de cada módulo antes de implementarlo, revisarlo, probarlo y documentarlo de forma incremental.
 
-El desarrollador humano toma las decisiones arquitectónicas y técnicas y colabora en la programación del backend. Cinco agentes especializados asisten en programación, documentación, botánica, investigación y frontend. Todo el directorio `test/`, incluidos sus sketches, script auxiliar y README, se ha generado **íntegramente mediante IA (100 %)**. Esta atribución no se extiende al backend desarrollado de forma colaborativa.
+El desarrollador humano toma las decisiones arquitectónicas y técnicas y colabora en la programación del backend. Cinco agentes especializados asisten en programación, documentación, botánica, investigación y frontend. Todo el directorio `test/`, incluidos sus sketches, script auxiliar y README, se ha generado **íntegramente mediante IA (100 %)**.
 
 [Flujo de trabajo, responsabilidades y procedencia](docs/DEVELOPMENT.md)
 
