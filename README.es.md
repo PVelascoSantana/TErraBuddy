@@ -8,13 +8,15 @@
 
 ## Descripción general
 
-TErraBuddy es un sistema embebido de monitorización de plantas que interpreta las mediciones ambientales según las necesidades de cada especie. Además de mostrar las lecturas, estima riesgos ambientales, realiza un seguimiento de las desviaciones persistentes y determina qué condiciones requieren atención.
+TErraBuddy es un sistema embebido de monitorización de plantas inspirado en el concepto de Tamagotchi y basado en el ESP32, diseñado para interpretar las condiciones ambientales y comunicar las necesidades de la planta.
 
-El backend combina adquisición concurrente, un modelo de riesgo configurable, una máquina de estados estable y ciclos de vida independientes de alertas, con persistencia y registro experimental autónomo.
+En lugar de limitarse a mostrar las lecturas de los sensores, TErraBuddy evalúa los riesgos ambientales en función de los requisitos específicos de cada especie, la persistencia temporal y las interacciones entre parámetros ambientales. Su motor de toma de decisiones se basa en **GPSAM (Generalized Plant Stress Assessment Model)**, un modelo heurístico desarrollado específicamente para este proyecto.
 
-> **Fotografías del prototipo:** pendientes. La interfaz OLED actual es una herramienta de diagnóstico, no la interfaz final.
+El backend combina adquisición concurrente de datos, evaluación dinámica de riesgos, gestión del estado de la planta, ciclos de vida independientes para las alertas y registro persistente de datos.
 
-## Estado del desarrollo
+> **Fotografías del prototipo:** pendientes.
+
+## Estado del desarrollo y roadmap
 
 | Área | Estado |
 |---|---|
@@ -25,6 +27,17 @@ El backend combina adquisición concurrente, un modelo de riesgo configurable, u
 | Frontend final, servidor web y Telegram | Planificados |
 | Detección automática de noche | Planificada |
 
+- [x] Adquisición de sensores y catálogo botánico
+- [x] Evaluación GPSAM, historial e interacciones
+- [x] Prioridades dinámicas, máquina de estados y alertas
+- [x] Persistencia, integración UTC y diagnóstico
+- [x] Infraestructura de registro autónomo
+- [ ] Completar el ensayo de 48 horas y analizar los registros
+- [ ] Recompilar la suite archivada y mejorar la calibración
+- [ ] Detección automática de noche
+- [ ] Frontend final, servidor web ESP32 e integración Telegram
+- [ ] Validación botánica y científica adicional
+
 ## Características principales
 
 - **Adquisición concurrente:** tres tareas periódicas FreeRTOS, sincronización del bus I2C y acceso seguro a las últimas lecturas.
@@ -34,19 +47,6 @@ El backend combina adquisición concurrente, un modelo de riesgo configurable, u
 - **Persistencia:** selección de perfil, registros horarios y checkpoints de luz diaria y alertas, con comprobación de versión e integridad.
 - **Validación autónoma:** registros CSV periódicos, eventos, extracción serie y diagnóstico OLED.
 - **Doble referencia temporal:** tiempo monotónico para la lógica de control y UTC mediante SNTP para registros fechados y límites diarios.
-
-## Tecnologías
-
-| Tecnología | Función |
-|---|---|
-| C++ / Arduino / ESP32 | Firmware embebido e integración del hardware |
-| FreeRTOS | Adquisición concurrente y sincronización |
-| I2C / ADC | Interfaces de sensores digitales y analógicos |
-| ArduinoJson / JSON / LittleFS | Perfiles botánicos y sistema de archivos |
-| NVS / Preferences | Checkpoints persistentes |
-| WiFi / SNTP | Sincronización horaria UTC |
-| U8g2 | Diagnóstico OLED |
-| Python / PySerial | Preparación de pruebas y extracción de registros |
 
 ## Arquitectura del software
 
@@ -76,7 +76,7 @@ flowchart TD
 
 La evaluación lumínica diaria interviene en las prioridades y las alertas por separado de las interacciones instantáneas. El sketch principal coordina los módulos. La evaluación instantánea puede continuar sin WiFi.
 
-[Arquitectura e interfaces detalladas](docs/ARCHITECTURE.md)
+[Arquitectura, interfaces detalladas y stack de tecnologías](docs/ARCHITECTURE.md)
 
 ## GPSAM
 
@@ -130,15 +130,19 @@ Está en curso un ensayo autónomo de 48 horas con un helecho de Boston, con apr
 
 ## Metodología de desarrollo
 
-TErraBuddy aplica principios de **desarrollo guiado por especificaciones (SDD)** con desarrollo asistido por IA y un flujo multiagente. Se especifica el comportamiento de cada módulo antes de implementarlo, revisarlo, probarlo y documentarlo de forma incremental.
+TErraBuddy sigue los principios del **Spec-Driven Development (SDD)** mediante un flujo de trabajo multiagente asistido por inteligencia artificial.
 
-El desarrollador humano toma las decisiones arquitectónicas y técnicas y colabora en la programación del backend. Cinco agentes especializados asisten en programación, documentación, botánica, investigación y frontend. Todo el directorio `test/`, incluidos sus sketches, script auxiliar y README, se ha generado **íntegramente mediante IA (100 %)**.
+Defino la arquitectura del sistema, los requisitos técnicos y las especificaciones de los módulos, participo activamente en la implementación del backend y reviso y valido el software resultante sobre hardware físico.
 
-[Flujo de trabajo, responsabilidades y procedencia](docs/DEVELOPMENT.md)
+Cinco agentes de IA especializados proporcionan asistencia en las áreas de programación, documentación, botánica, investigación y desarrollo frontend.
+
+Todo el directorio `test/`, incluidos los sketches de prueba, los scripts auxiliares y su README, ha sido generado **100 % mediante IA**.
+
+[Flujo de trabajo y contribuciones de la IA](docs/DEVELOPMENT.md)
 
 ## Documentación
 
-Las guías técnicas se mantienen en inglés para evitar duplicidades.
+Las guías técnicas se mantienen en inglés.
 
 | Guía | Contenido |
 |---|---|
@@ -150,32 +154,3 @@ Las guías técnicas se mantienen en inglés para evitar duplicidades.
 | [Registro de datos](docs/DATA_LOGGING.md) | Diccionario CSV de 47 campos, comandos y exportación |
 | [Validación](docs/VALIDATION.md) | Pruebas, reproducibilidad y resultados experimentales |
 | [Desarrollo](docs/DEVELOPMENT.md) | SDD, roles de IA y flujo incremental |
-
-## Estructura del repositorio
-
-```text
-.
-├── README.md
-├── README.es.md
-├── docs/                 # Guías técnicas
-└── TErraBuddy/
-    ├── data/plants/      # Catálogo botánico
-    ├── src/include/      # Cabeceras y configuración
-    ├── src/              # Implementaciones del backend
-    ├── test/             # Sketches independientes de pruebas
-    ├── extract_logs.py
-    └── TErraBuddy.ino    # Firmware integrado de validación
-```
-
-## Hoja de ruta
-
-- [x] Adquisición de sensores y catálogo botánico
-- [x] Evaluación GPSAM, historial e interacciones
-- [x] Prioridades dinámicas, máquina de estados y alertas
-- [x] Persistencia, integración UTC y diagnóstico
-- [x] Infraestructura de registro autónomo
-- [ ] Completar el ensayo de 48 horas y analizar los registros
-- [ ] Recompilar la suite archivada y mejorar la calibración
-- [ ] Detección automática de noche
-- [ ] Frontend final, servidor web ESP32 e integración Telegram
-- [ ] Validación botánica y científica adicional
