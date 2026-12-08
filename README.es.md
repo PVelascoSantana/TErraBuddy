@@ -179,7 +179,3 @@ Las guías técnicas se mantienen en inglés para evitar duplicidades.
 - [ ] Detección automática de noche
 - [ ] Frontend final, servidor web ESP32 e integración Telegram
 - [ ] Validación botánica y científica adicional
-
-## Licencia
-
-Pendiente de elección.

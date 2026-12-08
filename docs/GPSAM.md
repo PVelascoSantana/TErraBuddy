@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [Documentation index](../README.md#documentation)
 
-The **Generalized Plant Stress Assessment Model (GPSAM)** is a project-specific, parametric engineering heuristic, not an established scientific standard. It combines individual risk scores (0–100), exposure duration, historical trends, daily light exposure and environmental interactions. Priorities are determined automatically; users do not assign sensor weights. Scores estimate environmental risk, not measured physiological damage.
+The **Generalized Plant Stress Assessment Model (GPSAM)** is a project-specific, parametric engineering heuristic, not an established standard. It combines individual risk scores (0–100), exposure duration, historical trends, daily light exposure and environmental interactions. Priorities are determined automatically; users do not assign sensor weights. Scores estimate environmental risk, not measured physiological damage.
 
 ### Instantaneous risk
 
@@ -14,7 +14,7 @@ $$
 R=\min\left(100,\frac{|x-O|}{|C-O|}\cdot80\right)
 $$
 
-Where $x$ is the measured value, $O$ is the corresponding optimal boundary, $C$ is the corresponding critical boundary, and $R$ is the risk score. Inside the optimal interval, the score is zero. At a critical boundary it is 80. The score is rounded to the nearest integer after saturation.
+Where $x$ is the measured value, O is the corresponding optimal boundary, C is the corresponding critical boundary, and R is the risk score. Inside the optimal interval, the score is zero. At a critical boundary it is 80. The score is rounded to the nearest integer after saturation.
 
 | Score | Risk level |
 | --- | --- |
@@ -41,7 +41,7 @@ Temporal persistence is dimensionless:
 
 $$P=\frac{t_{\mathrm{exposure}}}{t_{\mathrm{tolerance}}}$$
 
-Both durations are expressed in seconds. When $P<1$ the tolerance has not been reached; $P=1$ indicates it has been reached; $P>1$ indicates it has been exceeded. `attentionDue` is true when $P\geq1$. Unknown tolerances leave persistence unknown; the instantaneous score is not modified. The applicable tolerance is selected using actual threshold boundaries, not rounded scores.
+Both durations are expressed in seconds. When P<1 the tolerance has not been reached; P=1 indicates it has been reached; P>1 indicates it has been exceeded. `attentionDue` is true when P>=1. Unknown tolerances leave persistence unknown; the instantaneous score is not modified. The applicable tolerance is selected using actual threshold boundaries, not rounded scores.
 
 The arithmetic mean, minimum and maximum describe the current historical window:
 
@@ -93,7 +93,7 @@ Complete days are compared with the profile’s optimal daily limits. Consecutiv
 
 A rule is active only if both individual instantaneous assessments are valid, their deviation directions match the rule and both original scores are at least 20. The bonus is:
 
-$$\Delta R=\operatorname{round}\left(\min(20,0.25\cdot\min(R_A,R_B))\right)$$
+$$\Delta R=\mathrm{round}\left(\min(20,0.25\cdot\min(R_A,R_B))\right)$$
 
 Here $R_A$ and $R_B$ are the original instantaneous risk scores. The adjusted risk for parameter $i$ is:
 

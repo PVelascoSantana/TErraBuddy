@@ -177,7 +177,3 @@ The human developer makes architectural and technical decisions and collaborates
 - [ ] Automatic nighttime detection
 - [ ] Final frontend, ESP32 web server and Telegram integration
 - [ ] Further botanical and scientific validation
-
-## Licence
-
-Pending selection.
