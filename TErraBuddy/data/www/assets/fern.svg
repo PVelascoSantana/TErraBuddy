@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" fill="none">
+  <title>Helecho de Boston ilustrado en una maceta de terracota</title>
+  <defs>
+    <linearGradient id="pot" x1="190" y1="320" x2="380" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#e4ae87"/><stop offset="1" stop-color="#c7825d"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="80" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#9fbf79"/><stop offset=".65" stop-color="#628a50"/><stop offset="1" stop-color="#426c45"/></linearGradient>
+    <g id="frond">
+      <path d="M0 204C-5 150 7 70 0 0" stroke="currentColor" stroke-width="3"/>
+      <g fill="currentColor">
+        <path d="M0 30C-16 21-14 8 0 0 8 13 8 21 0 30Z"/>
+        <path d="M1 45C-14 43-27 30-22 18-7 24-1 35 1 45Z"/><path d="M1 46C18 40 27 26 20 16 7 24 3 34 1 46Z"/>
+        <path d="M2 64C-19 63-36 45-31 31-13 39-2 51 2 64Z"/><path d="M2 66C22 61 39 42 32 28 13 38 5 53 2 66Z"/>
+        <path d="M2 86C-24 83-43 65-39 49-18 55-2 72 2 86Z"/><path d="M2 87C28 81 44 61 40 47 17 56 6 71 2 87Z"/>
+        <path d="M1 108C-27 103-51 83-45 67-22 74-5 91 1 108Z"/><path d="M1 108C29 102 53 80 46 64 22 73 7 94 1 108Z"/>
+        <path d="M-1 130C-31 123-53 104-50 86-25 95-7 115-1 130Z"/><path d="M-1 130C29 122 53 99 49 83 24 93 6 113-1 130Z"/>
+        <path d="M-2 151C-30 143-49 124-48 109-24 116-6 137-2 151Z"/><path d="M-2 151C26 141 49 121 46 104 22 117 6 135-2 151Z"/>
+        <path d="M-2 170C-28 164-44 146-41 132-22 139-6 155-2 170Z"/><path d="M-2 170C22 161 41 143 39 128 18 138 4 156-2 170Z"/>
+        <path d="M-1 187C-21 180-33 167-31 154-15 160-5 175-1 187Z"/><path d="M-1 187C17 179 31 164 30 151 13 159 3 176-1 187Z"/>
+      </g>
+      <path d="M0 193C-2 140 5 75 0 9" stroke="#d5dfac" stroke-opacity=".35" stroke-width="1"/>
+    </g>
+  </defs>
+  <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+  <g stroke="#52774a" stroke-width="4" stroke-linecap="round">
+    <path d="M277 340Q234 207 145 179M283 341Q348 202 415 193M280 336Q252 191 267 124M281 340Q200 261 88 269M285 340Q381 251 464 285"/>
+  </g>
+  <g color="#4c754b"><use href="#frond" transform="translate(202 101) rotate(-23) scale(.93 1.15)"/><use href="#frond" transform="translate(360 109) rotate(24) scale(.94 1.1)"/></g>
+  <g color="#749458"><use href="#frond" transform="translate(118 177) rotate(-50) scale(.83 1.07)"/><use href="#frond" transform="translate(440 181) rotate(49) scale(.83 1.02)"/></g>
+  <g color="#436b46"><use href="#frond" transform="translate(72 260) rotate(-74) scale(.77 1.05)"/><use href="#frond" transform="translate(487 264) rotate(75) scale(.74 1.04)"/></g>
+  <g color="#88a966"><use href="#frond" transform="translate(275 63) rotate(-1) scale(.93 1.34)"/><use href="#frond" transform="translate(326 91) rotate(13) scale(.8 1.2)"/></g>
+  <g color="#668d53"><use href="#frond" transform="translate(164 150) rotate(-35) scale(.85 1.13)"/><use href="#frond" transform="translate(395 155) rotate(37) scale(.86 1.1)"/></g>
+  <g color="#799b59"><use href="#frond" transform="translate(225 126) rotate(-17) scale(.72 1.05)"/><use href="#frond" transform="translate(336 158) rotate(22) scale(.7 .94)"/></g>
+  <path d="M176 324h208l-21 108c-3 20-30 29-83 29s-80-9-83-29Z" fill="url(#pot)"/>
+  <path d="m189 331 17 97c3 15 18 19 29 22" stroke="#efc4a2" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <path d="M178 324c17 14 183 14 204 0" stroke="#ac6749" stroke-width="3" opacity=".6"/>
+  <rect x="168" y="309" width="224" height="29" rx="11" fill="#e2ac85"/>
+  <path d="M179 317h200" stroke="#f1c7a6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M209 438c34 13 105 13 142 0" stroke="#b87553" stroke-width="2" opacity=".5"/>
+  <g stroke="#faf2db" stroke-width="2" opacity=".6"><path d="m202 362 5 3-5 3m156 40 5 3-5 3"/><circle cx="352" cy="357" r="2"/><circle cx="218" cy="417" r="2"/></g>
+</svg>

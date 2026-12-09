@@ -1,0 +1,29 @@
+{
+  "api_version": 1,
+  "source": "MOCK",
+  "boot_id": "mock-fern-01",
+  "sequence": 1,
+  "uptime_ms": 172800000,
+  "clock": {"available": true, "utc_s": 1796817600},
+  "profile": {"slug": "boston_fern", "name": "Helecho de Boston", "scientific_name": "Nephrolepis exaltata", "hash": "fixture-v1", "generation": 1, "config_revision": 1, "provisional": true},
+  "preferences": {"plant_name": "Pepita", "animation_pack": "kawaii"},
+  "measurements": {
+    "temperature": {"value": 22.4, "unit": "C", "status": "OK", "sample_age_ms": 2000, "max_age_ms": 45000},
+    "air_humidity": {"value": 64, "unit": "%", "status": "OK", "sample_age_ms": 2000, "max_age_ms": 45000},
+    "soil_moisture": {"value": 58, "unit": "%", "status": "OK", "sample_age_ms": 45000, "max_age_ms": 450000},
+    "light": {"value": 4200, "unit": "lux", "status": "OK", "sample_age_ms": 2000, "max_age_ms": 45000}
+  },
+  "assessments": {
+    "temperature": {"score": 0, "level": "OPTIMAL", "adjusted_score": 0, "adjusted_level": "OPTIMAL", "deviation": "NONE", "confidence": "ESTIMATED", "reason": null, "exposure_s": null, "tolerance_s": null, "persistence_ratio": null, "attention_due": false, "trend_per_hour": null},
+    "soil_moisture": {"score": 0, "level": "OPTIMAL", "adjusted_score": 0, "adjusted_level": "OPTIMAL", "deviation": "NONE", "confidence": "ESTIMATED", "reason": null, "exposure_s": null, "tolerance_s": null, "persistence_ratio": null, "attention_due": false, "trend_per_hour": null},
+    "light": {"score": 0, "level": "OPTIMAL", "adjusted_score": 0, "adjusted_level": "OPTIMAL", "deviation": "NONE", "confidence": "ESTIMATED", "reason": null, "exposure_s": null, "tolerance_s": null, "persistence_ratio": null, "attention_due": false, "trend_per_hour": null}
+  },
+  "daily_light": {
+    "clock_available": true,
+    "current": {"utc_day": 20796, "lux_hours": 28400, "covered_s": 43200, "partial": true},
+    "previous": {"available": true, "reason": null, "utc_day": 20795, "lux_hours": 58600, "deviation": "NONE", "below_days": 0, "above_days": 0, "tolerance_s": null, "persistence_ratio": null, "attention_due": false}
+  },
+  "plant": {"state": "HAPPY", "pending_state": null, "transition_pending": false, "since_uptime_ms": 86400000, "coverage_adequate": true, "coverage_reasons": [], "night_detection_supported": false},
+  "alerts": [],
+  "display": {"available": false, "mode": "COMPANION", "revision": 0, "selection_supported": false, "persisted": false}
+}

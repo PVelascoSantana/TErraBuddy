@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5e9">
+  <meta name="description" content="TErraBuddy · Monitorización inteligente de plantas.">
+  <title>Mi planta · TErraBuddy</title>
+  <link rel="icon" href="assets/fern.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <a class="brand" href="#plant" aria-label="TErraBuddy, mi planta">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plant"/></svg></span>
+      <span>TErra<span class="brand-light">Buddy</span><small>Monitorización inteligente.</small></span>
+    </a>
+    <nav class="navigation" aria-label="Navegación principal">
+      <a href="#plant" aria-current="page"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#leaf"/></svg>Mi planta</a>
+      <a href="#species"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#grid"/></svg>Especies</a>
+      <a href="#personalise"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#smile"/></svg>Personalizar</a>
+      <a href="#settings"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#settings"/></svg>Ajustes</a>
+    </nav>
+    <button class="demo-chip" id="demo-button" type="button" hidden><span class="demo-dot"></span>Datos simulados <span aria-hidden="true">⌄</span></button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="plant-view" class="view" aria-labelledby="page-title">
+      <div class="page-heading">
+        <div><h1 id="page-title">Tu planta, <em>en tiempo real.</em></h1></div>
+        <div class="connection"><span id="connection-label" class="connection-pill"><span class="status-dot"></span>Conectando…</span><span id="last-update">Esperando la primera actualización</span></div>
+      </div>
+
+      <div id="connection-notice" class="notice" role="status" hidden></div>
+
+      <div class="plant-layout">
+        <div class="measurement-column" id="left-measurements" aria-label="Temperatura y suelo"></div>
+        <div class="plant-centre">
+          <div class="plant-identity"><span class="plant-name" id="plant-name">Tu planta</span><span class="species-name" id="species-name">Esperando información del dispositivo</span></div>
+          <div class="botanical-stage">
+            <div class="botanical-halo" aria-hidden="true"></div>
+            <span class="stage-spark spark-one" aria-hidden="true">✧</span><span class="stage-spark spark-two" aria-hidden="true">✦</span>
+            <div class="plant-art"><img src="assets/fern.svg" width="560" height="500" alt="Helecho de Boston con una maceta expresiva" fetchpriority="high"><svg id="plant-face" class="pot-face" viewBox="0 0 128 128" role="img" aria-label="Esperando estado"></svg></div>
+          </div>
+          <div class="state-story"><span id="state-badge" class="state-badge" hidden></span><h2 id="state-message">Conectando…</h2><p id="state-description" hidden></p></div>
+        </div>
+        <div class="measurement-column" id="right-measurements" aria-label="Luz y humedad del aire"></div>
+      </div>
+
+      <section class="daily-strip" aria-labelledby="daily-title">
+        <div class="daily-heading"><span class="sun-seal"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#sun"/></svg></span><div><h2 id="daily-title">Exposición diaria</h2><p id="daily-summary">Esperando datos de luz.</p></div></div>
+        <div class="daily-number"><span>HOY · EN CURSO</span><strong id="daily-current">—</strong><small>lux·h acumulados</small></div>
+        <div class="daily-number"><span>AYER · DÍA COMPLETO</span><strong id="daily-previous">—</strong><small id="daily-coverage">Sin historial disponible</small></div>
+        <div class="watering"><button class="button primary" id="water-button" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#drop"/></svg>He regado mi planta</button><small>Registro disponible en un próximo incremento</small></div>
+      </section>
+
+      <section class="alerts-section" aria-labelledby="alerts-heading"><h2 id="alerts-heading" class="sr-only">Avisos ambientales</h2><div id="alerts-list"></div></section>
+      <p class="model-note">GPSAM estima riesgos ambientales; no es un diagnóstico de salud.</p>
+    </section>
+
+    <section id="species-view" class="view secondary-view" aria-labelledby="species-title" hidden>
+      <h1 id="species-title">Especies <em>compatibles.</em></h1>
+      <div class="coming-soon"><img src="assets/fern.svg" width="300" height="268" alt="Ilustración de un helecho"><div><span class="state-badge">Próximo incremento</span><h2>Catálogo de plantas</h2><p>Diez perfiles botánicos. El catálogo, la búsqueda y la selección se incorporarán en un próximo incremento.</p><p>Esta demostración utiliza el helecho de Boston; no permite cambiar el perfil.</p><a class="button primary" href="#plant">Volver a mi planta <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a></div></div>
+    </section>
+
+    <section id="personalise-view" class="view secondary-view" aria-labelledby="preview-title" hidden>
+      <h1 id="preview-title">Dale personalidad <em>a tu planta.</em></h1>
+      <p class="preview-notice"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#spark"/></svg><strong>Vista previa de animaciones</strong> · Solo en este navegador. No cambia la monitorización ni el OLED.</p>
+      <div class="preview-layout"><div class="preview-stage"><div class="plant-art"><img src="assets/fern.svg" width="560" height="500" alt="Helecho para la vista previa"><svg id="preview-face" class="pot-face" viewBox="0 0 128 128" role="img" aria-label="Vista previa"></svg></div><h2 id="preview-message"></h2><p id="preview-description"></p></div><div class="preview-controls"><h2>Elige una expresión</h2><p>Explora los nueve estados de TErraBuddy.</p><div id="preview-states" class="state-options" role="group" aria-label="Estado de la vista previa"></div><h3>Estilo de la expresión</h3><div class="pack-options" role="group" aria-label="Estilo de la vista previa"><button class="button" type="button" data-pack="classic" aria-pressed="false">Classic · píxel</button><button class="button" type="button" data-pack="kawaii" aria-pressed="true">Kawaii · suave</button></div><p class="fine-print">Bocetos web para revisión. La sincronización física y las preferencias guardadas se implementarán más adelante.</p></div></div>
+    </section>
+
+    <section id="settings-view" class="view secondary-view" aria-labelledby="settings-title" hidden>
+      <h1 id="settings-title">Información <em>del sistema.</em></h1>
+      <div class="settings-grid"><article class="info-card"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wifi"/></svg><h2>Entorno local</h2><p id="environment-description">Comprobando conexión…</p><dl><dt>Interfaz</dt><dd>Español · prototipo web</dd><dt>Origen de los datos</dt><dd id="data-origin">Por confirmar</dd><dt>OLED físico</dt><dd>No conectado a este prototipo</dd></dl><button class="button" id="settings-scenarios" type="button" hidden>Explorar escenarios simulados</button></article><article class="info-card"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plant"/></svg><h2>Paso a paso</h2><p>Esta versión permite revisar el diseño y la presentación de las lecturas.</p><p>Guardar preferencias, seleccionar especie, reiniciar, recalibrar y configurar Telegram son funciones pendientes de integración.</p><a href="#personalise" class="text-link">Probar las expresiones <span aria-hidden="true">↗</span></a></article></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#leaf"/></svg>TErraBuddy · Monitorización inteligente de plantas.</span><div><button id="about-button" class="text-button" type="button">Acerca de TErraBuddy</button><a href="https://github.com/PVelascoSantana/TErraBuddy" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></footer>
+
+  <dialog id="scenario-dialog" aria-labelledby="scenario-title"><div class="dialog-heading"><p class="eyebrow">LABORATORIO LOCAL</p><button class="icon-button" type="button" data-close aria-label="Cerrar escenarios"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></div><h2 id="scenario-title">Escenarios de prueba.</h2><p>Datos ficticios para revisar la interfaz. Ninguna selección modifica una planta real.</p><label for="scenario-select">Respuesta simulada del backend</label><select id="scenario-select"></select><p class="fine-print">Las lecturas, riesgos, alertas y estados están definidos en fixtures. La web no calcula GPSAM.</p><button class="button primary" type="button" id="apply-scenario">Mostrar escenario <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button></dialog>
+  <dialog id="info-dialog" aria-labelledby="info-title"><div class="dialog-heading"><p class="eyebrow">TERRABUDDY</p><button class="icon-button" type="button" data-close aria-label="Cerrar información"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></div><h2 id="info-title"></h2><p id="info-content"></p><button class="button primary" type="button" data-close>Entendido</button></dialog>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p class="notice">Activa JavaScript para consultar las lecturas y los estados de tu planta.</p></noscript>
+</body>
+</html>

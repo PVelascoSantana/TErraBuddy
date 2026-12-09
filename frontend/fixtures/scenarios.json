@@ -1,0 +1,77 @@
+[
+  {"id":"happy","label":"A gusto · HAPPY","patch":{}},
+  {"id":"thirsty","label":"Tengo sed · THIRSTY","patch":{
+    "plant":{"state":"THIRSTY"},
+    "measurements":{"soil_moisture":{"value":18}},
+    "assessments":{"soil_moisture":{"score":86,"level":"CRITICAL","adjusted_score":86,"adjusted_level":"CRITICAL","deviation":"BELOW","exposure_s":1800,"tolerance_s":900,"persistence_ratio":2,"attention_due":true}},
+    "alerts":[{"condition":"DRY_SOIL","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":true,"score":86,"since_uptime_ms":171000000}]
+  }},
+  {"id":"overwatered","label":"Suelo muy húmedo · OVERWATERED","patch":{
+    "plant":{"state":"OVERWATERED"},
+    "measurements":{"soil_moisture":{"value":86}},
+    "assessments":{"soil_moisture":{"score":59,"level":"MODERATE","adjusted_score":59,"adjusted_level":"MODERATE","deviation":"ABOVE","exposure_s":45000,"tolerance_s":43200,"persistence_ratio":1.0417,"attention_due":true}},
+    "alerts":[{"condition":"WET_SOIL","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":true,"score":59,"since_uptime_ms":171000000}]
+  }},
+  {"id":"hot","label":"Tengo calor · HOT","patch":{
+    "plant":{"state":"HOT"},
+    "measurements":{"temperature":{"value":31}},
+    "assessments":{"temperature":{"score":70,"level":"SEVERE","adjusted_score":70,"adjusted_level":"SEVERE","deviation":"ABOVE","exposure_s":3900,"tolerance_s":3600,"persistence_ratio":1.0833,"attention_due":true}},
+    "alerts":[{"condition":"HOT","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":true,"score":70,"since_uptime_ms":171000000}]
+  }},
+  {"id":"cold","label":"Tengo frío · COLD","patch":{
+    "plant":{"state":"COLD"},
+    "measurements":{"temperature":{"value":13.5}},
+    "assessments":{"temperature":{"score":50,"level":"MODERATE","adjusted_score":50,"adjusted_level":"MODERATE","deviation":"BELOW","exposure_s":7500,"tolerance_s":7200,"persistence_ratio":1.0417,"attention_due":true}},
+    "alerts":[{"condition":"COLD","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":true,"score":50,"since_uptime_ms":171000000}]
+  }},
+  {"id":"low_light","label":"Más luz, por favor · LOW_LIGHT","patch":{
+    "plant":{"state":"LOW_LIGHT"},
+    "measurements":{"light":{"value":900}},
+    "assessments":{"light":{"score":null,"level":"UNKNOWN","adjusted_score":null,"adjusted_level":"UNKNOWN","deviation":"BELOW","confidence":"UNKNOWN","reason":"DAILY_ASSESSMENT_REQUIRED"}},
+    "daily_light":{"previous":{"lux_hours":18000,"deviation":"BELOW","below_days":3,"tolerance_s":259200,"persistence_ratio":1,"attention_due":true}},
+    "alerts":[{"condition":"DAILY_LOW_LIGHT","source":"DAILY_LIGHT","active":true,"recovering":false,"data_known":true,"score":null,"since_uptime_ms":171000000}]
+  }},
+  {"id":"excess_light","label":"Demasiada luz · EXCESS_LIGHT","patch":{
+    "plant":{"state":"EXCESS_LIGHT"},
+    "measurements":{"light":{"value":26000}},
+    "assessments":{"light":{"score":85,"level":"CRITICAL","adjusted_score":85,"adjusted_level":"CRITICAL","deviation":"ABOVE","exposure_s":600,"tolerance_s":300,"persistence_ratio":2,"attention_due":true}},
+    "alerts":[{"condition":"EXCESS_LIGHT","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":true,"score":85,"since_uptime_ms":171000000}]
+  }},
+  {"id":"sleeping","label":"Descanso · SLEEPING (solo simulación)","patch":{"plant":{"state":"SLEEPING"}}},
+  {"id":"unknown","label":"Recogiendo historial · UNKNOWN","patch":{
+    "plant":{"state":"UNKNOWN","coverage_adequate":false,"coverage_reasons":["DAILY_HISTORY_UNAVAILABLE"]},
+    "daily_light":{"previous":{"available":false,"reason":"NO_VALID_PREVIOUS_DAY","utc_day":null,"lux_hours":null,"deviation":"UNKNOWN","below_days":null,"above_days":null}}
+  }},
+  {"id":"low_instant","label":"Poca luz ahora · sin déficit confirmado","patch":{
+    "measurements":{"light":{"value":500}},
+    "assessments":{"light":{"score":null,"level":"UNKNOWN","adjusted_score":null,"adjusted_level":"UNKNOWN","deviation":"BELOW","confidence":"UNKNOWN","reason":"DAILY_ASSESSMENT_REQUIRED"}}
+  }},
+  {"id":"unavailable","label":"Lectura no disponible · error de sensor","patch":{
+    "plant":{"state":"UNKNOWN","coverage_adequate":false,"coverage_reasons":["MEASUREMENT_UNAVAILABLE"]},
+    "measurements":{"temperature":{"value":null,"status":"ERROR"},"air_humidity":{"value":null,"status":"ERROR"}},
+    "assessments":{"temperature":{"score":null,"level":"UNKNOWN","adjusted_score":null,"adjusted_level":"UNKNOWN","deviation":"UNKNOWN","confidence":"UNKNOWN","reason":"MEASUREMENT_UNAVAILABLE"}}
+  }},
+  {"id":"stale","label":"Lectura antigua · alerta conservada","patch":{
+    "plant":{"state":"UNKNOWN","coverage_adequate":false,"coverage_reasons":["MEASUREMENT_STALE"]},
+    "measurements":{"soil_moisture":{"value":null,"status":"STALE","sample_age_ms":520000}},
+    "assessments":{"soil_moisture":{"score":null,"level":"UNKNOWN","adjusted_score":null,"adjusted_level":"UNKNOWN","deviation":"UNKNOWN","confidence":"UNKNOWN","reason":"MEASUREMENT_STALE"}},
+    "alerts":[{"condition":"DRY_SOIL","source":"INSTANTANEOUS","active":true,"recovering":false,"data_known":false,"score":null,"since_uptime_ms":171000000}]
+  }},
+  {"id":"no_clock","label":"Reloj UTC no disponible","patch":{
+    "clock":{"available":false,"utc_s":null},
+    "plant":{"state":"UNKNOWN","coverage_adequate":false,"coverage_reasons":["CLOCK_UNAVAILABLE"]},
+    "daily_light":{"clock_available":false,"current":null,"previous":{"available":false,"reason":"CLOCK_UNAVAILABLE","utc_day":null,"lux_hours":null,"deviation":"UNKNOWN","below_days":null,"above_days":null}}
+  }},
+  {"id":"waiting","label":"Esperando la primera lectura","patch":{
+    "plant":{"state":"UNKNOWN","coverage_adequate":false,"coverage_reasons":["INITIAL_ACQUISITION"]},
+    "measurements":{"soil_moisture":{"value":null,"status":"WAIT","sample_age_ms":null}},
+    "assessments":{"soil_moisture":{"score":null,"level":"UNKNOWN","adjusted_score":null,"adjusted_level":"UNKNOWN","deviation":"UNKNOWN","confidence":"UNKNOWN","reason":"INITIAL_ACQUISITION"}}
+  }},
+  {"id":"pending","label":"Cambio pendiente · expresión estable","patch":{
+    "plant":{"pending_state":"HOT","transition_pending":true},
+    "measurements":{"temperature":{"value":26.5}},
+    "assessments":{"temperature":{"score":25,"level":"MILD","adjusted_score":25,"adjusted_level":"MILD","deviation":"ABOVE","exposure_s":30,"tolerance_s":3600,"persistence_ratio":0.0083}}
+  }},
+  {"id":"disconnected","label":"Sin conexión · fallo de respuesta","http_status":503},
+  {"id":"malformed","label":"Respuesta incompleta · validación","malformed":true}
+]
