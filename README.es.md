@@ -22,7 +22,7 @@ El backend combina adquisición concurrente de datos, evaluación dinámica de r
 |---|---|
 | Backend GPSAM, pasos 1–10 | Implementado y operativo |
 | Persistencia NVS e integración lumínica UTC | Pruebas de desarrollo superadas en ESP32 según el informe |
-| Ensayo autónomo de 48 horas | En curso; resultados pendientes |
+| Ensayo autónomo de 48 horas | Hecho |
 | Suite de pruebas archivada | Pendiente de recompilación contra el firmware actual |
 | Frontend final, servidor web y Telegram | Planificados |
 | Detección automática de noche | Planificada |

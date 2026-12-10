@@ -22,7 +22,7 @@ The backend combines concurrent sensor acquisition, dynamic risk assessment, pla
 |---|---|
 | GPSAM backend, Steps 1–10 | Implemented and operational |
 | NVS persistence and UTC light integration | Development tests reported successful on ESP32 |
-| Autonomous 48-hour trial | In progress; results pending |
+| Autonomous 48-hour trial | Done |
 | Archived test suite | Recompilation against current firmware pending |
 | Final frontend, web server and Telegram | Planned |
 | Automatic nighttime detection | Planned |
