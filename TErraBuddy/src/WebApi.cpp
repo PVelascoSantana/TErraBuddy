@@ -1,10 +1,10 @@
 #include "include/WebApi.h"
+#include "include/ManagementApi.h"
 #include "include/FilesystemAccess.h"
 #include <Arduino.h>
 #include <LittleFS.h>
 #include <WiFi.h>
 #include <esp_arduino_version.h>
-#include <esp_heap_caps.h>
 #include <string.h>
 
 namespace {
@@ -13,9 +13,11 @@ const Asset ASSETS[] = {
     {"/", "/www/index.html", "text/html; charset=utf-8"},
     {"/index.html", "/www/index.html", "text/html; charset=utf-8"},
     {"/css/style.css", "/www/css/style.css", "text/css; charset=utf-8"},
+    {"/css/manage.css", "/www/css/manage.css", "text/css; charset=utf-8"},
     {"/js/app.js", "/www/js/app.js", "text/javascript; charset=utf-8"},
     {"/js/api.js", "/www/js/api.js", "text/javascript; charset=utf-8"},
     {"/js/expressions.js", "/www/js/expressions.js", "text/javascript; charset=utf-8"},
+    {"/js/manage.js", "/www/js/manage.js", "text/javascript; charset=utf-8"},
     {"/assets/fern.svg", "/www/assets/fern.svg", "image/svg+xml"},
     {"/assets/icons.svg", "/www/assets/icons.svg", "image/svg+xml"},
     {"/assets/logoTEbuddy.svg", "/www/assets/logoTEbuddy.svg", "image/svg+xml"},
@@ -72,16 +74,19 @@ bool WebApi::begin(MonitoringPublisher& source) {
     return true;
 }
 
+bool WebApi::end() {
+    if (!server) return true;
+    if (httpd_stop(server) != ESP_OK) return false;
+    server = nullptr;
+    if(management)management->revoke();
+    return true;
+}
+
 esp_err_t WebApi::handle(httpd_req_t* r) { return static_cast<WebApi*>(r->user_ctx)->respond(r); }
 
 esp_err_t WebApi::respond(httpd_req_t* r) {
     headers(r);
-    if (r->method != HTTP_GET) {
-        httpd_resp_set_hdr(r, "Allow", "GET");
-        return error(r, "405 Method Not Allowed", "READ_ONLY_DEVICE");
-    }
     if (!localHost(r)) return error(r, "403 Forbidden", "INVALID_HOST");
-    if (r->content_len) return error(r, "400 Bad Request", "UNEXPECTED_BODY");
     char path[96];
     const size_t length = strcspn(r->uri, "?");
     if (length >= sizeof(path)) return error(r, "414 URI Too Long", "INVALID_PATH");
@@ -90,6 +95,13 @@ esp_err_t WebApi::respond(httpd_req_t* r) {
     const bool monitoring = !strcmp(path, "/api/v1/monitoring");
     const bool device = !strcmp(path, "/api/v1/device");
     const bool display = !strcmp(path, "/api/v1/display");
+    if(!strncmp(path,"/api/v1/",8) && !monitoring && !device && !display){
+        if(!publisher->read(snapshot) || uint32_t(millis()-snapshot.nowMs)>MonitoringPublisher::MAX_PUBLICATION_AGE_MS)return error(r,"503 Service Unavailable","SNAPSHOT_STALE",true);
+        if(!management)return error(r,"503 Service Unavailable","MANAGEMENT_UNAVAILABLE");
+        return management->handle(r,path,snapshot,json,sizeof(json));
+    }
+    if(r->method!=HTTP_GET)return error(r,"405 Method Not Allowed","METHOD_NOT_ALLOWED");
+    if(r->content_len)return error(r,"400 Bad Request","UNEXPECTED_BODY");
     if (monitoring || device || display) {
         if (!publisher->read(snapshot)) return error(r, "503 Service Unavailable", "SNAPSHOT_UNAVAILABLE", true);
         const uint32_t now = millis();
@@ -101,7 +113,7 @@ esp_err_t WebApi::respond(httpd_req_t* r) {
         else {
             snapshot.device.freeHeap = ESP.getFreeHeap();
             snapshot.device.minimumHeap = ESP.getMinFreeHeap();
-            snapshot.device.largestBlock = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+            snapshot.device.largestBlock = ESP.getMaxAllocHeap();
             bytes = MonitoringJson::device(snapshot, ESP_ARDUINO_VERSION_STR, ESP.getSdkVersion(), ARDUINO_BOARD,
                                            uxTaskGetStackHighWaterMark(nullptr), json, sizeof(json));
         }

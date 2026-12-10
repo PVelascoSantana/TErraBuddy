@@ -1,5 +1,6 @@
 import {MonitorClient, fetchJSON} from './api.js';
 import {STATES, renderExpression} from './expressions.js';
+import './manage.js';
 
 const $ = id => document.getElementById(id);
 const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
@@ -218,6 +219,7 @@ const client = new MonitorClient(data => {
   receivedAt = Date.now();
   receivedMonotonic = performance.now();
   render();
+  window.dispatchEvent(new CustomEvent('monitoring-update', {detail: data}));
   if (!wasConnected || previousState !== data.plant.state) announce(`Datos ${mock ? 'simulados ' : ''}actualizados. ${STATES[data.plant.state].label}.`);
 }, error => {
   connected = false;

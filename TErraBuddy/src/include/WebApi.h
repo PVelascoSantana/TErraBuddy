@@ -2,14 +2,18 @@
 #pragma once
 #include "MonitoringJson.h"
 #include <esp_http_server.h>
+class ManagementApi;
 
 class WebApi {
 public:
+    void configure(ManagementApi& api){management=&api;}
     bool begin(MonitoringPublisher& publisher);
+    bool end();
     bool active() const { return server != nullptr; }
     static constexpr unsigned STACK_BYTES = 6144;
     static constexpr unsigned MAX_SOCKETS = 4;
 private:
+    ManagementApi* management=nullptr;
     httpd_handle_t server = nullptr;
     MonitoringPublisher* publisher = nullptr;
     MonitoringSnapshot snapshot{};

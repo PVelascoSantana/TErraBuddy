@@ -45,6 +45,8 @@ public:
 
     /** @brief Updates the CRC and writes the checkpoint to NVS. */
     bool save(PersistentData& data);
+    /** @brief Remove only the GPSAM checkpoint and verify absence before a hot reset. */
+    bool invalidateCheckpoint();
 
     bool loadProfile(char (&slug)[48]);
     bool saveProfile(const char* slug);

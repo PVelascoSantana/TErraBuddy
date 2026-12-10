@@ -1,0 +1,26 @@
+{
+  "slug": "spider_plant",
+  "name": "Cinta",
+  "scientific_name": "Chlorophytum comosum",
+  "description": "Planta de hojas largas, estrechas y arqueadas, habitualmente verdes con franjas blancas. También se conoce como malamadre.",
+  "location": "Ideal para macetas colgantes, estanterías y espacios luminosos del hogar.",
+  "environmental_conditions": "Prefiere la luz indirecta, las temperaturas suaves y una humedad ambiental moderada. Se adapta bien a diferentes ambientes.",
+  "watering": "Regar cuando la superficie del sustrato comience a secarse. Tolera periodos cortos de sequía.",
+  "substrate": "Universal, ligero y con buen drenaje, capaz de conservar cierta humedad.",
+  "maintenance": "Retirar las hojas secas y utilizar agua de baja mineralización si aparecen puntas marrones de forma recurrente.",
+  "common_mistakes": "Exponerla al sol directo intenso, regar en exceso o utilizar demasiado fertilizante.",
+  "toxicity": "No es tóxica para perros ni gatos, aunque conviene evitar que la ingieran.",
+  "difficulty": "Baja. Es adaptable y fácil de mantener.",
+  "similar_species": "Poto y filodendro.",
+  "fun_fact": "Produce pequeñas plantas hijas en los extremos de sus tallos, que pueden separarse y plantar en nuevas macetas.",
+  "sources": [
+    {
+      "name": "NC State University",
+      "url": "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/common-name/spiderplant/"
+    },
+    {
+      "name": "ASPCA",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/spider-plant"
+    }
+  ]
+}

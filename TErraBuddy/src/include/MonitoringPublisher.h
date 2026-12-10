@@ -26,6 +26,10 @@ struct MonitoringSnapshot {
     bool soilReady = false;
     char slug[48]{}, name[48]{}, scientificName[64]{};
     bool provisional = true;
+    uint32_t generation = 1, configRevision = 0;
+    bool userDefined = false, checkpointAllowed = true;
+    uint8_t awaitingSamples = 0;
+    char plantName[48]{}, animationPack[8]="kawaii";
     CombinedAssessment combined{};
     PriorityAssessment priority{};
     StateAssessment state{};

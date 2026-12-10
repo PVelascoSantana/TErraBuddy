@@ -1,0 +1,26 @@
+{
+  "slug": "pothos",
+  "name": "Poto",
+  "scientific_name": "Epipremnum aureum",
+  "description": "Planta trepadora tropical con hojas en forma de corazón, generalmente verdes y con manchas amarillas o blancas.",
+  "location": "Ideal para estanterías, macetas colgantes o muebles desde los que puedan caer sus tallos. También puede crecer sobre un tutor.",
+  "environmental_conditions": "Prefiere la luz indirecta y las temperaturas suaves. Se adapta bien a distintos ambientes del hogar.",
+  "watering": "Dejar secar la parte superficial del sustrato entre riegos. Tolera mejor una sequía puntual que un exceso de agua.",
+  "substrate": "Universal, ligero y con buen drenaje. Añadir perlita ayuda a evitar la acumulación de agua.",
+  "maintenance": "Recortar los tallos demasiado largos y limpiar el polvo de las hojas con un paño húmedo.",
+  "common_mistakes": "Regar demasiado, dejar agua acumulada en el plato o exponerlo al sol directo intenso.",
+  "toxicity": "Tóxico para perros y gatos. Su ingestión puede provocar irritación oral y molestias digestivas.",
+  "difficulty": "Baja. Una excelente opción para quienes empiezan a cuidar plantas.",
+  "similar_species": "Filodendro y monstera.",
+  "fun_fact": "Es muy fácil de reproducir mediante esquejes. Un fragmento de tallo con un nudo puede desarrollar raíces en agua.",
+  "sources": [
+    {
+      "name": "NC State University",
+      "url": "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    },
+    {
+      "name": "ASPCA — Toxicidad animal",
+      "url": "https://www.aspca.org/pet-care/animal-poison-control/cats-plant-list"
+    }
+  ]
+}

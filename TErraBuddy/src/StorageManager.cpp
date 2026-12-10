@@ -70,6 +70,12 @@ bool StorageManager::save(PersistentData& d) {
     return ready && valid(d,d.profileHash) && prefs.putBytes("checkpoint",&d,sizeof(d))==sizeof(d);
 }
 
+bool StorageManager::invalidateCheckpoint() {
+    if (!ready) return false;
+    if (prefs.isKey("checkpoint") && !prefs.remove("checkpoint")) return false;
+    return !prefs.isKey("checkpoint");
+}
+
 void StorageManager::append(PersistentData& d,const HourlyRecord& r) {
     d.hourly[d.next]=r; d.next=(d.next+1)%24; if(d.count<24) ++d.count;
 }
@@ -92,4 +98,3 @@ bool StorageManager::saveProfile(const char* slug) {
 
     return prefs.putString("profile",slug)==strlen(slug);
 }
-

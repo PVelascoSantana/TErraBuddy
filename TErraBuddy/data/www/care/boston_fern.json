@@ -1,0 +1,30 @@
+{
+  "slug": "boston_fern",
+  "name": "Helecho de Boston",
+  "scientific_name": "Nephrolepis exaltata",
+  "description": "Helecho tropical de frondas verdes, largas y arqueadas. Es una planta ornamental de hoja perenne.",
+  "location": "Ideal para interiores luminosos, baños con luz natural o exteriores protegidos en climas cálidos.",
+  "environmental_conditions": "Prefiere la luz indirecta, las temperaturas suaves y los ambientes húmedos. Es sensible al frío y a las corrientes de aire.",
+  "watering": "Regar cuando la superficie del sustrato comience a secarse, manteniendo la tierra húmeda sin encharcarla.",
+  "substrate": "Ligero, rico en materia orgánica y con buen drenaje. Una mezcla de fibra de coco y perlita ayuda a conservar la humedad.",
+  "maintenance": "Retirar las frondas secas, abonar moderadamente en primavera y verano y utilizar un humidificador si el ambiente es demasiado seco.",
+  "common_mistakes": "Dejar secar completamente el sustrato, regar en exceso, exponerlo al sol directo o colocarlo cerca de radiadores.",
+  "toxicity": "No es tóxico para perros ni gatos.",
+  "difficulty": "Media. Requiere constancia en el riego y la humedad ambiental.",
+  "similar_species": "Espatifilo y filodendro. Comparten la preferencia por ambientes húmedos y luz indirecta.",
+  "fun_fact": "Los helechos no producen flores ni semillas. Se reproducen mediante esporas, visibles como pequeños puntos marrones en el reverso de sus frondas.",
+  "sources": [
+    {
+      "name": "NC State University",
+      "url": "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    },
+    {
+      "name": "Kansas State University — Boston Fern",
+      "url": "https://hnr.k-state.edu/extension/horticulture-resource-center/publications/publications/houseplants/Fern%20Boston.pdf"
+    },
+    {
+      "name": "ASPCA — Boston Fern",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/boston-fern"
+    }
+  ]
+}

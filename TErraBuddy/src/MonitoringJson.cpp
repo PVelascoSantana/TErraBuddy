@@ -60,6 +60,7 @@ uint32_t maxAge(unsigned index) { return (index == 2 ? Config::SOIL_PERIOD : ind
 const char* health(const MonitoringSnapshot& s, unsigned index, uint32_t now) {
     const auto& r = reading(s.raw, index);
     if (index == 2 && !s.soilReady) return "DISABLED";
+    if (s.awaitingSamples & (1u << index)) return "WAIT";
     if (!(s.seenMask & (1u << index))) return "WAIT";
     if (uint32_t(now - r.timestamp) > maxAge(index)) return "STALE";
     if (!r.valid || !isfinite(r.value) || !reading(s.evaluated, index).valid) return "ERROR";
@@ -114,7 +115,7 @@ void displayObject(Json& j, const MonitoringSnapshot& s) {
     j.raw(",\"mode\":\"DIAGNOSTIC\",\"revision\":0,\"selection_supported\":false,\"persisted\":false}");
 }
 void capabilities(Json& j) {
-    j.raw("{\"monitoring\":true,\"display_selection\":false,\"physical_emotions\":false,\"preferences_write\":false,\"profile_switch\":false,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
+    j.raw("{\"monitoring\":true,\"catalogue\":true,\"custom_profiles\":true,\"owner_auth\":true,\"display_selection\":false,\"physical_emotions\":false,\"preferences_write\":true,\"profile_switch\":true,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
 }
 void resources(Json& j, const MonitoringDevice& d) {
     j.raw("{"); j.field("free_heap_bytes", uint64_t(d.freeHeap));
@@ -155,10 +156,15 @@ size_t MonitoringJson::monitoring(const MonitoringSnapshot& s, uint32_t response
     j.raw(","); j.field("name", s.name);
     j.raw(","); j.field("scientific_name", s.scientificName);
     j.raw(","); j.field("hash", hash);
-    j.raw(",\"generation\":1,\"config_revision\":0,"); j.field("provisional", s.provisional); j.raw("}");
+    j.raw(","); j.field("generation",uint64_t(s.generation));
+    j.raw(","); j.field("config_revision",uint64_t(s.configRevision));
+    j.raw(","); j.field("user_defined",s.userDefined);
+    j.raw(","); j.field("provisional", s.provisional); j.raw("}");
     // Explicit, non-persistent presentation defaults, not user preferences.
-    j.raw(",\"preferences\":{"); j.field("plant_name", s.name);
-    j.raw(",\"animation_pack\":\"kawaii\",\"persisted\":false}");
+    j.raw(",\"preferences\":{"); j.field("plant_name", s.plantName[0]?s.plantName:s.name);
+    j.raw(","); j.field("animation_pack",s.animationPack);
+    j.raw(",\"persisted\":false}");
+    j.raw(",\"checkpoint_persistence_enabled\":");j.boolean(s.checkpointAllowed);
     j.raw(",\"measurements\":{");
     for (unsigned i = 0; i < 4; ++i) { if (i) j.raw(","); j.key(PARAMETERS[i]); measurement(j, s, i, responseMs); }
     j.raw("},\"assessments\":{\"temperature\":"); risk(j, s, s.combined.temperature, 0);
@@ -247,7 +253,7 @@ size_t MonitoringJson::monitoring(const MonitoringSnapshot& s, uint32_t response
 size_t MonitoringJson::device(const MonitoringSnapshot& s, const char* coreVersion, const char* sdkVersion,
                              const char* board, unsigned httpStackFree, char* out, size_t capacity) {
     Json j(out, capacity);
-    j.raw("{\"api_version\":1,\"mode\":\"DEVICE\",\"name\":\"TErraBuddy\",\"firmware\":\"frontend-readonly-v1\",");
+    j.raw("{\"api_version\":1,\"mode\":\"DEVICE\",\"name\":\"TErraBuddy\",\"firmware\":\"frontend-context-v1\",");
     char boot[9]; snprintf(boot, sizeof(boot), "%08lx", (unsigned long)s.bootId);
     j.field("boot_id", boot); j.raw(","); j.field("uptime_ms", uint64_t(s.nowMs)); j.raw(",");
     j.field("arduino_esp32", coreVersion); j.raw(","); j.field("esp_idf", sdkVersion);
