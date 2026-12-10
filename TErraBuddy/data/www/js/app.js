@@ -209,6 +209,8 @@ const client = new MonitorClient(data => {
   const previousState = snapshot?.plant.state;
   snapshot = data;
   mock = data.source === 'MOCK';
+  $('data-origin').textContent = mock ? 'Fixtures locales · datos ficticios' : 'ESP32 · datos reales';
+  $('display-status').textContent = !data.display.available ? 'No disponible' : data.display.mode === 'DIAGNOSTIC' ? 'Diagnóstico · sin animaciones físicas' : 'Modo compañero';
   $('demo-button').hidden = !mock;
   $('demo-button').disabled = mock && !$('scenario-select').options.length;
   connected = true;

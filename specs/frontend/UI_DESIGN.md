@@ -1,6 +1,6 @@
 # Frontend UI design
 
-**Status:** Existing visual design approved. Minimalist copy and measurement-hierarchy refinements approved; implementation pending final visual review. Initial interface language: Spanish.
+**Status:** Visual design and refinements approved. Read-only embedded integration preserves this design. Initial interface language: Spanish.
 
 Related specifications: [Requirements](REQUIREMENTS.md), [Architecture](ARCHITECTURE.md), [API contract](API_CONTRACT.md), [Implementation plan](IMPLEMENTATION_PLAN.md).
 
@@ -193,3 +193,7 @@ Repository: <https://github.com/PVelascoSantana/TErraBuddy>.
 - Recheck contrast for every risk treatment and retain text/icons in addition to colour.
 - Preserve isolated preview behaviour, neutral humidity, stale/unavailable data handling and disconnected alert retention.
 - Refresh review screenshots. No backend modification or hardware deployment is part of this refinement.
+
+## Read-only embedded connection
+
+The embedded increment preserves the approved design, including the project-provided logo. `source: DEVICE` shows **Conectado**, hides development scenario controls, and identifies **ESP32 · datos reales** in Settings. Device/display discovery failures never enable mock fallback. The OLED status is taken from the API and explicitly reports diagnostic mode; local expression previews still do not affect it. A known zero-soil reading remains visible as zero with the backend risk classification, not a fabricated sensor-error diagnosis.

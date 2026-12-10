@@ -1,6 +1,6 @@
-# TErraBuddy local frontend prototype
+# TErraBuddy frontend — local development and read-only ESP32 integration
 
-Spanish desktop-first UI, authored local SVG artwork and a standard-library Python mock server. The browser presents API assessments; it does not calculate GPSAM. This increment is ready for human visual/functionality review, not hardware deployment.
+Spanish desktop-first UI with the approved visual design, local SVG artwork and the project logo. The browser presents API assessments; it does not calculate GPSAM. A read-only ESP32 implementation is now compiled and host-tested. Physical deployment still requires explicit approval; see [DEPLOYMENT.md](DEPLOYMENT.md) and [EMBEDDED_VALIDATION.md](EMBEDDED_VALIDATION.md).
 
 ## Run locally
 
@@ -41,6 +41,12 @@ http://127.0.0.1:8000/#personalise
 
 The default `happy` scenario contains explicit simulated completed-day evidence. A real device without that evidence may legitimately remain `UNKNOWN`. The `sleeping` fixture is simulated only; automatic nighttime detection is not implemented.
 
+## Production behaviour
+
+After an approved deployment, open the IPv4 URL printed as `WEB_READY` by the ESP32. The same assets call the device's same-origin `/api/v1` routes. Production identifies itself with `mode/source: DEVICE`, shows **Conectado**, hides the mock scenario picker and reports **ESP32 · datos reales** in Settings. Query-string mock scenarios have no effect on the ESP32.
+
+The physical OLED remains in its existing diagnostic mode, reported by the API. Browser animation previews remain independent. The fixed profile is Boston fern; its common name and Kawaii are non-persistent presentation defaults. No runtime species selection, persistent preferences, watering writes, Telegram or emotional OLED rendering is implemented.
+
 ## Files and responsibilities
 
 | Location | Role |
@@ -52,6 +58,11 @@ The default `happy` scenario contains explicit simulated completed-day evidence.
 | `TErraBuddy/data/www/js/expressions.js` | Provisional 128×128 web expressions and Spanish state copy |
 | `TErraBuddy/data/www/assets/fern.svg` | Original local fern/pot illustration |
 | `TErraBuddy/data/www/assets/icons.svg` | Local reusable outline icon symbols |
+| `TErraBuddy/data/www/assets/logoTEbuddy.svg` | Developer-provided project logo |
+| `TErraBuddy/src/MonitoringPublisher.cpp` | Coherent, fixed-size snapshot publication |
+| `TErraBuddy/src/MonitoringJson.cpp` | Bounded JSON projection of existing backend results |
+| `TErraBuddy/src/WebApi.cpp` | Read-only ESP-IDF HTTP service and static allowlist |
+| `TErraBuddy/src/FilesystemAccess.cpp` | Short filesystem-operation arbitration with logging |
 | `frontend/fixtures/monitoring.json` | Production-shaped base monitoring snapshot |
 | `frontend/fixtures/scenarios.json` | Explicit scenario patches; no risk evaluator |
 | `frontend/tools/mock_server.py` | Read-only loopback HTTP server; never accesses hardware |
@@ -81,10 +92,10 @@ The disconnected scenario returns `503`. Browser tests additionally abort actual
 
 ## Tests and resource checks
 
-Server/fixture tests and asset accounting require Python only:
+Mock-server tests and asset accounting require Python only:
 
 ```bash
-python3 -B -m unittest discover -s frontend/tests -p 'test_*.py' -v
+python3 -B -m unittest discover -s frontend/tests -p 'test_mock_server.py' -v
 python3 -B frontend/tools/measure_assets.py
 ```
 
@@ -102,12 +113,12 @@ PLAYWRIGHT_MODULE=/tmp/terrabuddy-browser-tools/node_modules/playwright/index.mj
 PLAYWRIGHT_MODULE=/tmp/terrabuddy-browser-tools/node_modules/playwright/index.mjs AXE_MODULE=/tmp/terrabuddy-browser-tools/node_modules/@axe-core/playwright/dist/index.mjs node frontend/tests/accessibility.mjs
 ```
 
-Set `BASE_URL=http://127.0.0.1:8001` for another server port. The browser check regenerates review screenshots under `frontend/screenshots/`. The accessibility check is an automated scan, not a substitute for human accessibility testing.
+Set `BASE_URL=http://127.0.0.1:8001` for another server port. The browser check regenerates review screenshots under `frontend/screenshots/`, or under `SCREENSHOT_DIR` when provided. The accessibility check is an automated scan, not a substitute for human accessibility testing.
 
-See [VALIDATION.md](VALIDATION.md) for measured sizes, actual results and limitations.
+The full host suite additionally requires `g++` with C++11/thread support. `test_embedded.py` compiles the actual publisher/serializer plus existing evaluation modules; `production_browser.mjs` verifies the generated C++ responses against the frontend. The optional `test_filesystem_image.py` builds/extracts a temporary image with backup-log copies when explicitly configured. See [EMBEDDED_VALIDATION.md](EMBEDDED_VALIDATION.md) for commands, actual results, sizes and limitations. [VALIDATION.md](VALIDATION.md) preserves the earlier visual-increment report.
 
 ## Deployment boundary
 
-The files live under `data/www` to match the intended future LittleFS layout. **Do not upload the `data` directory or a LittleFS image during the ongoing experiment.** A generic filesystem upload can overwrite experimental records.
+The files live under `data/www` for LittleFS hosting. The experiment is complete and its records exported, but a generic filesystem upload still overwrites the entire partition. **Do not upload the repository's web/profile-only `data/` as if it preserved device logs.** Use the approved, complete staging procedure in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Read-only ESP32 integration is the next conditional embedded step, after prototype review, experiment completion and explicit deployment approval. The diagnostic-mode contract, experimental profile identity and safe asset-update procedure are specified in [API_CONTRACT.md](../specs/frontend/API_CONTRACT.md) and [ARCHITECTURE.md](../specs/frontend/ARCHITECTURE.md). No file-level device updater exists yet.
+The diagnostic-mode contract and fixed-profile record identity are specified in [API_CONTRACT.md](../specs/frontend/API_CONTRACT.md) and [ARCHITECTURE.md](../specs/frontend/ARCHITECTURE.md). No dedicated asset updater is implemented. Stop for physical read-only acceptance before further functionality.

@@ -12,6 +12,11 @@
 #include "src/include/UtcLightTracker.h"
 #include "src/include/DataLogger.h"
 #include "src/include/DiagnosticDisplay.h"
+#include "src/include/WebApi.h"
+#include "src/include/WebConfig.h"
+#include "src/include/FilesystemAccess.h"
+#include <esp_ota_ops.h>
+#include <esp_heap_caps.h>
 #include <esp_random.h>
 #include <stdarg.h>
 #include <LittleFS.h>
@@ -25,8 +30,8 @@ constexpr bool SOIL_READY = true;
 
 // Optional SNTP. Empty SSID leaves UTC-dependent evaluation unavailable.
 const char* PROFILE_OVERRIDE = "boston_fern";
-const char* WIFI_SSID = "";
-const char* WIFI_PASSWORD = "";
+const char* WIFI_SSID = TERRABUDDY_WIFI_SSID;
+const char* WIFI_PASSWORD = TERRABUDDY_WIFI_PASSWORD;
 
 SensorManager sensors;
 ProfileStore profiles;
@@ -47,13 +52,21 @@ uint32_t bootId=0, lastLog=0;
 bool firstLog=true, previousHealthKnown=false;
 uint8_t previousMask=0;
 bool previousUtcOK=false;
+MonitoringPublisher monitoringPublisher;
+MonitoringSnapshot monitoringFrame;
+WebApi web;
+bool webAttempted=false;
+uint32_t lastWebAttempt=0, lastResourceSample=0, reportedIp=0;
 
 // Format an operational event with boot and time references.
 void logEvent(uint32_t now,uint64_t utc,const char* message){
     char line[256];
     int n=snprintf(line,sizeof(line),"boot=%08lx uptime_ms=%lu utc_s=%llu %s",(unsigned long)bootId,(unsigned long)now,(unsigned long long)(utc/1000),message);
     
-    if(n>=0 && size_t(n)<sizeof(line))logger.event(line);
+    if(n>=0 && size_t(n)<sizeof(line)){
+        FilesystemAccess::Guard guard;
+        logger.event(line);
+    }
 }
 
 /** @brief Bounded CSV row builder; rejects truncated output. */
@@ -124,6 +137,7 @@ void setup(){
     Serial.begin(115200);
     
     if(!profiles.begin()){Serial.println("LittleFS failed; no automatic formatting");return;}
+    if(!FilesystemAccess::begin())Serial.println("Web disabled: filesystem mutex unavailable");
     
     bootId=esp_random();
     
@@ -147,6 +161,12 @@ void setup(){
     uint32_t hash=profileHash(slug);
     
     if(!hash){Serial.println("Profile hash unavailable");return;}
+    monitoringFrame.profileHash=hash;
+    snprintf(monitoringFrame.slug,sizeof(monitoringFrame.slug),"%s",profile.slug);
+    snprintf(monitoringFrame.name,sizeof(monitoringFrame.name),"%s",profile.plant.name);
+    snprintf(monitoringFrame.scientificName,sizeof(monitoringFrame.scientificName),"%s",profile.scientificName);
+    monitoringFrame.provisional=profile.provisional;
+    char context[128];snprintf(context,sizeof(context),"PROFILE_CONTEXT slug=%s hash=%08lx generation=1 fixed=1",slug,(unsigned long)hash);logEvent(millis(),0,context);
     
     if(storageOK && storage.load(saved,hash)){
         alerts.restore(saved.alertBits,millis());
@@ -162,13 +182,23 @@ void setup(){
     displayReady=diagnostics.begin(sensors.getI2CMutex());
     
     if(!displayReady){Serial.println("OLED diagnostic init failed");logEvent(millis(),0,"ERROR diagnostic display init failed");}
+    monitoringFrame.device.flashBytes=ESP.getFlashChipSize();
+    monitoringFrame.device.appBytes=ESP.getSketchSize();
+    const esp_partition_t* appPartition=esp_ota_get_running_partition();
+    monitoringFrame.device.appCapacity=appPartition?appPartition->size:0;
+    monitoringFrame.device.filesystemBytes=LittleFS.totalBytes();
+    monitoringFrame.device.filesystemUsed=LittleFS.usedBytes();
+    Serial.printf("WEB_RESOURCES app=%lu capacity=%lu littlefs=%lu used=%lu snapshot=%u web_object=%u\n",
+        (unsigned long)monitoringFrame.device.appBytes,(unsigned long)monitoringFrame.device.appCapacity,
+        (unsigned long)monitoringFrame.device.filesystemBytes,(unsigned long)monitoringFrame.device.filesystemUsed,
+        unsigned(sizeof(MonitoringSnapshot)),unsigned(sizeof(WebApi)));
     
     lastHourly=millis(); running=true;
 }
 
 // Main-loop integration and logging; acquisition runs in FreeRTOS tasks.
 void loop(){
-    logger.poll();
+    { FilesystemAccess::Guard guard; logger.poll(); }
 
     if(!running){delay(100);return;}
     
@@ -265,7 +295,7 @@ void loop(){
         const PriorityEntry* dominant=priority.hasDominant()?&priority.ranked[0]:nullptr;
         row.add(",%u,%d,%d,%d,%u,%u,%u,%u,%lu,%lu,%.3f,%lu,%lu,%u,%.3f,%lu,%lu",interactions,dominant?int(dominant->type):-1,dominant?int(dominant->source):-1,dominant?int(dominant->deviation):-1,unsigned(state.state),unsigned(state.pendingState),unsigned(state.transitionPending),unsigned(coverage),(unsigned long)bits,(unsigned long)(utc?dailyTracker.currentDay():0),utc?dailyTracker.partialLuxHours():NAN,(unsigned long)(utc?dailyTracker.coveredSeconds():0),(unsigned long)saved.daily.day,unsigned(dp!=nullptr),dp?day.luxHours:NAN,(unsigned long)(dp?day.belowDays:0),(unsigned long)(dp?day.aboveDays:0));
         logAttempted=true;
-        logWriteOK=row.ok && logger.record(row.text);
+        { FilesystemAccess::Guard guard; logWriteOK=row.ok && logger.record(row.text); }
     
         if(logWriteOK){lastLogSuccess=millis();Serial.println("LOG_SAMPLE_SAVED");}
         else Serial.println("LOG_SAMPLE_FAILED");
@@ -282,5 +312,40 @@ void loop(){
         diagnostics.update(raw,displayNow,SOIL_READY,WiFi.status()==WL_CONNECTED,bool(utc),true,logStatus,storageOK);
     }
     
+    // Publish one complete cycle. No handler reads mutable GPSAM managers.
+    monitoringFrame.bootId=bootId; monitoringFrame.nowMs=now; monitoringFrame.utcMs=utc;
+    monitoringFrame.raw=raw; monitoringFrame.evaluated=s; monitoringFrame.soilReady=SOIL_READY;
+    monitoringFrame.combined=combined; monitoringFrame.priority=priority; monitoringFrame.state=state;
+    monitoringFrame.dailyAvailable=dp!=nullptr; monitoringFrame.daily=day;
+    monitoringFrame.dailyAssessment=dailyAssessment;
+    monitoringFrame.currentDay=utc?dailyTracker.currentDay():0;
+    monitoringFrame.coveredSeconds=utc?dailyTracker.coveredSeconds():0;
+    monitoringFrame.partialLuxHours=utc?dailyTracker.partialLuxHours():0;
+    for(unsigned i=0;i<7;++i)monitoringFrame.alerts[i]=alerts.get(static_cast<AlertCondition>(i));
+    auto& device=monitoringFrame.device;
+    device.wifiConnected=WiFi.status()==WL_CONNECTED;
+    device.rssi=device.wifiConnected?WiFi.RSSI():0;
+    const IPAddress ip=WiFi.localIP();
+    snprintf(device.ip,sizeof(device.ip),"%u.%u.%u.%u",ip[0],ip[1],ip[2],ip[3]);
+    device.filesystemReady=true; device.storageReady=storageOK; device.oledReady=displayReady;
+    device.loggerReady=logger.isReady(); device.loggerEnabled=logger.active(); device.loggerBlocked=logger.blocked();
+    device.logWriteKnown=logAttempted; device.logWriteOK=logWriteOK;
+    device.freeHeap=ESP.getFreeHeap(); device.minimumHeap=ESP.getMinFreeHeap();
+    device.largestBlock=heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+    if(uint32_t(now-lastResourceSample)>=30000){
+        lastResourceSample=now;
+        FilesystemAccess::Guard guard;
+        device.filesystemUsed=LittleFS.usedBytes();
+    }
+    monitoringPublisher.publish(monitoringFrame);
+    if(device.wifiConnected){
+        if(!web.active() && (!webAttempted || uint32_t(now-lastWebAttempt)>=30000)){
+            webAttempted=true;lastWebAttempt=now;
+            if(!web.begin(monitoringPublisher))Serial.println("WEB_START_FAILED; monitoring continues");
+        }
+        if(web.active() && reportedIp!=uint32_t(ip)){
+            reportedIp=uint32_t(ip);Serial.printf("WEB_READY http://%s/ source=DEVICE read_only=1\n",device.ip);
+        }
+    } else reportedIp=0;
     delay(1000);
 }

@@ -2,13 +2,15 @@
 
 ## Status and scope
 
-**Status:** Architecture approved with adjustments; local browser prototype authorised. Embedded implementation and deployment remain separately gated.
+**Status:** Visual design approved. Read-only embedded implementation and compilation authorised and completed; physical deployment and hardware acceptance remain gated.
 
-**Implementation baseline:** Repository revision `206689e`.
+**Implementation baseline:** Repository revision `5fc1a8f` (validated backend and approved frontend, including the project logo).
 
-The current increment implements the visual foundation, desktop navigation, My plant monitoring page, isolated expression preview, Python mock server and representative fixtures. Visual quality at 1366×768 and 1920×1080 is the first acceptance priority. No C++ changes, physical uploads, persistent settings, runtime profile switching or Telegram implementation are authorised in this increment.
+The current increment adds a coherent `MonitoringPublisher`, bounded `MonitoringJson` projection and read-only `esp_http_server` service. Production serves the approved web assets from LittleFS and exposes monitoring, device and display GET routes. GPSAM, acquisition, alerts, checkpoints and OLED diagnostics retain their existing behaviour. The fixed profile remains `boston_fern`.
 
-Development must use `feature/frontend`, preserve existing work, and leave the archived `TErraBuddy/test/` directory untouched. Firmware and filesystem deployment require separate approval after the ongoing experiment is complete.
+No physical uploads, runtime species selection, persistent preferences, physical emotional animations, watering registration or Telegram implementation are authorised in this increment. A dedicated web-asset updater is explicitly deferred.
+
+Development must use `feature/frontend`, preserve existing work and experimental backups, and leave the archived `TErraBuddy/test/` directory untouched. The experiment is complete and records have been exported, as confirmed by the developer. Firmware and filesystem deployment still require separate explicit approval.
 
 Related specifications: [Architecture](ARCHITECTURE.md), [API contract](API_CONTRACT.md), [UI design](UI_DESIGN.md), [Implementation plan](IMPLEMENTATION_PLAN.md).
 
@@ -71,3 +73,17 @@ A feature is complete only when its behaviour, failure handling and persistence 
 - Profile-switching semantics are approved in principle, subject to implementation review and failure/recovery tests.
 - Telegram, custom profiles, guided recalibration and factory reset may be deferred to preserve the core demonstration.
 - Before firmware integration, review the diagnostic-mode API, record/profile identification and non-destructive web-asset update procedure specified in the companion documents.
+
+## Read-only acceptance boundary
+
+- `GET /api/v1/monitoring`, `/api/v1/device` and `/api/v1/display` are implemented. Unsupported mutations return `405`; absent routes return `404`.
+- Monitoring uses `source: "DEVICE"`; development fixtures use `MOCK`. No production fallback to simulated data is permitted.
+- Unknown/unavailable values remain null; an actual valid soil value of zero remains zero. Probe disconnection detection is not implemented and must not be inferred from ADC validity.
+- Physical OLED remains diagnostic-only, with `selection_supported: false`. Browser previews remain local.
+- Checkpoint schema/version and the existing 47-column CSV remain unchanged. Boot context identifies the fixed profile and hash.
+- Source compilation, host contract/regression tests and offline filesystem image round-trip are executed checks. Physical HTTP, task timing, heap stability and checkpoint restoration still require hardware approval/testing.
+- Stop after this increment; do not begin further functionality before physical read-only integration acceptance.
+
+## Validation context supplied by the developer
+
+The completed trial reports 50.09 h of continuous operation, 2,958 records, no unexpected reboots, four valid measurements in every record, complete agreement of instantaneous scores with independent calculations, approximately 0.053% reconstructed daily-light error, and correct persistence, trends, state hysteresis and critical alerts. Post-experiment zero-soil readings are attributed to deliberate probe disconnection. These results are accepted as developer-provided context, not re-analysed or claimed as new experimental results by this increment. They do not scientifically validate GPSAM or botanical thresholds.

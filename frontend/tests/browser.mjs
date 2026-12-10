@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
-const screenshots = fileURLToPath(new URL('../screenshots/', import.meta.url));
+const screenshots = process.env.SCREENSHOT_DIR || fileURLToPath(new URL('../screenshots/', import.meta.url));
 await mkdir(screenshots, {recursive: true});
 const browser = await chromium.launch({headless: true});
 const context = await browser.newContext({viewport: {width: 1366, height: 768}, reducedMotion: 'reduce'});

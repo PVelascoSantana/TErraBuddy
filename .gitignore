@@ -1,0 +1,12 @@
+# Private credentials
+LocalSecrets.h
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Development dependencies
+node_modules/
+
+# Generated experimental data
+experiments/**/terrabuddy_gnuplot/data/

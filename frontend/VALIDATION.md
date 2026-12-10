@@ -1,4 +1,6 @@
-# Local prototype validation
+# Local prototype validation — historical visual increment
+
+This report records the approved visual increment before embedded integration. Current firmware compilation, tests and asset sizes (including the subsequently added project logo) are in [EMBEDDED_VALIDATION.md](EMBEDDED_VALIDATION.md). Historical results below are retained rather than presented as current hardware evidence.
 
 ## Scope and environment
 

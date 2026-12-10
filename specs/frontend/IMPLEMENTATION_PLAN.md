@@ -1,17 +1,17 @@
 # Frontend implementation plan
 
-**Status:** Architecture approved with adjustments; local browser prototype authorised. Stop after the prototype for human visual/functionality review.
+**Status:** Visual design approved; read-only embedded implementation and host verification complete. Stop for explicit deployment approval and physical validation before further functionality.
 
 Related specifications: [Requirements](REQUIREMENTS.md), [Architecture](ARCHITECTURE.md), [API contract](API_CONTRACT.md), [UI design](UI_DESIGN.md).
 
 ## Approval gates
 
 1. Architecture and prototype scope approved; review implementation details before embedded mutations.
-2. Confirm board, Arduino-ESP32 version, partition configuration and build process.
+2. Installed core/toolchain and compiled target verified; confirm that the selected ESP32 Dev Module/4 MB/default-partition configuration matches the physical board before upload.
 3. Approve each implementation increment.
 4. Obtain separate hardware-deployment approval after the experiment and preservation of its records.
 
-This increment authorises local HTML/CSS/JavaScript, SVG assets, a Python mock server and tests only. No C++ modifications or hardware uploads. Persistent settings, runtime switching and notification delivery remain out of scope.
+This increment authorises read-only firmware implementation and compilation. Physical uploads remain unauthorised. Persistent settings, runtime switching, watering, physical emotional animations, notification delivery and a dedicated asset updater remain out of scope. The completed experiment and backup are developer-confirmed; GPSAM needs no redesign.
 
 ## Milestones
 
@@ -25,7 +25,17 @@ This increment authorises local HTML/CSS/JavaScript, SVG assets, a Python mock s
 | 6 | Integration correction; secondary functions if stable | Watering, About, basic settings; optional Telegram worker | Core stability gates pass before optional work |
 | 7 | Presentation rehearsal and contingency | Documentation, packaged assets, demo fixtures | Reproducible launch; correct live/demo labelling; stable projector layout |
 
-Hardware deployment dates are conditional. Bring read-only integration forward immediately after visual prototype acceptance when the experiment and deployment gates permit it. If blocked, continue local animation/catalogue work; never interrupt the experiment to meet this schedule.
+Read-only implementation has been brought forward after visual acceptance and experiment completion. Deployment is still conditional. Do not start later animation/catalogue/mutation increments while physical read-only acceptance is pending.
+
+## Current increment completion record
+
+- Implemented fixed-size publication, bounded JSON projection, read-only HTTP/static serving and filesystem arbitration.
+- Preserved existing GPSAM/evaluation/acquisition modules, checkpoints, logger implementation and OLED diagnostics; only orchestration/publication additions were made to the sketch.
+- Added private local WiFi configuration without credentials in public files.
+- Updated UI source/display-status reporting while preserving the approved layout and illustration/logo.
+- Compiled successfully for Arduino-ESP32 4.0.0, ESP32 Dev Module, 4 MB/default partition, PSRAM disabled.
+- Executed host contract/regression/concurrency tests, browser mock and production-contract checks, accessibility scans and offline LittleFS build/extract verification with copies of exported logs.
+- See [EMBEDDED_VALIDATION.md](../../frontend/EMBEDDED_VALIDATION.md) for actual counts and sizes, and [DEPLOYMENT.md](../../frontend/DEPLOYMENT.md) for the approval-gated manual procedure/checklist.
 
 ## Local mock environment
 
@@ -70,7 +80,7 @@ The current mock is read-only. Scenario selection is request-local and does not 
 
 - Concurrent HTTP reads cannot observe mixed profile generations.
 - Slow clients do not stall acquisition or GPSAM.
-- API and OLED use the consolidated state.
+- API uses the consolidated state; physical OLED remains explicitly diagnostic-only in this increment. Shared emotional rendering is a later acceptance criterion.
 - Filesystem streaming and logging preserve record integrity.
 - NVS failure does not produce a false save confirmation.
 - Profile A → B → A never restores incompatible old evidence.
@@ -81,6 +91,8 @@ The current mock is read-only. Scenario selection is request-local and does not 
 - Repeated requests show stable heap and acceptable stack margins.
 
 New tests belong outside the archived test directory.
+
+Mutation-specific criteria above (settings failure, A → B → A and commit power loss) remain deferred. Hardware HTTP concurrency, I2C/acquisition cadence, NVS restoration and heap/stack stability are not established by host tests.
 
 ## Telegram increment
 
@@ -139,7 +151,7 @@ GPSAM equations, thresholds, prioritisation and alert rules remain under the exi
 
 ## Risks and open decisions
 
-- Confirm the board/FQBN, Arduino-ESP32 version and partition scheme. LittleFS capacity is documented, not measured in this phase.
+- Confirm the physical board/FQBN and existing on-device partition scheme before upload. Installed Arduino-ESP32 is 4.0.0; the compiled default table provides 1,310,720 bytes per application slot and 1,441,792 raw LittleFS partition bytes. Actual device-reported usage remains pending.
 - Isolated-network prototype security is approved; review owner-session implementation before mutations. No public exposure. Web Telegram-token entry remains gated on protected transport.
 - Profile-switch semantics are approved in principle; implementation and recovery tests remain required.
 - Spanish is approved. Diagnostic-mode API semantics are now specified and require pre-integration review.
@@ -150,4 +162,4 @@ GPSAM equations, thresholds, prioritisation and alert rules remain under the exi
 
 ## Verification status
 
-Baseline architecture findings derive from source inspection. Record current local tests, screenshots and measured asset sizes in `frontend/VALIDATION.md`. Browser verification does not imply firmware, hardware, flash-usage or heap verification.
+Baseline visual results remain in `frontend/VALIDATION.md`. Current firmware compilation, host checks, resource accounting and explicit unexecuted hardware tests are recorded in `frontend/EMBEDDED_VALIDATION.md`. Compilation and browser verification do not imply physical deployment or runtime heap validation.

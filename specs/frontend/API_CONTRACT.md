@@ -2,7 +2,7 @@
 
 ## Status
 
-**Status:** Architecture approved; local read-only contract implementation authorised. Embedded endpoints remain unimplemented. OLED selection and record/deployment prerequisites below require review before firmware integration.
+**Status:** Read-only embedded implementation complete and compiled; physical validation pending. Only static assets and the three GET routes below are implemented on ESP32. Mutation contracts remain future specifications.
 
 Base path: `/api/v1`.
 
@@ -45,6 +45,16 @@ Related specifications: [Requirements](REQUIREMENTS.md), [Architecture](ARCHITEC
 
 Calibration and factory-reset endpoints are reserved for later approved contracts. Capability flags report them as unsupported until then.
 
+### Implemented ESP32 subset
+
+- `GET /monitoring`, `GET /device`, `GET /display`: production implementations.
+- All non-GET methods: `405 READ_ONLY_DEVICE`. Session creation, selection, preferences and other mutation handlers do not exist yet.
+- Other routes, including `/dev/scenarios`, profile APIs and filesystem/log browsing: `404`.
+- The nine static URI entries (root/index aliases and eight unique deployed files) are explicitly allowlisted in `WebApi.cpp`; no directory traversal or arbitrary file access.
+- Production accepts the current IPv4 address as `Host`, with an optional `:80`, and serves HTTP on port 80. Access by custom hostname/mDNS is not implemented.
+- All responses use `Cache-Control: no-store`; there is no CORS allowance.
+- No WiFi SSID/password or other credentials appear in responses.
+
 ## Monitoring contract
 
 Top-level fields:
@@ -63,6 +73,14 @@ Top-level fields:
 | `plant` | Current state, pending state, coverage and explanation codes |
 | `alerts` | Up to seven active environmental alerts |
 | `display` | OLED availability and companion/diagnostic mode |
+| `snapshot_age_ms` | Age of the published evaluation at response preparation |
+| `interactions` | Three backend interaction results: type, active, bonus and confidence |
+| `priorities` | Up to four backend-ranked conditions: parameter, source, deviation, nullable score/remaining seconds and worsening flag |
+| `device_status` | Filesystem, NVS initialisation and logger health from the same publication |
+
+One snapshot contains one evaluation cycle. `uptime_ms` is its assessment timestamp, and `sequence` is assigned by the publisher. Measurement acquisition timestamps remain independent. Sample ages/status may advance at response preparation without re-evaluating risk, state or alerts; all assessments remain explicitly as of the published cycle. A publication older than 5,000 ms is rejected with `503 SNAPSHOT_STALE` rather than returned as live.
+
+The fixed profile reports `generation: 1`, `config_revision: 0` and its existing FNV-1a file hash as eight hexadecimal characters. These are not new persistent preferences/checkpoints. `preferences.plant_name` defaults to the profile common name, `animation_pack` to `kawaii`, and `persisted` to `false`.
 
 ### Measurement object
 
@@ -81,6 +99,8 @@ Top-level fields:
 For any non-`OK` status, `value` is `null`. Ages remain available when a sample timestamp exists.
 
 The adapter determines status from raw acquisition state and freshness. A soil reading marked `OK` must not be described as proof that the physical probe is connected.
+
+Production also returns nullable `sample_timestamp_ms`. Freshness limits are 45,000 ms for temperature/humidity/light and 450,000 ms for soil. `air_humidity.risk_reason` is `NOT_SCORED`. A valid zero-soil reading is returned as `0` with its actual GPSAM assessment; it is not automatically classified as a sensor-disconnection error.
 
 ### Risk object
 
@@ -109,6 +129,8 @@ This example represents unquantified instantaneous low light, not a sensor failu
 - Air humidity has no risk object and is explicitly `NOT_SCORED`.
 - UI severity colours use `adjusted_level`; detailed views may show original and adjusted assessments.
 - `UNKNOWN` severity can coexist with a known deviation or a temporally activated alert.
+
+Production additionally returns `interaction_bonus` and `tolerance_confidence`. Exposure may be known even when its tolerance is unknown; persistence/tolerance stay null when unavailable. No instantaneous low-light exposure/tolerance is fabricated.
 
 ### Daily-light object
 
@@ -142,6 +164,8 @@ Current accumulation is informational. Only the backend's valid previous-day res
 
 Reason codes must describe evidence actually available to the adapter. Where the existing checkpoint cannot distinguish the cause of an invalid day, use a general unavailable reason rather than inventing a diagnosis.
 
+In production, `current` is also null when a valid UTC clock exists but the daily tracker has no open day. `previous` derives directly from the valid previous-day result passed to GPSAM, and includes the backend's exposure/tolerance/persistence fields. An incomplete day is never labelled a confirmed deficiency.
+
 ### Plant-state object
 
 ```json
@@ -157,6 +181,8 @@ Reason codes must describe evidence actually available to the adapter. Where the
 ```
 
 The current state is copied from `StateAssessment`. A communication failure does not create a new backend `UNKNOWN` state: the browser labels its last snapshot as disconnected/stale.
+
+Implemented coverage reasons: `INITIAL_ACQUISITION`, `MEASUREMENT_UNAVAILABLE`, `MEASUREMENT_STALE`, `THRESHOLD_UNKNOWN`, `CLOCK_UNAVAILABLE`, `DAILY_HISTORY_UNAVAILABLE`. Multiple reasons may coexist. Coverage excludes air humidity, matching the existing sketch; the adapter explains the result without changing it.
 
 ### Active-alert object
 
@@ -218,7 +244,15 @@ Use request identifiers for retry-sensitive operations. Do not automatically ret
 
 Require the owner session and same-origin/CSRF protection. Return `409` for boot/revision conflicts, `422` for unknown modes, `503 DISPLAY_UNAVAILABLE` for an unavailable OLED and `409 CAPABILITY_UNAVAILABLE` when selection is unsupported. Queue the operation and change mode in the sole display owner between transfers; success returns the updated display object. No profile, history, alerts, animation pack or plant state changes. Selection is runtime-only, defaults to `COMPANION` after reboot, and never writes NVS. A device in diagnostic mode may show diagnostics while the web continues showing the authoritative emotional state, with an explicit diagnostic-mode label.
 
-The current mock reports `available: false`, `selection_supported: false` and does not implement this PUT route.
+The current mock reports `available: false`, `selection_supported: false`. The embedded GET reports `mode: "DIAGNOSTIC"`, `revision: 0`, `selection_supported: false`, `persisted: false`, with availability taken from existing diagnostic initialisation. Neither implementation supports this PUT route. Runtime selection and the future `COMPANION` boot default above are deferred.
+
+### Implemented device information
+
+`GET /device` returns `mode: "DEVICE"`, firmware identifier, `boot_id`, published `uptime_ms`, board build identifier, Arduino-ESP32 and ESP-IDF versions. `connection` contains connected/IP/RSSI status. `resources` contains free/minimum heap, largest free block, flash size, application bytes/capacity and LittleFS total/used bytes. Filesystem usage is sampled by the backend every 30 seconds; heap metrics are refreshed by the HTTP task for this route.
+
+`http` reports the configured 6,144-byte stack, four-socket limit and the task's minimum remaining stack in ESP-IDF bytes. `status` reports filesystem/NVS initialisation, logger readiness/enabled/blocked state and nullable last write success. Initialised NVS does not guarantee every checkpoint write succeeded. The `display` object matches the diagnostic GET semantics above.
+
+Only `capabilities.monitoring` is true. Display selection, physical emotions, preference writes, profile switching, watering, Telegram, calibration and factory reset are false. Low-level heap and stack metrics still require physical validation under load; host tests do not measure them.
 
 ### Local mock extension
 
@@ -354,5 +388,7 @@ Use:
 - `429`: rate limit;
 - `503`: busy or temporarily unavailable;
 - `507`: insufficient storage.
+
+Implemented integration failures include `503 SNAPSHOT_UNAVAILABLE`, `503 SNAPSHOT_STALE`, `503 FILESYSTEM_BUSY`, `404 ASSET_NOT_INSTALLED` and `500 JSON_CAPACITY_EXCEEDED`. A capacity failure never sends partial JSON. A failed/interrupted static stream closes its connection. HTTP socket receive/send timeouts are two seconds; asset streaming checks an eight-second deadline between chunks.
 
 Initial targets: ordinary request bodies ≤1 KiB, custom-profile requests ≤16 KiB, monitoring responses ≤8 KiB. Measure serialisation overhead before fixing firmware allocations.

@@ -1,16 +1,16 @@
 # Frontend architecture
 
-**Status:** Architecture approved with adjustments. Profile switching is approved in principle, subject to implementation review and testing. This increment is local-browser-only.
+**Status:** Read-only embedded implementation complete and compiled; physical validation pending. Mutation, preference and emotional-OLED sections describe future increments only.
 
 **Implementation baseline:** Repository revision `206689e`.
 
 Related specifications: [Requirements](REQUIREMENTS.md), [API contract](API_CONTRACT.md), [UI design](UI_DESIGN.md), [Implementation plan](IMPLEMENTATION_PLAN.md).
 
-## 1. Existing implementation
+## 1. Validated baseline and implemented read-only addition
 
 The integrated sketch owns history, daily integration, state management, alerts, logging and checkpoint writes. Sensor tasks publish a copied `SensorSnapshot`.
 
-There is no current HTTP interface, runtime profile-switch transaction, preference service, emotional renderer or Telegram transport.
+The baseline had no HTTP interface. This increment implements `MonitoringPublisher`, `MonitoringJson`, `WebApi` and shared filesystem arbitration. Runtime profile switching, persistent frontend preferences, emotional OLED rendering and Telegram remain unimplemented.
 
 `PlantStatus` alone is not sufficient for the web contract: it does not contain all temporal, daily-light, alert and availability information required by the interface.
 
@@ -35,7 +35,7 @@ Implementation references:
 - [`UtcLightTracker.cpp`](../../TErraBuddy/src/UtcLightTracker.cpp): complete-day requirements.
 - [`DiagnosticDisplay.cpp`](../../TErraBuddy/src/DiagnosticDisplay.cpp): existing display and I2C synchronisation.
 
-## 2. Proposed architecture
+## 2. Target architecture and current read-only slice
 
 ```text
 Sensor tasks
@@ -71,6 +71,16 @@ Browser commands
 - The logger remains owned by the backend loop.
 - Filesystem access from additional tasks requires reviewed coordination. No filesystem mutex may be held while waiting for a network client.
 
+### Implemented ownership
+
+The sketch copies the raw and evaluated readings, combined assessment, priorities, daily result, consolidated state and seven alert statuses into a fixed `MonitoringSnapshot` after each complete cycle. `MonitoringPublisher` assigns its sequence and atomically copies the frame under a short ESP32 `portMUX` critical section. Its reader only copies; all JSON and HTTP work occurs after unlocking. No handler calls evaluators or mutable state/alert managers.
+
+`MonitoringJson` projects these values into an 8 KiB fixed buffer without constructing a dynamic JSON document. Non-finite/unknown numbers become null. `WebApi` starts after WiFi connects, retries startup at 30-second intervals after failure, and runs its own priority-1 HTTP task. The existing one-second backend loop and sensor tasks continue independently. Snapshots older than five seconds return `503`, not stale live-looking data.
+
+`FilesystemAccess` serialises the owner's logger calls/resource reads with short web-file operations. Web reads use 1 KiB chunks and release the filesystem mutex before every socket write. Filesystem-lock allocation failure disables the web server while leaving the sole owner's existing logging path usable. Manual serial log dumping retains its existing blocking semantics and can temporarily make HTTP publication unavailable.
+
+The OLED still receives raw readings through the unchanged `DiagnosticDisplay`. There is no display controller or physical emotional renderer in this increment. Command and notification queues in the target diagram are future work.
+
 ## 3. Web application
 
 Use HTML5, CSS, ES modules, local SVG plant illustrations and a small shared expression renderer.
@@ -90,11 +100,11 @@ The browser may format values, translate enum labels and calculate display ages.
 
 ## 4. ESP32 HTTP service
 
-Proposed implementation: `esp_http_server` with a dedicated bounded server task.
+Implemented using the installed Arduino-ESP32 4.0.0 / ESP-IDF 6.1.1 headers and `esp_http_server`: 6,144-byte task stack, four client sockets, two-second receive/send timeouts and an eight-second static-stream deadline checked between chunks. Native networking/filesystem allocations remain bounded by configuration but require hardware heap measurement.
 
 - Serve only explicitly allowed web assets and API routes.
 - Stream assets through small buffers.
-- Use versioned asset URLs and cache validators.
+- Use `no-store` for this first integration so existing asset URLs cannot retain stale releases; versioned caching is deferred.
 - Return `Cache-Control: no-store` for monitoring, settings and authentication responses.
 - Keep static-file and API work independent of sensor tasks.
 - Expose capability flags so unsupported controls are not presented as functional.
@@ -144,6 +154,8 @@ TErraBuddy/
 
 Names are proposed module boundaries, not existing interfaces. Frontend development sources, fixtures and tests must not be included in the deployed filesystem image.
 
+Current implemented files additionally include `MonitoringJson.{h,cpp}`, `FilesystemAccess.{h,cpp}`, `WebConfig.h` and an ignored local WiFi-secret header. `FrontendSettings`, `ProfileController`, `DisplayController`, `TelegramNotifier` and the shared animation exporter are not implemented.
+
 ## 6. Animation packs
 
 `packs.json` defines:
@@ -164,9 +176,11 @@ The current full framebuffer is 2,048 bytes. At the configured 100 kHz I2C rate,
 
 Start with restrained animations and at most one full-frame transfer per second. Partial updates may increase animation smoothness only after controller support and sensor scheduling have been verified. Do not increase bus frequency without hardware approval.
 
-A single display controller owns the OLED and switches between companion and diagnostic modes.
+A future single display controller will own mode switching. For now `DiagnosticDisplay` remains the only OLED owner; the API reports `DIAGNOSTIC` and disables selection.
 
 ## 7. Persistence
+
+**Future increment only.** The current integration leaves `StorageManager`, its version-1 624-byte checkpoint, namespace and profile hash unchanged. The fixed profile remains active; `generation: 1` is an API context placeholder, not a new persistent generation. Presentation defaults use the profile's common name and Kawaii, with `persisted: false`.
 
 Introduce a separate versioned frontend-settings record containing:
 
@@ -264,7 +278,7 @@ Provisional additional core budget:
 
 Target an incremental core allocation below approximately 48 KiB, subject to measurement. Profile JSON parsing and TLS introduce additional transient peaks; TLS may require tens of KiB.
 
-No available-heap or application-partition capacity has been measured. Do not assume PSRAM. Firmware acceptance requires a build-size report, minimum-free-heap measurements, largest-free-block measurements and stack high-water marks.
+Compiled for ESP32 Dev Module, 4 MB, default partition, DIO 40 MHz, CPU 240 MHz, PSRAM disabled: **1,146,575 program bytes** and **69,284 static RAM bytes**. The target ELF contains a 1,112-byte snapshot, a 1,128-byte publisher and a 10,336-byte HTTP object (including its JSON/stream buffers and reader copy). The HTTP stack consumes another 6,144 bytes at runtime. Actual free heap, minimum heap, largest block and HTTP stack high-water marks are exposed by `/api/v1/device` but remain unmeasured on hardware. See [embedded validation](../../frontend/EMBEDDED_VALIDATION.md).
 
 ## 11. Security
 
@@ -288,23 +302,18 @@ Telegram HTTPS must validate the server hostname and CA chain using maintained t
 
 ## 12. Experimental record/profile identification
 
+**Current fixed-profile implementation:** retain the existing CSV/header and add a `PROFILE_CONTEXT slug=... hash=... generation=1 fixed=1` boot event through the existing logger. Existing boot/time references associate every sample with that fixed context. No log records are rewritten. The following v2 plan remains conditional on future runtime profile switching.
+
 Before enabling runtime profile changes, introduce a **new versioned log stream**, `/logs/monitoring_v2.csv`, with `schema_version`, `profile_slug`, `profile_hash` and `profile_generation` in every record, alongside boot/time references and the existing measurement fields. Never append a different schema to the existing `monitoring.csv` or rewrite old records.
 
 At boot and each context change, record a `PROFILE_CONTEXT` event with the same identifiers. `profile_hash` identifies exact profile-file contents (existing FNV-1a, not a security checksum); `profile_generation` distinguishes monitoring sessions including A → B → A. Complete the context event before writing samples for that context. If context logging fails, expose the logger failure; each v2 row still carries its own identification.
 
 Old records keep their original interpretation and remain associated through existing boot/profile events; do not infer missing metadata retrospectively. V1 and V2 CSV files share the existing **1,024 KiB combined CSV allowance**, not separate allowances. A full legacy stream may prevent new logging until the owner explicitly archives/removes it. Update extraction and analysis tooling in a separately reviewed increment. Read-only integration may retain the legacy log format because profile mutation remains disabled and the existing boot PROFILE event identifies the fixed profile.
 
-## 13. Safe web-asset updates — integration prerequisite
+## 13. Controlled deployment with existing tools
 
-No asset deployment is authorised in the current increment. A full LittleFS uploader image normally replaces the filesystem and must not be used as an in-place web updater.
+The developer completed the experiment and exported its records. Firmware compilation is authorised; physical deployment is not. A dedicated asset updater is explicitly out of scope, superseding the earlier proposed file-level updater prerequisite.
 
-Approved-in-principle procedure for later review:
+Use the Arduino IDE and installed LittleFS extension only after explicit approval and a final backup/inventory. A filesystem upload replaces the entire partition: build from a separate staging sketch containing unchanged `/plants`, current `/www`, byte-identical exported `/logs/monitoring.csv` and `/logs/events.txt`, and any other existing filesystem files that the owner intends to preserve. Keep the raw archive independent of that staging directory. Never upload the repository's web/profile-only `data/` as though it preserved device logs.
 
-1. Finish the experiment and obtain explicit maintenance/deployment approval.
-2. Export experimental files using the existing extractor, which stops logging and may reset the board when serial opens. Verify exported byte counts and retain independent copies; inventory profile files and current web files too.
-3. Use a future owner-authorised **file-level maintenance updater**, restricted to `/www/`. It must not expose arbitrary paths or allow `/logs/`, `/plants/` or user-profile changes.
-4. Preflight a manifest of paths, lengths and SHA-256 digests, the 128 KiB payload limit, actual free space, the logger's 64 KiB reserve, filesystem overhead and staging headroom. If insufficient, abort; never delete logs or change partitions automatically.
-5. In maintenance mode, upload versioned assets to temporary files, verify digests and rename them. Activate the new entrypoint/manifest last. Keep the prior entrypoint and referenced assets until verification completes, so interrupted staging cannot publish a mixed release.
-6. Smoke-test the activated UI and API; only then remove superseded `/www/` files. Resume logging explicitly and verify health. Retain the exported experiment records.
-
-No such updater exists yet. If it is not implemented and tested, stop and request a separately approved backup/rebuild/restore deployment plan; do not substitute the generic filesystem uploader. Power-loss tests and space/rollback checks are mandatory before firmware integration can claim safe asset updates.
+The extension provides **Build LittleFS image in sketch directory** for offline preparation. Validate capacity and extracted file hashes before using its separately destructive **Upload LittleFS to Pico/ESP8266/ESP32** command. The source now mounts with the existing no-format policy and keeps checkpoint compatibility. Full step-by-step instructions, interruption/rollback limitations and hardware acceptance are in [DEPLOYMENT.md](../../frontend/DEPLOYMENT.md).
