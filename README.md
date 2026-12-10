@@ -32,8 +32,8 @@ The backend combines concurrent sensor acquisition, dynamic risk assessment, pla
 - [x] Dynamic priorities, state machine and alerts
 - [x] Persistent storage, UTC integration and diagnostics
 - [x] Autonomous logging infrastructure
-- [ ] Complete the 48-hour experiment and analyse logs
-- [ ] Recompile the archived test suite and refine calibration
+- [x] Complete the 48-hour experiment and analyse logs
+- [x] Recompile the archived test suite and refine calibration
 - [ ] Automatic nighttime detection
 - [ ] Final frontend, ESP32 web server and Telegram integration
 - [ ] Further botanical and scientific validation

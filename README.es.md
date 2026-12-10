@@ -32,8 +32,8 @@ El backend combina adquisición concurrente de datos, evaluación dinámica de r
 - [x] Prioridades dinámicas, máquina de estados y alertas
 - [x] Persistencia, integración UTC y diagnóstico
 - [x] Infraestructura de registro autónomo
-- [ ] Completar el ensayo de 48 horas y analizar los registros
-- [ ] Recompilar la suite archivada y mejorar la calibración
+- [x] Completar el ensayo de 48 horas y analizar los registros
+- [x] Recompilar la suite archivada y mejorar la calibración
 - [ ] Detección automática de noche
 - [ ] Frontend final, servidor web ESP32 e integración Telegram
 - [ ] Validación botánica y científica adicional
