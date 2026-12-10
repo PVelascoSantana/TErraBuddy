@@ -110,11 +110,13 @@ For known and coherent boundaries, with both deviation directions supported, the
 
 ```math
 R_{\mathrm{raw}}(x)=
-\begin{cases}
-\min\left(100,80\frac{O_{-}-x}{O_{-}-C_{-}}\right) & x<O_{-}\\
+\left\{
+\begin{array}{ll}
+\min\left(100,80\frac{O_{-}-x}{O_{-}-C_{-}}\right) & x\lt O_{-}\\
 0 & O_{-}\leq x\leq O_{+}\\
-\min\left(100,80\frac{x-O_{+}}{C_{+}-O_{+}}\right) & x>O_{+}
-\end{cases}
+\min\left(100,80\frac{x-O_{+}}{C_{+}-O_{+}}\right) & x\gt O_{+}
+\end{array}
+\right.
 ```
 
 The stored score is the nearest integer (`roundf`, halfway cases upward for nonnegative scores). The relevant critical bound must be strictly outside the corresponding optimal bound, preventing a zero denominator. The two slopes can differ: equal physical deviations need not yield equal scores. A score of zero can also result from rounding a small positive raw score.
