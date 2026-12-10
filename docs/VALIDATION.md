@@ -1,6 +1,7 @@
 # Experimental validation
 
-[Project README](../README.md) · [GPSAM model](GPSAM.md) · [Software architecture](ARCHITECTURE.md)
+[Project README](../README.md) · [GPSAM model](GPSAM.md) · [Software architecture](ARCHITECTURE.md) · [Documentation index](../README.md#documentation)
+
 
 TErraBuddy's embedded backend was evaluated through deterministic software tests, hardware diagnostics and a 50.09-hour autonomous monitoring experiment. The experiment demonstrates operational stability and mathematical consistency under the observed conditions; it does not establish the physiological validity of GPSAM or validate every possible adverse condition.
 

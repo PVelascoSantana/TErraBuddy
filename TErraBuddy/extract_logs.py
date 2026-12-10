@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Extract LittleFS logs without erasing them. Requires pyserial."""
+"""Extract LittleFS logs without erasing them. Requires pyserial.
+    This file is AI Generated. """
 import argparse
 import pathlib
 import re
