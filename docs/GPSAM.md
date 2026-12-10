@@ -1,12 +1,14 @@
 # GPSAM — Generalized Plant Stress Assessment Model
 
-[Project README](../README.md) · [Architecture](ARCHITECTURE.md) · [Botanical profiles](BOTANICAL_PROFILES.md) · [Experimental validation](VALIDATION.md)
+[Project README](../README.md) · [Architecture](ARCHITECTURE.md) · [Botanical profiles](BOTANICAL_PROFILES.md) · [Experimental validation](VALIDATION.md) · [Documentation index](../README.md#documentation)
 
 ## 1. Introduction
 
 GPSAM is a project-specific parametric engineering heuristic that converts environmental measurements into interpretable assessments of conditions surrounding a plant. It addresses a practical embedded-system problem: a raw reading alone does not establish whether intervention is warranted, how urgent it is, or whether another condition should take precedence.
 
 The model combines species-specific limits, numerical severity, continuous exposure, historical trends and interactions. Its outputs support a consolidated state and independent alerts. GPSAM estimates **environmental risk**, not measured physiological damage, and is neither an established botanical standard nor a scientifically validated physiological stress model.
+
+NOTE: Some of the mathemathical notation does not work good in .md files, so, in some cases, it is written using just normal letters. Sorry
 
 ## 2. Design principles
 
@@ -58,19 +60,19 @@ Daily exposure is not an instantaneous interaction input. The state machine uses
 | Symbol | Meaning | Unit / domain |
 |---|---|---|
 | $x_i$ | Measurement of parameter i | °C, relative soil index %, or lux |
-| $O_-,O_+$ | Lower and upper optimal boundaries | Same as measurement |
-| $C_-,C_+$ | Lower and upper critical boundaries | Same as measurement |
-| $O,C$ | Boundaries on the relevant deviation side | Same as measurement |
-| $R_i$ | Individual instantaneous risk | Integer 0–100 when valid |
+| O-,O+ | Lower and upper optimal boundaries | Same as measurement |
+| C-,C+ | Lower and upper critical boundaries | Same as measurement |
+| O,C | Boundaries on the relevant deviation side | Same as measurement |
+| Ri | Individual instantaneous risk | Integer 0–100 when valid |
 | $R'_i$ | Adjusted risk | Integer 0–100 when valid |
-| $\Delta R_{i,j}$ | Bonus for interaction j affecting parameter i | Integer 0–20 |
+| (Delta)$R_{i,j}$ | Bonus for interaction j affecting parameter i | Integer 0–20 |
 | $t_{\mathrm{exposure}}$ | Continuous exposure duration | Seconds, nonnegative |
 | $t_{\mathrm{tolerance}}$ | Configured tolerance | Positive seconds when known |
-| $P_i$ | Relative persistence | Dimensionless, nonnegative when known |
+| Pi | Relative persistence | Dimensionless, nonnegative when known |
 | $U_i$ | Remaining tolerance | Seconds, nonnegative when known |
-| $T$ | Endpoint-based historical trend | Measurement units per hour |
+| T | Endpoint-based historical trend | Measurement units per hour |
 | $L_i$ | Illuminance at sample i | Lux, nonnegative |
-| $E$ | Accumulated illuminance exposure | Lux·h |
+| E | Accumulated illuminance exposure | Lux·h |
 | $N$ | Number of samples or integration intervals as specified locally | Nonnegative integer |
 | $t_i$ | Sample time | Seconds in equations unless explicitly milliseconds |
 
@@ -106,13 +108,14 @@ Where $x$ is the measured value, O is the corresponding optimal boundary, C is t
 
 For known and coherent boundaries, with both deviation directions supported, the unrounded function is:
 
-$$
-R_{\mathrm{raw}}(x)=\begin{cases}
-\min(100,80(O_--x)/(O_--C_-)) & x<O_-\\
-0 & O_-\leq x\leq O_+\\
-\min(100,80(x-O_+)/(C_+-O_+)) & x>O_+
+```math
+R_{\mathrm{raw}}(x)=
+\begin{cases}
+\min\left(100,80\frac{O_{-}-x}{O_{-}-C_{-}}\right) & x<O_{-}\\
+0 & O_{-}\leq x\leq O_{+}\\
+\min\left(100,80\frac{x-O_{+}}{C_{+}-O_{+}}\right) & x>O_{+}
 \end{cases}
-$$
+```
 
 The stored score is the nearest integer (`roundf`, halfway cases upward for nonnegative scores). The relevant critical bound must be strictly outside the corresponding optimal bound, preventing a zero denominator. The two slopes can differ: equal physical deviations need not yield equal scores. A score of zero can also result from rounding a small positive raw score.
 
@@ -135,7 +138,7 @@ Temporal persistence is dimensionless:
 
 $$P=\frac{t_{\mathrm{exposure}}}{t_{\mathrm{tolerance}}}$$
 
-Both durations are expressed in seconds. When $P<1$ the tolerance has not been reached; $P=1$ indicates it has been reached; $P>1$ indicates it has been exceeded. `attentionDue` is true when $P\geq1$. Unknown tolerances leave persistence unknown; the instantaneous score is not modified. The applicable tolerance is selected using actual threshold boundaries, not rounded scores.
+Both durations are expressed in seconds. When P<1 the tolerance has not been reached; $P=1$ indicates it has been reached; P>1 indicates it has been exceeded. `attentionDue` is true when P>=1. Unknown tolerances leave persistence unknown; the instantaneous score is not modified. The applicable tolerance is selected using actual threshold boundaries, not rounded scores.
 
 The arithmetic mean, minimum and maximum describe the current historical window:
 
