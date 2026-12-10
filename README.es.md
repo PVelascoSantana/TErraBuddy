@@ -106,8 +106,6 @@ Se conserva la gravedad desconocida sin inventar puntuaciones. La humedad ambien
 
 La calibración del suelo sigue siendo provisional. Su porcentaje es un índice relativo, no contenido volumétrico de agua; una lectura ADC válida no confirma la presencia física de la sonda.
 
-[Conexiones, dependencias y calibración](docs/HARDWARE.md)
-
 ## Inicio rápido
 
 1. Instalar Arduino IDE con soporte ESP32, ArduinoJson 7, Adafruit SHT31, BH1750 y U8g2.
@@ -118,7 +116,7 @@ La calibración del suelo sigue siendo provisional. Su porcentaje es un índice 
 
 **Importante:** no publicar credenciales WiFi reales. Exportar los registros antes de cargar una nueva imagen LittleFS. No cargar firmware de pruebas durante un ensayo autónomo.
 
-[Instalación detallada](docs/HARDWARE.md#setup-and-operation) · [Extracción de registros](docs/DATA_LOGGING.md#export-procedure)
+[Extracción de registros](docs/DATA_LOGGING.md#export-procedure)
 
 ## Pruebas y validación
 
@@ -148,7 +146,6 @@ Las guías técnicas se mantienen en inglés.
 |---|---|
 | [Arquitectura](docs/ARCHITECTURE.md) | Módulos, interfaces, concurrencia y flujo de datos |
 | [GPSAM](docs/GPSAM.md) | Ecuaciones, interacciones, prioridades, estados y alertas |
-| [Hardware](docs/HARDWARE.md) | Conexiones, dependencias, calibración e instalación |
 | [Perfiles botánicos](docs/BOTANICAL_PROFILES.md) | Esquema JSON, confianza y carga del catálogo |
 | [Persistencia](docs/STORAGE.md) | Formato NVS, CRC32, recuperación y checkpoints |
 | [Registro de datos](docs/DATA_LOGGING.md) | Diccionario CSV de 47 campos, comandos y exportación |

@@ -106,8 +106,6 @@ Unknown severity is preserved rather than replaced with a fabricated score. Air 
 
 Soil calibration remains provisional. Its percentage is a relative index, not volumetric water content, and ADC validity cannot establish probe presence.
 
-[Wiring, dependencies and calibration](docs/HARDWARE.md)
-
 ## Quick start
 
 1. Install Arduino IDE with ESP32 board support, ArduinoJson 7, Adafruit SHT31, BH1750 and U8g2.
@@ -118,7 +116,7 @@ Soil calibration remains provisional. Its percentage is a relative index, not vo
 
 **Important:** never commit real WiFi credentials. Export existing logs before uploading a new LittleFS image. Do not flash test firmware during an autonomous trial.
 
-[Detailed setup](docs/HARDWARE.md#setup-and-operation) · [Log extraction](docs/DATA_LOGGING.md#export-procedure)
+[Log extraction](docs/DATA_LOGGING.md#export-procedure)
 
 ## Testing and validation
 
@@ -146,7 +144,6 @@ The entire `test/` directory, including its sketches, helper and README, was gen
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Modules, interfaces, concurrency and data flow |
 | [GPSAM](docs/GPSAM.md) | Equations, interactions, priorities, states and alerts |
-| [Hardware](docs/HARDWARE.md) | Wiring, dependencies, calibration and setup |
 | [Botanical profiles](docs/BOTANICAL_PROFILES.md) | JSON schema, confidence and catalogue upload |
 | [Storage](docs/STORAGE.md) | NVS layout, CRC32, recovery and checkpoints |
 | [Data logging](docs/DATA_LOGGING.md) | 47-field CSV dictionary, commands and export |
