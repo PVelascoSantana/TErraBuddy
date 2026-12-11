@@ -22,8 +22,9 @@
  
  size_t DataLogger::sizeOf(const char* path){File f=LittleFS.open(path,"r");return f?f.size():0;}
  
- bool DataLogger::begin(){
-     ready=LittleFS.exists("/logs") || LittleFS.mkdir("/logs");
+  bool DataLogger::begin(){
+      const bool previousContextReady=contextReady;
+      ready=LittleFS.exists("/logs") || LittleFS.mkdir("/logs");
  
      if(!ready)return false;
  
@@ -38,8 +39,9 @@
          for(size_t i=0;i<strlen(header);++i)if(f.read()!=header[i]){ready=false;return false;}
          if(f.read()!='\n'){ready=false;return false;}
      }
-     File metadata=LittleFS.open(CONTEXTS,"r");
-     contextBlocked=metadata && metadata.size() && (!metadata.seek(metadata.size()-1) || metadata.read()!='\n');
+      File metadata=LittleFS.open(CONTEXTS,"r");
+      contextBlocked=metadata && metadata.size() && (!metadata.seek(metadata.size()-1) || metadata.read()!='\n');
+      contextReady=previousContextReady && !contextBlocked;
  
      return true;
  }
@@ -71,7 +73,7 @@
      return true;
  }
  
- bool DataLogger::record(const char* line){return contextReady && append(CSV2,line,CSV_LIMIT,csvBlocked);}
+  bool DataLogger::record(const char* line){return contextReady && !contextBlocked && append(CSV2,line,CSV_LIMIT,csvBlocked);}
  
  bool DataLogger::event(const char* line){return append(EVENTS,line,EVENT_LIMIT,eventBlocked);}
 
@@ -100,8 +102,9 @@
      contextReady=true;return true;
  }
  
- void DataLogger::info(){
-     Serial.printf("LOG_INFO active=%u csv=%lu events=%lu used=%lu total=%lu csv_blocked=%u events_blocked=%u\n",unsigned(active()),(unsigned long)sizeOf(CSV),(unsigned long)sizeOf(EVENTS),(unsigned long)LittleFS.usedBytes(),(unsigned long)LittleFS.totalBytes(),unsigned(csvBlocked),unsigned(eventBlocked));
+  void DataLogger::info(){
+      Serial.printf("LOG_INFO active=%u csv=%lu events=%lu used=%lu total=%lu csv_blocked=%u events_blocked=%u\n",unsigned(active()),(unsigned long)sizeOf(CSV),(unsigned long)sizeOf(EVENTS),(unsigned long)LittleFS.usedBytes(),(unsigned long)LittleFS.totalBytes(),unsigned(csvBlocked),unsigned(eventBlocked));
+      Serial.printf("LOG_V2_INFO csv_v2=%lu contexts=%lu context_ready=%u context_blocked=%u\n",(unsigned long)sizeOf(CSV2),(unsigned long)sizeOf(CONTEXTS),unsigned(contextReady),unsigned(contextBlocked));
  }
  
  // Export raw bytes between explicit framing markers.

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / "TErraBuddy" / "src"
 TEST = Path(__file__).resolve().parent / "wifi_provisioning"
 

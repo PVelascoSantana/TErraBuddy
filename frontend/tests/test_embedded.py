@@ -41,7 +41,7 @@ class EmbeddedContractTests(unittest.TestCase):
             self.assertEqual(s["source"], "DEVICE")
             self.assertLess(len(json.dumps(s).encode()), 8192)
             self.assertEqual(case["device"]["mode"], "DEVICE")
-            self.assertFalse(case["device"]["capabilities"]["profile_switch"])
+            self.assertTrue(case["device"]["capabilities"]["profile_switch"])
             self.assertEqual(s["display"], case["display"])
             self.assertEqual(s["display"]["mode"], "DIAGNOSTIC")
             self.assertFalse(s["display"]["selection_supported"])

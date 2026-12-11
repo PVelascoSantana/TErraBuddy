@@ -93,8 +93,9 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(json.loads(body)["plant"]["state"], "HAPPY")
 
     def test_read_only_and_no_filesystem_leak(self):
-        for method in ["POST", "PUT", "PATCH", "DELETE"]:
+        for method in ["POST", "PUT", "DELETE"]:
             self.assertEqual(self.request("/api/v1/preferences", method)[0], 405)
+        self.assertEqual(self.request("/api/v1/preferences", "PATCH")[0], 403)
         for path in ["/../plants/boston_fern.json", "/%2e%2e/plants/boston_fern.json", "/.git/config"]:
             self.assertEqual(self.request(path)[0], 403)
         for path in ["/logs/monitoring.csv", "/plants/boston_fern.json", "/js/", "/dev/not-found"]:
@@ -114,7 +115,7 @@ class ServerTests(unittest.TestCase):
         _, _, body = self.request("/api/v1/device")
         device = json.loads(body)
         self.assertEqual(device["mode"], "MOCK")
-        self.assertFalse(device["capabilities"]["profile_switch"])
+        self.assertTrue(device["capabilities"]["profile_switch"])
         _, _, body = self.request("/api/v1/display")
         self.assertFalse(json.loads(body)["selection_supported"])
 

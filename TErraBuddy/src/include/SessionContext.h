@@ -2,6 +2,7 @@
 #pragma once
 #include "ProfileStore.h"
 #include "MonitoringPublisher.h"
+#include <freertos/semphr.h>
 
 constexpr size_t CONTEXT_JSON_CAPACITY = 4096;
 struct ContextCommand {
@@ -21,19 +22,20 @@ struct ContextOperation {
 };
 class ContextMailbox {
 public:
+    bool begin();
     const char* submit(const ContextCommand& command);
     bool take(ContextCommand& command);
     void finish(const char* error, uint32_t generation, uint32_t revision, bool noop = false);
     ContextOperation result() const;
 private:
-    mutable portMUX_TYPE mutex = portMUX_INITIALIZER_UNLOCKED;
+    SemaphoreHandle_t mutex = nullptr;
     ContextCommand pending{};
     ContextOperation operation{};
 };
 
 class SessionContext {
 public:
-    void begin(uint32_t boot, const BotanicalProfile& profile, uint32_t hash, const char* canonical);
+    bool begin(uint32_t boot, const BotanicalProfile& profile, uint32_t hash, const char* canonical);
     bool matches(const ContextCommand& command) const;
     bool same(const ContextCommand& command) const;
     void activate(const ContextCommand& command, uint32_t now);
@@ -47,5 +49,5 @@ public:
     char name[48]{}, pack[8]="kawaii", canonical[CONTEXT_JSON_CAPACITY]{};
 private:
     bool named = false;
-    mutable portMUX_TYPE definitionMutex = portMUX_INITIALIZER_UNLOCKED;
+    SemaphoreHandle_t definitionMutex = nullptr;
 };

@@ -185,9 +185,10 @@
      snprintf(monitoringFrame.scientificName,sizeof(monitoringFrame.scientificName),"%s",profile.scientificName);
      monitoringFrame.provisional=profile.provisional;
      if(!Catalogue::candidate(slug,ownerCommand)){Serial.println("Profile metadata unavailable");return;}
-     context.begin(bootId,profile,hash,ownerCommand.canonical);
-     if(!logger.context(bootId,context.generation,hash,context.canonical))Serial.println("CONTEXT_METADATA_FAILED; unidentified samples will not be recorded");
-     management.configure(commands,ownerAccess,context);web.configure(management);
+      if(!context.begin(bootId,profile,hash,ownerCommand.canonical)){Serial.println("Context init failed");return;}
+      if(!logger.context(bootId,context.generation,hash,context.canonical))Serial.println("CONTEXT_METADATA_FAILED; unidentified samples will not be recorded");
+      if(commands.begin()){management.configure(commands,ownerAccess,context);web.configure(management);}
+      else Serial.println("Context commands unavailable; monitoring continues");
      
      if(storageOK && storage.load(saved,hash)){
          alerts.restore(saved.alertBits,millis());
@@ -230,6 +231,9 @@
               invalidateContextCheckpoint,appendContextMetadata,contextClock,nullptr,contextReset,commandNoop);
           if(contextReset){
               dirty=false;lastHourly=millis();firstLog=true;
+              char msg[126];snprintf(msg,sizeof(msg),"PROFILE_CONTEXT slug=%s hash=%08lx generation=%lu user_defined=%u",
+                  profile.slug,(unsigned long)context.hash,(unsigned long)context.generation,unsigned(context.userDefined));
+              logEvent(millis(),utcNow(),msg);
               monitoringFrame.combined={};monitoringFrame.priority={};monitoringFrame.state={};
               monitoringFrame.state.state=PlantState::UNKNOWN;
               snprintf(monitoringFrame.slug,sizeof(monitoringFrame.slug),"%s",profile.slug);

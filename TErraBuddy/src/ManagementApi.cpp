@@ -106,8 +106,12 @@ esp_err_t ManagementApi::handle(httpd_req_t* r,const char* path,const Monitoring
     ContextCommand& c=candidateBuffer;
     c.boot=c.generation=c.revision=c.hash=0;c.kind=ContextCommand::Select;
     c.id[0]=c.name[0]=c.pack[0]=c.canonical[0]=0;c.newContext=c.hasName=c.hasPack=false;
-    const char* const keys[]={"request_id","expected_boot_id","expected_generation","expected_revision","slug","new_context","confirm_new_monitoring_context","base_slug","overrides","plant_name","animation_pack"};
-    if(!Catalogue::only(doc.as<JsonVariantConst>(),keys,11) || !id(doc["request_id"],c.id,sizeof(c.id)))return fail(r,"400 Bad Request","INVALID_REQUEST");
+    const char* const selectionKeys[]={"request_id","expected_boot_id","expected_generation","expected_revision","slug","new_context","confirm_new_monitoring_context"};
+    const char* const customKeys[]={"request_id","expected_boot_id","expected_generation","expected_revision","base_slug","overrides","new_context","confirm_new_monitoring_context"};
+    const char* const preferenceKeys[]={"request_id","expected_boot_id","expected_generation","expected_revision","plant_name","animation_pack"};
+    const char* const* keys=select?selectionKeys:custom?customKeys:preferenceKeys;
+    const size_t count=select?7:custom?8:6;
+    if(!Catalogue::only(doc.as<JsonVariantConst>(),keys,count) || !id(doc["request_id"],c.id,sizeof(c.id)))return fail(r,"400 Bad Request","INVALID_REQUEST");
     if(!expected(doc.as<JsonVariantConst>(),s,c))return fail(r,"409 Conflict","CONTEXT_CONFLICT");
     if(select || custom){
         if(!doc["confirm_new_monitoring_context"].is<bool>() || !doc["confirm_new_monitoring_context"].as<bool>())return fail(r,"422 Unprocessable Entity","CONFIRMATION_REQUIRED");
