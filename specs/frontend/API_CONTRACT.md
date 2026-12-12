@@ -2,7 +2,7 @@
 
 ## Status
 
-**Status:** Read-only embedded implementation complete and compiled; physical validation pending. Only static assets and the three GET routes below are implemented on ESP32. Mutation contracts remain future specifications.
+**Status:** Monitoring and volatile catalogue/profile/personalisation endpoints implemented and initially accepted on hardware; current browser integration pending physical UI acceptance. Watering remains local to the browser.
 
 Base path: `/api/v1`.
 
@@ -23,21 +23,17 @@ Related specifications: [Requirements](REQUIREMENTS.md), [Architecture](ARCHITEC
 
 | Method and path | Purpose | Stage |
 |---|---|---|
-| `POST /session` | Exchange a temporary pairing code for a session | Core |
-| `DELETE /session` | End the session | Core |
 | `GET /monitoring` | Measurements, risks, daily light, state and active alerts | Core |
 | `GET /device` | Firmware, capabilities, network and resource status | Core |
 | `GET /display` | OLED availability and current runtime display mode | Core integration |
-| `PUT /display` | Select companion or diagnostic mode | Core integration |
+| `PUT /display` | Select companion or diagnostic mode | Future |
 | `GET /profiles` | Bounded botanical catalogue summary | Core |
 | `GET /profiles/{slug}` | Existing schema-v1 profile and separate metadata | Core |
 | `PUT /active-profile` | Request a validated profile switch | Core |
-| `GET /preferences` | Read saved name and animation pack | Core |
+| `GET /preferences` | Read session-only name and animation pack | Core |
 | `PATCH /preferences` | Update name and/or animation pack | Core |
 | `GET /operations/{id}` | Read queued-operation status | Core |
-| `POST /watering-events` | Register a watering event | Secondary |
-| `GET /watering-events/latest` | Read the last event | Secondary |
-| `POST /custom-profiles` | Create a provisional profile from a base profile | Secondary |
+| `POST /custom-profiles` | Create a provisional RAM profile from a base or manually | Core |
 | `POST /device/restart` | Confirmed restart | Secondary |
 | `GET /telegram` | Redacted configuration and delivery status | Secondary |
 | `PUT /telegram` | Update allowed configuration; token write requires protected transport | Secondary |
@@ -45,12 +41,12 @@ Related specifications: [Requirements](REQUIREMENTS.md), [Architecture](ARCHITEC
 
 Calibration and factory-reset endpoints are reserved for later approved contracts. Capability flags report them as unsupported until then.
 
-### Implemented ESP32 subset
+### Implemented ESP32 routes
 
-- `GET /monitoring`, `GET /device`, `GET /display`: production implementations.
-- All non-GET methods: `405 READ_ONLY_DEVICE`. Session creation, selection, preferences and other mutation handlers do not exist yet.
-- Other routes, including `/dev/scenarios`, profile APIs and filesystem/log browsing: `404`.
-- The nine static URI entries (root/index aliases and eight unique deployed files) are explicitly allowlisted in `WebApi.cpp`; no directory traversal or arbitrary file access.
+- Monitoring/device/display GET plus `GET /profiles`, `/profiles/{slug}`, `/preferences`, `/operations/{id}`; `PUT /active-profile`, `POST /custom-profiles` and `PATCH /preferences` are implemented. The backend owner applies queued commands between evaluation cycles; success is reported only after application.
+- Mutations require the exact local Origin and Host, bounded input and expected boot/generation/revision; there is no pairing code or bearer session. Selection and custom profiles are RAM-only. The ten built-in JSON files are unchanged; `/profiles/custom` is available only while custom is active.
+- Other routes, including `/dev/scenarios`, watering endpoints and filesystem/log browsing: `404`. Unsupported methods: `405`.
+- Static URI entries are explicitly allowlisted in `WebApi.cpp`, including `/assets/custom.svg`; no arbitrary file access.
 - Production accepts the current IPv4 address as `Host`, with an optional `:80`, and serves HTTP on port 80. Access by custom hostname/mDNS is not implemented.
 - All responses use `Cache-Control: no-store`; there is no CORS allowance.
 - No WiFi SSID/password or other credentials appear in responses.
@@ -202,7 +198,7 @@ Condition identifiers follow `AlertCondition`. Unknown scores use `null`. Restor
 
 ## Mutations and operation status
 
-Embedded state-changing requests are authenticated, validated and queued. A `202 Accepted` response means queued, not applied. Persistent operations report success only after durable storage; runtime-only display selection reports success after application. The current mock exposes read-only production routes and rejects mutations with `405 Method Not Allowed`.
+Embedded state-changing requests are same-origin validated, revision-checked and queued; no owner code is required on the isolated private network. A `202 Accepted` response means queued, not applied. A successful operation result follows actual backend application. The local mock reproduces these profile/personalisation routes without real GPSAM evaluation.
 
 ```json
 {
@@ -213,9 +209,9 @@ Embedded state-changing requests are authenticated, validated and queued. A `202
 
 Operation statuses: `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`.
 
-Successful configuration operations return the committed revision and profile generation. Failed operations return the standard error object. Operation history is bounded; after reboot or expiry, clients reconcile through authoritative GET endpoints.
+Successful configuration operations return the applied revision and profile generation. Failed operations return the standard error object. Operation history is bounded; after reboot or expiry, clients reconcile through authoritative GET endpoints.
 
-Use request identifiers for retry-sensitive operations. Do not automatically retry restart or watering after an ambiguous response without reconciliation.
+Use request identifiers for retry-sensitive device operations. Do not automatically retry a mutation after an ambiguous response without reconciling its operation ID.
 
 ### OLED diagnostic-mode selection
 
@@ -242,7 +238,7 @@ Use request identifiers for retry-sensitive operations. Do not automatically ret
 }
 ```
 
-Require the owner session and same-origin/CSRF protection. Return `409` for boot/revision conflicts, `422` for unknown modes, `503 DISPLAY_UNAVAILABLE` for an unavailable OLED and `409 CAPABILITY_UNAVAILABLE` when selection is unsupported. Queue the operation and change mode in the sole display owner between transfers; success returns the updated display object. No profile, history, alerts, animation pack or plant state changes. Selection is runtime-only, defaults to `COMPANION` after reboot, and never writes NVS. A device in diagnostic mode may show diagnostics while the web continues showing the authoritative emotional state, with an explicit diagnostic-mode label.
+Future mode selection would require origin protection, validation and a separate display-owner implementation. It is not part of this increment. The UI does not expose diagnostic-mode text; the physical display implementation and WiFi provisioning screens remain unchanged.
 
 The current mock reports `available: false`, `selection_supported: false`. The embedded GET reports `mode: "DIAGNOSTIC"`, `revision: 0`, `selection_supported: false`, `persisted: false`, with availability taken from existing diagnostic initialisation. Neither implementation supports this PUT route. Runtime selection and the future `COMPANION` boot default above are deferred.
 
@@ -252,7 +248,7 @@ The current mock reports `available: false`, `selection_supported: false`. The e
 
 `http` reports the configured 6,144-byte stack, four-socket limit and the task's minimum remaining stack in ESP-IDF bytes. `status` reports filesystem/NVS initialisation, logger readiness/enabled/blocked state and nullable last write success. Initialised NVS does not guarantee every checkpoint write succeeded. The `display` object matches the diagnostic GET semantics above.
 
-Only `capabilities.monitoring` is true. Display selection, physical emotions, preference writes, profile switching, watering, Telegram, calibration and factory reset are false. Low-level heap and stack metrics still require physical validation under load; host tests do not measure them.
+The current embedded backend also supports `catalogue`, `custom_profiles`, `preferences_write` and `profile_switch`; `owner_auth` is false. `watering`, display selection, Telegram, calibration and factory reset remain false. Reported heap/stack metrics require verification on the physical board.
 
 ### Local mock extension
 
@@ -269,25 +265,30 @@ Mock responses contain explicit pre-authored assessments, never JavaScript risk 
 ```json
 {
   "request_id": "client-generated-id",
+  "expected_boot_id": "current-boot-id",
+  "expected_generation": 1,
   "expected_revision": 7,
   "plant_name": "Pepita",
   "animation_pack": "kawaii"
 }
 ```
 
-- `plant_name`: trimmed non-empty UTF-8, at most 48 bytes; no control characters.
+- `plant_name`: trimmed non-empty UTF-8, at most 47 bytes; no control characters.
 - `animation_pack`: `classic` or `kawaii`.
 - Omitted fields remain unchanged.
 - Unknown fields are rejected.
-- The response reports success only after persistence succeeds.
+- The operation reports success only after its RAM-only update has been applied; it does not persist across reboot.
 
 ### Profile selection
 
 ```json
 {
   "request_id": "client-generated-id",
+  "expected_boot_id": "current-boot-id",
+  "expected_generation": 1,
   "expected_revision": 8,
   "slug": "pothos",
+  "new_context": false,
   "confirm_new_monitoring_context": true
 }
 ```
@@ -296,30 +297,7 @@ The confirmation corresponds to the UI explanation that profile-specific history
 
 ### Watering
 
-```json
-{
-  "request_id": "client-generated-id"
-}
-```
-
-The server timestamps acceptance. The client cannot supply an authoritative watering date.
-
-Stored result:
-
-```json
-{
-  "event_id": "server-generated-id",
-  "profile_generation": 3,
-  "utc_s": null,
-  "boot_id": "example-boot",
-  "uptime_ms": 950000,
-  "clock_valid": false
-}
-```
-
-Retain the latest request identifier with the event for retry deduplication. No automatic replay is allowed after that deduplication context is superseded.
-
-Watering does not acknowledge, suppress or resolve environmental alerts.
+No watering HTTP endpoint exists in this increment. The browser asks for confirmation with the approved educational text, then stores `{context: "<boot_id>:<generation>", timestamp: <browser epoch milliseconds>}` under `terrabuddy.last-watering.v1` in `localStorage`. The timestamp is local/browser-provided and not authoritative device time. Display `Sin registro de riego`, `Regada hoy`, `Regada hace 1 día` or `Regada hace X días` using local calendar dates. On the first valid snapshot for a different boot/context, discard the old record. Saving a plant name or animation pack does not change the generation and must not clear the record. Browser storage can be disabled or cleared; report write failures and do not claim cross-device synchronisation. Neither alerts nor GPSAM are modified.
 
 ## Catalogue and custom validation
 
@@ -390,5 +368,7 @@ Use:
 - `507`: insufficient storage.
 
 Implemented integration failures include `503 SNAPSHOT_UNAVAILABLE`, `503 SNAPSHOT_STALE`, `503 FILESYSTEM_BUSY`, `404 ASSET_NOT_INSTALLED` and `500 JSON_CAPACITY_EXCEEDED`. A capacity failure never sends partial JSON. A failed/interrupted static stream closes its connection. HTTP socket receive/send timeouts are two seconds; asset streaming checks an eight-second deadline between chunks.
+
+Catalogue and selection distinguish `503 FILESYSTEM_BUSY` (mutex contention; the frontend retries **read-only GET once**), `503 PROFILE_UNAVAILABLE` (file cannot be read) and `503 PROFILE_INVALID` (loaded candidate fails validation/canonicalisation). The earlier shared `PROFILE_UNAVAILABLE` response for contention was misleading. Failed mutations are not silently retried; a successful subsequent read clears the relevant view's error. No login or owner token is involved.
 
 Initial targets: ordinary request bodies ≤1 KiB, custom-profile requests ≤16 KiB, monitoring responses ≤8 KiB. Measure serialisation overhead before fixing firmware allocations.

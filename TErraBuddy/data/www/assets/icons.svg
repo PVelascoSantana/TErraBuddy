@@ -1,18 +1,1193 @@
 <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-  <symbol id="leaf" viewBox="0 0 24 24"><path d="M20 3C10 2 3 6 4 13c1 6 9 8 13 3 3-4 3-9 3-13Z"/><path d="M3 21 15 9M9 15V9m0 6h6"/></symbol>
-  <symbol id="plant" viewBox="0 0 24 24"><path d="m6 15 2 7h8l2-7ZM5 15h14M12 15V7M12 11C6 12 3 9 3 4c6 0 9 2 9 7Zm0-3c0-5 3-7 8-7 0 5-3 8-8 7Z"/></symbol>
-  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
-  <symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M8 9h.01M16 9h.01"/></symbol>
-  <symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--paper, #f8f5e9)"/><circle cx="16" cy="17" r="3" fill="var(--paper, #f8f5e9)"/></symbol>
-  <symbol id="temperature" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 8v9M17 5h3M17 9h2"/><circle cx="12" cy="18" r="1"/></symbol>
-  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-13Z"/><path d="M8 15c0 2 1 3 3 3"/></symbol>
-  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></symbol>
-  <symbol id="air" viewBox="0 0 24 24"><path d="M3 8h12c5 0 5-6 1-6-2 0-3 1-3 3M2 12h17c4 0 4 5 1 5M5 16h6c5 0 5 6 1 6-2 0-3-1-3-3"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="alert" viewBox="0 0 24 24"><path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2 2 0 0 0-4 0Z"/><path d="M12 9v5m0 3h.01"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-  <symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/></symbol>
-  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-10 4a5 5 0 0 1 6 0M12 20h.01"/></symbol>
+    <defs>
+        <!--Shared geometry and public helpers-->
+        <g id="botanical-pot" stroke="none">
+            <ellipse cx="280" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+            <path d="M176 324h208l-21 108c-3 20-30 29-83 29s-80-9-83-29Z" fill="#ce906c"/>
+            <rect x="168" y="309" width="224" height="29" rx="11" fill="#e2ac85"/>
+        </g>
+        <g id="botanical-heart" fill="currentColor" stroke="#446e47" stroke-width="2">
+            <path d="M0 80C-50 30-60-20-20-20Q0-20 0-5q25-30 48 0C74 25 25 55 0 80Z"/>
+        </g>
+        <linearGradient id="plant-pot-gradient" x1="190" y1="320" x2="380" y2="450" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e4ae87"/>
+            <stop offset="1" stop-color="#c7825d"/>
+        </linearGradient>
+        <g id="plant-pot">
+            <path d="M176 324h208l-21 108c-3 20-30 29-83 29s-80-9-83-29Z" fill="url(#plant-pot-gradient)"/>
+            <path d="m189 331 17 97c3 15 18 19 29 22" stroke="#efc4a2" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+            <path d="M178 324c17 14 183 14 204 0" stroke="#ac6749" stroke-width="3" opacity=".6"/>
+            <rect x="168" y="309" width="224" height="29" rx="11" fill="#e2ac85"/>
+            <path d="M179 317h200" stroke="#f1c7a6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M209 438c34 13 105 13 142 0" stroke="#b87553" stroke-width="2" opacity=".5"/>
+            <g stroke="#faf2db" stroke-width="2" opacity=".6">
+                <path d="m202 362 5 3-5 3m156 40 5 3-5 3"/>
+                <circle cx="352" cy="357" r="2"/>
+                <circle cx="218" cy="417" r="2"/>
+            </g>
+        </g>
+    </defs>
+    <!--Interface icons-->
+    <symbol id="leaf" viewBox="0 0 24 24">
+        <path d="M20 3C10 2 3 6 4 13c1 6 9 8 13 3 3-4 3-9 3-13Z"/>
+        <path d="M3 21 15 9M9 15V9m0 6h6"/>
+    </symbol>
+    <symbol id="plant" viewBox="0 0 24 24">
+        <path d="m6 15 2 7h8l2-7ZM5 15h14M12 15V7M12 11C6 12 3 9 3 4c6 0 9 2 9 7Zm0-3c0-5 3-7 8-7 0 5-3 8-8 7Z"/>
+    </symbol>
+    <symbol id="grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2"/>
+        <rect x="14" y="3" width="7" height="7" rx="2"/>
+        <rect x="3" y="14" width="7" height="7" rx="2"/>
+        <rect x="14" y="14" width="7" height="7" rx="2"/>
+    </symbol>
+    <symbol id="smile" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M8 14c2 3 6 3 8 0M8 9h.01M16 9h.01"/>
+    </symbol>
+    <symbol id="settings" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 17h16"/>
+        <circle cx="9" cy="7" r="3" fill="var(--paper, #f8f5e9)"/>
+        <circle cx="16" cy="17" r="3" fill="var(--paper, #f8f5e9)"/>
+    </symbol>
+    <symbol id="temperature" viewBox="0 0 24 24">
+        <path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 8v9M17 5h3M17 9h2"/>
+        <circle cx="12" cy="18" r="1"/>
+    </symbol>
+    <symbol id="drop" viewBox="0 0 24 24">
+        <path d="M12 2C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-13Z"/>
+        <path d="M8 15c0 2 1 3 3 3"/>
+    </symbol>
+    <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/>
+    </symbol>
+    <symbol id="air" viewBox="0 0 24 24">
+        <path d="M3 8h12c5 0 5-6 1-6-2 0-3 1-3 3M2 12h17c4 0 4 5 1 5M5 16h6c5 0 5 6 1 6-2 0-3-1-3-3"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="alert" viewBox="0 0 24 24">
+        <path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2 2 0 0 0-4 0Z"/>
+        <path d="M12 9v5m0 3h.01"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-6-6 6 6-6 6"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 24 24">
+        <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M6 18 18 6"/>
+    </symbol>
+    <symbol id="wifi" viewBox="0 0 24 24">
+        <path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-10 4a5 5 0 0 1 6 0M12 20h.01"/>
+    </symbol>
+    <!--Botanical illustrations-->
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-aloe" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <linearGradient id="botanical-aloe-aloe-back" x1="0" y1="0" x2="45" y2="230" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8eae76"/>
+                <stop offset=".55" stop-color="#688e59"/>
+                <stop offset="1" stop-color="#426c45"/>
+            </linearGradient>
+            <linearGradient id="botanical-aloe-aloe-front" x1="-25" y1="0" x2="35" y2="230" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#aec68b"/>
+                <stop offset=".55" stop-color="#85a66d"/>
+                <stop offset="1" stop-color="#52774a"/>
+            </linearGradient>
+            <g id="botanical-aloe-aloe-leaf">
+                <path d="M-27 235 C-37 214 -43 191 -42 171 L-47 158 Q-48 155 -42 154 L-40 135 L-44 122 Q-45 119 -39 120 L-34 101 L-37 89 Q-38 86 -31 87 L-24 68 L-25 57 Q-26 54 -20 55 L-13 34 Q-7 12 0 0 Q3 -6 6 1 Q16 22 22 44 L28 48 Q32 51 25 57 L31 77 L38 82 Q41 85 34 92 L39 112 L46 119 Q48 122 42 129 L45 149 L51 157 Q53 161 46 167 Q48 206 27 235 Q0 249 -27 235Z" fill="currentColor"/>
+                <path d="M-24 231 Q-38 184 -25 126 Q-16 68 3 5 Q-1 75 5 139 Q11 198 18 236 Q-5 245 -24 231Z" fill="#d5dfac" opacity=".18"/>
+                <path d="M3 16Q-5 100 2 161T14 229" stroke="#e1e8be" stroke-width="2" stroke-linecap="round" opacity=".28"/>
+                <g fill="#e1e8be" opacity=".34">
+                    <ellipse cx="-11" cy="72" rx="3.5" ry="1.8" transform="rotate(-16 -11 72)"/>
+                    <ellipse cx="16" cy="92" rx="3" ry="1.6"/>
+                    <ellipse cx="-19" cy="112" rx="4" ry="1.8"/>
+                    <ellipse cx="10" cy="134" rx="3.5" ry="1.7"/>
+                    <ellipse cx="-24" cy="151" rx="3" ry="1.6"/>
+                    <ellipse cx="24" cy="165" rx="4" ry="1.8"/>
+                    <ellipse cx="-9" cy="185" rx="4" ry="1.8"/>
+                    <ellipse cx="16" cy="207" rx="3" ry="1.5"/>
+                </g>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g color="#4c754b">
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(191 102) rotate(-23) scale(.79 1.04)"/>
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(369 106) rotate(23) scale(.79 1.03)"/>
+        </g>
+        <path d="M253 338 C225 275 239 174 266 65 Q270 48 275 62 C294 136 325 258 306 337 Q279 352 253 338Z" fill="url(#botanical-aloe-aloe-back)"/>
+        <path d="M268 326Q252 208 274 76Q270 208 289 332Z" fill="#d5dfac" opacity=".19"/>
+        <g color="#799b59">
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(319 91) rotate(11) scale(.67 1.04)"/>
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(235 124) rotate(-11) scale(.72 .94)"/>
+        </g>
+        <g color="#668d53">
+            <path d="M257 340 C183 334 113 266 73 191 Q69 183 79 188 C155 207 243 240 289 322 Q283 341 257 340Z" fill="currentColor"/>
+            <path d="M89 198 Q193 237 267 328 Q198 266 89 198Z" fill="#d5dfac" opacity=".23"/>
+            <path d="M300 342 C377 334 443 264 486 193 Q491 185 481 189 C406 206 319 243 271 322 Q278 342 300 342Z" fill="currentColor"/>
+            <path d="M473 199 Q365 238 293 329 Q364 266 473 199Z" fill="#d5dfac" opacity=".23"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(130 139) rotate(-37) scale(.76 .96)"/>
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(431 146) rotate(37) scale(.76 .94)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(94 256) rotate(-67) scale(.61 .84)"/>
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(468 257) rotate(67) scale(.61 .84)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(215 183) rotate(-24) scale(.57 .7)"/>
+            <use href="#botanical-aloe-aloe-leaf" transform="translate(350 181) rotate(24) scale(.57 .71)"/>
+        </g>
+        <path d="M260 340 C238 292 249 228 276 163 Q280 155 284 164 C308 219 325 288 303 340 Q282 353 260 340Z" fill="url(#botanical-aloe-aloe-front)"/>
+        <path d="M275 332Q263 253 281 177" stroke="#d5dfac" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+        <g fill="#e1e8be" opacity=".4">
+            <ellipse cx="271" cy="222" rx="3" ry="1.5"/>
+            <ellipse cx="290" cy="242" rx="3.5" ry="1.7"/>
+            <ellipse cx="264" cy="264" rx="3" ry="1.5"/>
+            <ellipse cx="296" cy="283" rx="4" ry="1.8"/>
+            <ellipse cx="277" cy="303" rx="3.5" ry="1.5"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-jade" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <linearGradient id="botanical-jade-jade-stem" x1="0" y1="0" x2="20" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a18b68"/>
+                <stop offset="1" stop-color="#887353"/>
+            </linearGradient>
+            <g id="botanical-jade-jade-leaf">
+                <path d="M0 0 C-15 -7 -28 -29 -26 -49 C-24 -69 -12 -80 2 -79 C20 -78 31 -62 29 -43 C27 -23 13 -7 0 0Z" fill="currentColor"/>
+                <path d="M0 -5 C-13 -17 -21 -34 -19 -49 C-17 -64 -10 -72 0 -73 C-9 -57 -10 -29 0 -5Z" fill="#d5dfac" opacity=".22"/>
+                <path d="M1 -8Q-4 -29 1 -53" stroke="#d5dfac" stroke-width="1.5" stroke-linecap="round" opacity=".3"/>
+                <path d="M-17 -56Q-13 -69 -3 -72" stroke="#e1e8be" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g color="#436b46">
+            <use href="#botanical-jade-jade-leaf" transform="translate(207 194) rotate(-52) scale(1.05)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(350 190) rotate(49) scale(1.08)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(275 147) rotate(-32) scale(.93)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(300 143) rotate(36) scale(.94)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(164 249) rotate(-66) scale(.95)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(399 244) rotate(64) scale(.98)"/>
+        </g>
+        <path d="M259 334 C263 307 265 283 265 255 C265 221 273 187 278 151 Q283 145 291 151 C286 190 288 226 288 256 C288 289 296 314 302 334Z" fill="url(#botanical-jade-jade-stem)"/>
+        <path d="M274 323Q270 267 280 211" stroke="#c4aa80" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <g stroke="#94805e" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M277 288Q234 244 206 191" stroke-width="13"/>
+            <path d="M284 278Q325 237 351 188" stroke-width="12"/>
+            <path d="M272 266Q207 261 161 229" stroke-width="10"/>
+            <path d="M289 265Q350 258 402 222" stroke-width="10"/>
+            <path d="M280 218Q254 169 245 133" stroke-width="9"/>
+            <path d="M285 211Q313 169 322 130" stroke-width="9"/>
+        </g>
+        <g stroke="#78915d" stroke-width="5" stroke-linecap="round">
+            <path d="M206 192Q181 169 155 167"/>
+            <path d="M206 192Q221 163 217 142"/>
+            <path d="M351 188Q377 164 402 165"/>
+            <path d="M351 188Q335 159 343 142"/>
+            <path d="M161 229Q135 216 119 196"/>
+            <path d="M402 222Q429 211 443 188"/>
+            <path d="M245 133Q237 113 235 96"/>
+            <path d="M322 130Q327 108 335 92"/>
+            <path d="M283 166Q284 129 280 104"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-jade-jade-leaf" transform="translate(161 230) rotate(-74) scale(1.08)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(402 225) rotate(73) scale(1.08)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(155 167) rotate(-61) scale(.97)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(402 165) rotate(59) scale(1.01)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(215 145) rotate(-24) scale(.96)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(343 142) rotate(25) scale(.96)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-jade-jade-leaf" transform="translate(245 134) rotate(-49) scale(.93)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(245 134) rotate(8) scale(1.02)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(322 130) rotate(48) scale(.94)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(322 130) rotate(-9) scale(.96)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(281 123) rotate(-16) scale(.88)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(285 128) rotate(31) scale(.79)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-jade-jade-leaf" transform="translate(215 208) rotate(-46) scale(1.05)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(215 208) rotate(20) scale(1.02)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(346 204) rotate(47) scale(1.05)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(346 204) rotate(-23) scale(.99)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(162 235) rotate(-27) scale(.92)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(399 231) rotate(27) scale(.94)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-jade-jade-leaf" transform="translate(229 279) rotate(-76) scale(1.03)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(229 279) rotate(-18) scale(.96)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(332 276) rotate(76) scale(1.03)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(332 276) rotate(18) scale(.98)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-jade-jade-leaf" transform="translate(275 221) rotate(-35) scale(.83)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(282 223) rotate(36) scale(.86)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(280 204) rotate(-3) scale(.76)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-jade-jade-leaf" transform="translate(271 291) rotate(-51) scale(.96)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(288 291) rotate(53) scale(.96)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-jade-jade-leaf" transform="translate(279 282) rotate(-8) scale(.87)"/>
+            <use href="#botanical-jade-jade-leaf" transform="translate(288 278) rotate(24) scale(.74)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-monstera" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-monstera-monstera-leaf">
+                <path d="M0 0 C-19 -13 -40 -4 -66 -18 Q-91 -32 -96 -56 Q-67 -43 -34 -55 Q-29 -59 -38 -60 C-63 -56 -86 -65 -100 -81 Q-110 -99 -103 -116 C-82 -94 -58 -91 -30 -91 Q-24 -94 -32 -97 C-62 -104 -87 -113 -96 -136 Q-100 -152 -87 -166 C-74 -146 -51 -132 -24 -124 Q-18 -126 -25 -132 C-56 -150 -72 -168 -67 -185 Q-51 -209 -26 -224 Q-12 -236 0 -251 Q13 -235 29 -222 C51 -207 66 -195 67 -181 C69 -160 48 -145 25 -132 Q17 -125 25 -124 C53 -132 74 -149 86 -166 Q100 -151 95 -134 C87 -113 61 -103 32 -97 Q24 -93 31 -91 C61 -92 83 -98 103 -116 Q112 -98 100 -80 C85 -65 64 -56 38 -60 Q29 -59 34 -55 Q69 -44 96 -56 Q91 -32 66 -18 C41 -5 19 -13 0 0Z M-16 -169 C-27 -186 -44 -188 -45 -177 C-46 -167 -29 -151 -19 -155 Q-12 -159 -16 -169Z M16 -174 C25 -191 42 -194 43 -182 C44 -169 29 -155 20 -158 Q12 -162 16 -174Z M-18 -116 C-31 -130 -47 -132 -48 -122 C-46 -111 -30 -103 -21 -106 Q-13 -109 -18 -116Z M18 -115 C31 -129 47 -132 48 -121 C47 -110 30 -102 21 -106 Q13 -108 18 -115Z M-17 -69 C-28 -82 -41 -82 -42 -74 C-40 -63 -28 -55 -20 -59 Q-14 -61 -17 -69Z M17 -71 C28 -82 40 -83 42 -75 C41 -65 28 -55 20 -59 Q13 -62 17 -71Z" fill="currentColor" fill-rule="evenodd"/>
+                <path d="M0 -3C-3 -72 5 -155 0 -242" stroke="#d5dfac" stroke-width="2.5" stroke-linecap="round" opacity=".48"/>
+                <g stroke="#d5dfac" stroke-width="1.5" stroke-linecap="round" opacity=".28">
+                    <path d="M0 -25Q-35 -25 -70 -42"/>
+                    <path d="M0 -25Q35 -25 70 -42"/>
+                    <path d="M0 -65Q-39 -74 -88 -96"/>
+                    <path d="M0 -65Q39 -74 88 -96"/>
+                    <path d="M1 -106Q-39 -120 -79 -149"/>
+                    <path d="M1 -106Q39 -120 79 -149"/>
+                    <path d="M2 -151Q-32 -170 -53 -195"/>
+                    <path d="M2 -151Q32 -170 53 -195"/>
+                    <path d="M1 -191Q-18 -210 -22 -224"/>
+                    <path d="M1 -191Q18 -210 22 -224"/>
+                </g>
+            </g>
+            <g id="botanical-monstera-monstera-young-leaf">
+                <path d="M0 0 C-21 -23 -64 -10 -79 -45 C-105 -91 -70 -142 -36 -170 Q-12 -190 0 -210 Q13 -190 37 -170 C72 -140 102 -92 79 -45 C63 -10 23 -23 0 0Z" fill="currentColor"/>
+                <path d="M0 -3Q-7 -103 0 -201" stroke="#d5dfac" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+                <g stroke="#d5dfac" stroke-width="1.5" stroke-linecap="round" opacity=".28">
+                    <path d="M0 -27Q-40 -37 -69 -63"/>
+                    <path d="M0 -27Q40 -37 69 -63"/>
+                    <path d="M-2 -67Q-42 -82 -70 -114"/>
+                    <path d="M-2 -67Q42 -82 70 -114"/>
+                    <path d="M-1 -109Q-31 -130 -40 -155"/>
+                    <path d="M-1 -109Q31 -130 40 -155"/>
+                </g>
+                <path d="M-54 -116 Q-43 -152 -17 -175 Q-40 -134 -39 -107 Q-48 -108 -54 -116Z" fill="#d5dfac" opacity=".14"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g stroke="#52774a" stroke-width="7" stroke-linecap="round">
+            <path d="M275 340Q244 241 220 205"/>
+            <path d="M286 340Q322 238 349 199"/>
+            <path d="M280 340Q265 234 278 199"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(220 205) rotate(-34) scale(.67 .76)"/>
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(349 199) rotate(34) scale(.66 .73)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(278 199) rotate(-5) scale(.72 .64)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="8" stroke-linecap="round">
+            <path d="M274 340Q216 277 172 239"/>
+            <path d="M287 340Q349 276 390 244"/>
+        </g>
+        <g stroke="#a9bf83" stroke-width="2" stroke-linecap="round" opacity=".55">
+            <path d="M271 330Q217 273 175 240"/>
+            <path d="M290 331Q350 273 387 245"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(172 239) rotate(-58) scale(.82 .8)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(390 244) rotate(55) scale(.83 .79)"/>
+        </g>
+        <g stroke="#52774a" stroke-width="6" stroke-linecap="round">
+            <path d="M270 338Q243 305 210 294"/>
+            <path d="M290 338Q318 305 350 293"/>
+            <path d="M281 340Q281 277 286 244"/>
+        </g>
+        <g color="#4c754b">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(210 294) rotate(-77) scale(.59 .61)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-monstera-monstera-leaf" transform="translate(350 293) rotate(72) scale(.61 .62)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-monstera-monstera-young-leaf" transform="translate(286 244) rotate(9) scale(.56 .56)"/>
+        </g>
+        <path d="M278 338Q268 291 248 273" stroke="#799b59" stroke-width="5" stroke-linecap="round"/>
+        <g color="#88a966">
+            <use href="#botanical-monstera-monstera-young-leaf" transform="translate(248 273) rotate(-29) scale(.4 .43)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-peace_lily" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <linearGradient id="botanical-peace-lily-spathe" x1="-35" y1="-100" x2="30" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fffdf3"/>
+                <stop offset=".65" stop-color="#f4f2dc"/>
+                <stop offset="1" stop-color="#c6d3ad"/>
+            </linearGradient>
+            <linearGradient id="botanical-peace-lily-spadix" x1="-6" y1="0" x2="7" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#e5d49a"/>
+                <stop offset=".5" stop-color="#efe4b7"/>
+                <stop offset="1" stop-color="#c8b77c"/>
+            </linearGradient>
+            <g id="botanical-peace-lily-peace-leaf">
+                <path d="M0 0 C-27 -20 -56 -57 -57 -98 C-59 -138 -29 -180 0 -220 C17 -186 53 -151 58 -110 C64 -66 34 -21 0 0Z" fill="currentColor"/>
+                <path d="M0 -5 C-29 -40 -48 -76 -44 -113 C-41 -149 -20 -182 0 -211 C-12 -152 -14 -75 0 -5Z" fill="#d5dfac" opacity=".13"/>
+                <path d="M0 -3C-8 -70 7 -143 0 -214" stroke="#d5dfac" stroke-width="2.3" stroke-linecap="round" opacity=".45"/>
+                <g stroke="#d5dfac" stroke-width="1.3" stroke-linecap="round" opacity=".27">
+                    <path d="M-1 -27Q-22 -35 -38 -60"/>
+                    <path d="M-1 -27Q25 -39 40 -63"/>
+                    <path d="M-2 -57Q-30 -70 -51 -97"/>
+                    <path d="M-2 -57Q29 -71 53 -100"/>
+                    <path d="M-1 -89Q-32 -105 -49 -133"/>
+                    <path d="M-1 -89Q31 -108 50 -136"/>
+                    <path d="M1 -123Q-26 -140 -35 -163"/>
+                    <path d="M1 -123Q27 -143 37 -165"/>
+                    <path d="M1 -156Q-15 -171 -20 -188"/>
+                    <path d="M1 -156Q17 -174 22 -188"/>
+                </g>
+            </g>
+            <g id="botanical-peace-lily-peace-flower">
+                <path d="M0 0 C-29 -10 -48 -36 -45 -65 C-42 -94 -16 -114 10 -143 C9 -121 39 -100 44 -73 C51 -42 29 -12 0 0Z" fill="url(#botanical-peace-lily-spathe)"/>
+                <path d="M0 -3 C-25 -21 -34 -53 -26 -82 Q-17 -108 10 -143 C-9 -105 -13 -64 0 -3Z" fill="#dce4c9" opacity=".48"/>
+                <path d="M0 -5Q-10 -58 10 -134" stroke="#b8c8a0" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+                <path d="M-5 -14 C-10 -31 -10 -65 -5 -84 Q0 -94 6 -85 C12 -68 12 -35 7 -16 Q1 -7 -5 -14Z" fill="url(#botanical-peace-lily-spadix)"/>
+                <g fill="#bba66e" opacity=".37">
+                    <circle cx="-2" cy="-79" r="1.4"/>
+                    <circle cx="4" cy="-75" r="1.3"/>
+                    <circle cx="-3" cy="-69" r="1.5"/>
+                    <circle cx="4" cy="-63" r="1.4"/>
+                    <circle cx="-4" cy="-57" r="1.4"/>
+                    <circle cx="3" cy="-51" r="1.5"/>
+                    <circle cx="-3" cy="-45" r="1.4"/>
+                    <circle cx="4" cy="-39" r="1.4"/>
+                    <circle cx="-2" cy="-33" r="1.3"/>
+                    <circle cx="3" cy="-25" r="1.4"/>
+                </g>
+                <path d="M-33 -68Q-28 -99 -5 -119" stroke="#fffdf6" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g stroke="#52774a" stroke-width="5" stroke-linecap="round">
+            <path d="M272 340Q248 255 220 222"/>
+            <path d="M287 340Q315 252 343 221"/>
+            <path d="M280 338Q275 253 279 209"/>
+            <path d="M268 340Q211 304 171 281"/>
+            <path d="M292 340Q347 301 389 277"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(220 222) rotate(-35) scale(.86 .83)"/>
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(343 221) rotate(34) scale(.87 .85)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(279 209) rotate(-7) scale(.73 .78)"/>
+        </g>
+        <path d="M285 340Q312 230 333 151" stroke="#668d53" stroke-width="6" stroke-linecap="round"/>
+        <path d="M287 326Q311 230 334 155" stroke="#a9bf83" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+        <use href="#botanical-peace-lily-peace-flower" transform="translate(333 153) rotate(19) scale(.79 .82)"/>
+        <g color="#668d53">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(171 281) rotate(-65) scale(.85 .77)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(389 277) rotate(62) scale(.82 .76)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5" stroke-linecap="round">
+            <path d="M270 338Q228 282 208 257"/>
+            <path d="M288 338Q329 280 354 252"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(208 257) rotate(-41) scale(.77 .75)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(354 252) rotate(40) scale(.79 .76)"/>
+        </g>
+        <g stroke="#52774a" stroke-width="6" stroke-linecap="round">
+            <path d="M272 340Q244 228 214 166"/>
+            <path d="M290 340Q332 270 382 211"/>
+        </g>
+        <g stroke="#a9bf83" stroke-width="1.8" stroke-linecap="round" opacity=".55">
+            <path d="M270 327Q244 231 214 169"/>
+            <path d="M293 329Q334 267 382 214"/>
+        </g>
+        <use href="#botanical-peace-lily-peace-flower" transform="translate(214 168) rotate(-19) scale(.98 .98)"/>
+        <use href="#botanical-peace-lily-peace-flower" transform="translate(382 213) rotate(36) scale(.79 .83)"/>
+        <g stroke="#668d53" stroke-width="5" stroke-linecap="round">
+            <path d="M270 340Q238 313 224 290"/>
+            <path d="M290 340Q320 309 337 286"/>
+            <path d="M280 340Q276 299 278 271"/>
+        </g>
+        <g color="#4c754b">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(224 290) rotate(-57) scale(.7 .57)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(337 286) rotate(57) scale(.73 .59)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(278 271) rotate(-9) scale(.51 .57)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-peace-lily-peace-leaf" transform="translate(288 326) rotate(24) scale(.51 .48)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-philodendron" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-philodendron-philodendron-leaf">
+                <path d="M0 0 C-15 -23 -45 8 -70 -15 C-98 -41 -91 -82 -70 -113 C-48 -145 -14 -164 0 -190 C14 -164 48 -145 70 -113 C91 -82 98 -41 70 -15 C45 8 15 -23 0 0Z" fill="currentColor"/>
+                <path d="M0 -5 C-24 -16 -51 -1 -67 -28 C-86 -58 -67 -104 -43 -133 Q-18 -162 0 -183 C-19 -126 -24 -54 0 -5Z" fill="#d5dfac" opacity=".13"/>
+                <path d="M0 -3C-6 -54 5 -118 0 -181" stroke="#d5dfac" stroke-width="2.2" stroke-linecap="round" opacity=".46"/>
+                <g stroke="#d5dfac" stroke-width="1.4" stroke-linecap="round" opacity=".27">
+                    <path d="M-1 -14Q-35 -22 -65 -36"/>
+                    <path d="M-1 -14Q35 -22 65 -36"/>
+                    <path d="M-2 -41Q-39 -54 -76 -76"/>
+                    <path d="M-2 -41Q39 -54 76 -76"/>
+                    <path d="M-1 -72Q-37 -86 -62 -111"/>
+                    <path d="M-1 -72Q37 -86 62 -111"/>
+                    <path d="M1 -105Q-25 -123 -39 -140"/>
+                    <path d="M1 -105Q25 -123 39 -140"/>
+                    <path d="M1 -139Q-12 -152 -18 -164"/>
+                    <path d="M1 -139Q12 -152 18 -164"/>
+                </g>
+                <path d="M-66 -49 Q-75 -83 -46 -117" stroke="#e1e8be" stroke-width="3" stroke-linecap="round" opacity=".16"/>
+            </g>
+            <g id="botanical-philodendron-philodendron-new-leaf">
+                <path d="M0 0 C-31 -26 -35 -64 -19 -101 Q-7 -127 0 -147 C30 -105 45 -47 0 0Z" fill="currentColor"/>
+                <path d="M0 -4 Q-27 -57 0 -140 Q-8 -63 15 -23Z" fill="#d5dfac" opacity=".23"/>
+                <path d="M0 -4Q-9 -64 0 -139" stroke="#d5dfac" stroke-width="1.8" stroke-linecap="round" opacity=".48"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g stroke="#52774a" stroke-width="6" stroke-linecap="round">
+            <path d="M273 338C262 264 224 220 213 172"/>
+            <path d="M287 338C301 264 342 213 350 166"/>
+            <path d="M280 338Q274 227 281 181"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(213 172) rotate(-35) scale(.77 .78)"/>
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(350 166) rotate(37) scale(.76 .77)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(281 181) rotate(-9) scale(.79 .82)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="6" stroke-linecap="round">
+            <path d="M274 340C241 272 197 226 153 212"/>
+            <path d="M288 340C321 267 368 224 409 217"/>
+        </g>
+        <g stroke="#a9bf83" stroke-width="1.8" stroke-linecap="round" opacity=".5">
+            <path d="M271 326Q221 238 157 214"/>
+            <path d="M291 326Q340 238 405 219"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(153 212) rotate(-67) scale(.86 .83)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(409 217) rotate(67) scale(.83 .8)"/>
+        </g>
+        <g stroke="#52774a" stroke-width="5.5" stroke-linecap="round">
+            <path d="M273 340Q235 280 211 249"/>
+            <path d="M288 340Q325 278 351 242"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(211 249) rotate(-39) scale(.8 .77)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(351 242) rotate(41) scale(.82 .8)"/>
+        </g>
+        <path d="M280 338Q272 276 278 224" stroke="#799b59" stroke-width="5" stroke-linecap="round"/>
+        <g color="#9fbf79">
+            <use href="#botanical-philodendron-philodendron-new-leaf" transform="translate(278 224) rotate(12) scale(.77 .85)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5.5" stroke-linecap="round">
+            <path d="M263 333 C223 297 178 269 134 284 C98 296 86 335 101 377 Q110 401 98 426"/>
+            <path d="M298 333 C340 294 386 279 425 295 C462 312 476 345 458 382"/>
+        </g>
+        <g fill="#88a966">
+            <circle cx="134" cy="284" r="4"/>
+            <circle cx="96" cy="337" r="3.5"/>
+            <circle cx="103" cy="391" r="3.5"/>
+            <circle cx="425" cy="295" r="4"/>
+            <circle cx="467" cy="342" r="3.5"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(134 284) rotate(-105) scale(.55 .53)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(96 337) rotate(-148) scale(.5 .51)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(103 391) rotate(-155) scale(.38 .43)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(425 295) rotate(110) scale(.55 .55)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(467 342) rotate(159) scale(.49 .49)"/>
+        </g>
+        <g stroke="#52774a" stroke-width="5" stroke-linecap="round">
+            <path d="M272 340Q248 316 230 292"/>
+            <path d="M289 340Q315 313 332 288"/>
+            <path d="M280 340Q279 305 281 278"/>
+        </g>
+        <g color="#4c754b">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(230 292) rotate(-64) scale(.62 .59)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(332 288) rotate(62) scale(.65 .6)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-philodendron-philodendron-leaf" transform="translate(281 278) rotate(-13) scale(.51 .53)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-pothos" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-pothos-pothos-leaf">
+                <path d="M0 0 C-18 -16 -43 5 -65 -16 C-91 -40 -88 -80 -66 -108 C-43 -139 -6 -159 13 -185 C17 -153 54 -127 66 -91 C83 -47 51 -8 0 0Z" fill="currentColor"/>
+                <path d="M-63 -20 C-86 -43 -85 -69 -70 -94 Q-47 -96 -48 -76 Q-51 -61 -29 -52 Q-12 -40 -25 -29 Q-42 -16 -63 -20Z" fill="#c7cb79" opacity=".86"/>
+                <path d="M-44 -129 Q-23 -151 13 -185 Q16 -159 32 -141 Q12 -126 -3 -135 Q-23 -144 -44 -129Z" fill="#d5d994" opacity=".88"/>
+                <path d="M64 -97 C79 -69 73 -45 57 -25 Q38 -26 39 -44 Q43 -57 24 -64 Q15 -77 37 -81 Q55 -82 64 -97Z" fill="#b9c77a" opacity=".82"/>
+                <path d="M-19 -103 Q-34 -111 -36 -94 Q-32 -81 -13 -76 Q-2 -86 -19 -103Z" fill="#d5d994" opacity=".75"/>
+                <path d="M4 -20 Q13 -38 25 -29 Q34 -16 17 -8Z" fill="#c7cb79" opacity=".72"/>
+                <path d="M0 -5 C-33 -12 -62 -38 -62 -79 Q-53 -119 10 -177 C-19 -125 -28 -55 0 -5Z" fill="#e1e8be" opacity=".12"/>
+                <path d="M0 -3C-9 -52 1 -117 13 -177" stroke="#e1e8be" stroke-width="2.2" stroke-linecap="round" opacity=".48"/>
+                <g stroke="#e1e8be" stroke-width="1.3" stroke-linecap="round" opacity=".26">
+                    <path d="M-2 -20Q-34 -27 -59 -44"/>
+                    <path d="M-2 -20Q27 -25 52 -43"/>
+                    <path d="M-3 -49Q-39 -62 -71 -82"/>
+                    <path d="M-3 -49Q34 -60 62 -80"/>
+                    <path d="M0 -82Q-33 -96 -49 -119"/>
+                    <path d="M0 -82Q30 -98 46 -121"/>
+                    <path d="M5 -119Q-17 -136 -23 -147"/>
+                    <path d="M5 -119Q22 -133 25 -145"/>
+                </g>
+                <path d="M-68 -52Q-74 -73 -63 -90" stroke="#f0efcc" stroke-width="2.5" stroke-linecap="round" opacity=".25"/>
+            </g>
+            <g id="botanical-pothos-pothos-young-leaf">
+                <path d="M0 0 C-25 -5 -48 -28 -44 -61 C-39 -94 -8 -113 10 -139 C15 -111 42 -87 43 -57 C45 -27 22 -6 0 0Z" fill="currentColor"/>
+                <path d="M-38 -35 Q-52 -66 -25 -95 Q-6 -90 -15 -73 Q-25 -57 -10 -41 Q-19 -25 -38 -35Z" fill="#d5d994" opacity=".85"/>
+                <path d="M10 -139 Q17 -115 30 -96 Q11 -86 3 -103 Q-3 -114 10 -139Z" fill="#e1e2aa" opacity=".8"/>
+                <path d="M0 -4Q-7 -67 10 -132" stroke="#e1e8be" stroke-width="1.8" stroke-linecap="round" opacity=".52"/>
+                <g stroke="#e1e8be" stroke-width="1.2" stroke-linecap="round" opacity=".3">
+                    <path d="M0 -22Q-21 -31 -34 -44"/>
+                    <path d="M0 -22Q22 -33 32 -46"/>
+                    <path d="M1 -54Q-20 -66 -27 -82"/>
+                    <path d="M1 -54Q21 -69 29 -85"/>
+                </g>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g stroke="#52774a" stroke-width="6" stroke-linecap="round">
+            <path d="M270 338Q236 238 206 175"/>
+            <path d="M291 338Q321 232 351 169"/>
+            <path d="M281 338Q274 229 283 177"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(206 175) rotate(-36) scale(.74 .79)"/>
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(351 169) rotate(37) scale(.75 .8)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(283 177) rotate(-8) scale(.83 .8)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="6" stroke-linecap="round">
+            <path d="M271 338Q222 254 163 218"/>
+            <path d="M289 338Q344 249 399 214"/>
+            <path d="M278 338Q250 264 244 222"/>
+            <path d="M283 338Q310 267 321 223"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(163 218) rotate(-60) scale(.77 .79)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(399 214) rotate(58) scale(.77 .8)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(244 222) rotate(-24) scale(.76 .77)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(321 223) rotate(31) scale(.8 .76)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5.5" stroke-linecap="round">
+            <path d="M267 331 C221 276 165 258 123 280 C82 301 79 340 94 369 C111 400 85 427 101 465"/>
+            <path d="M295 331 C341 282 398 265 438 291 C478 318 480 356 458 388 Q445 412 459 445"/>
+        </g>
+        <g stroke="#a9bf83" stroke-width="1.5" stroke-linecap="round" opacity=".55">
+            <path d="M264 325 C219 276 163 263 125 283 C86 304 83 339 97 367"/>
+            <path d="M299 326 C344 283 397 270 436 294 Q480 324 465 370"/>
+        </g>
+        <g fill="#88a966">
+            <circle cx="123" cy="280" r="4"/>
+            <circle cx="87" cy="326" r="3.5"/>
+            <circle cx="96" cy="374" r="3.5"/>
+            <circle cx="94" cy="423" r="3"/>
+            <circle cx="438" cy="291" r="4"/>
+            <circle cx="471" cy="340" r="3.5"/>
+            <circle cx="454" cy="399" r="3.5"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(123 280) rotate(-105) scale(.56 .55)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(87 326) rotate(-153) scale(.49 .5)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(96 374) rotate(153) scale(.48 .48)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-pothos-pothos-young-leaf" transform="translate(94 423) rotate(-155) scale(.49 .48)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(438 291) rotate(106) scale(.56 .56)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(471 340) rotate(165) scale(.5 .51)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(454 399) rotate(-151) scale(.4 .43)"/>
+        </g>
+        <path d="M281 339Q274 275 282 235" stroke="#799b59" stroke-width="5" stroke-linecap="round"/>
+        <g color="#9fbf79">
+            <use href="#botanical-pothos-pothos-young-leaf" transform="translate(282 235) rotate(8) scale(.83 .87)"/>
+        </g>
+        <g stroke="#52774a" stroke-width="5" stroke-linecap="round">
+            <path d="M272 340Q243 314 220 288"/>
+            <path d="M290 340Q317 310 341 285"/>
+            <path d="M281 340Q277 304 279 274"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(220 288) rotate(-63) scale(.65 .62)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(341 285) rotate(62) scale(.64 .62)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-pothos-pothos-leaf" transform="translate(279 274) rotate(-12) scale(.54 .55)"/>
+        </g>
+        <g color="#aec68b">
+            <use href="#botanical-pothos-pothos-young-leaf" transform="translate(289 323) rotate(27) scale(.43 .48)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-rubber_plant" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-rubber_plant-ficus-leaf">
+                <path d="M0 0 C-37 -11 -65 -48 -65 -91 C-65 -137 -34 -180 0 -207 Q6 -195 22 -181 C54 -150 72 -119 66 -83 C60 -41 34 -10 0 0Z" fill="currentColor"/>
+                <path d="M0 -5 C-34 -21 -56 -57 -54 -94 C-52 -137 -26 -176 0 -199 C-17 -145 -25 -60 0 -5Z" fill="#d5dfac" opacity=".13"/>
+                <path d="M0 -5 C30 -31 50 -70 49 -109 Q47 -147 16 -180 C37 -119 29 -55 0 -5Z" fill="#294b37" opacity=".12"/>
+                <path d="M0 -3C-6 -62 5 -142 0 -200" stroke="#c3cc9b" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+                <g stroke="#c3cc9b" stroke-width="1.3" stroke-linecap="round" opacity=".24">
+                    <path d="M-1 -24Q-27 -34 -43 -49"/>
+                    <path d="M-1 -24Q28 -34 44 -49"/>
+                    <path d="M-2 -51Q-35 -60 -56 -78"/>
+                    <path d="M-2 -51Q35 -62 57 -80"/>
+                    <path d="M-1 -79Q-35 -91 -58 -111"/>
+                    <path d="M-1 -79Q35 -92 58 -112"/>
+                    <path d="M1 -108Q-31 -123 -48 -141"/>
+                    <path d="M1 -108Q31 -123 49 -142"/>
+                    <path d="M2 -137Q-22 -151 -34 -168"/>
+                    <path d="M2 -137Q23 -151 35 -169"/>
+                    <path d="M1 -165Q-12 -176 -16 -184"/>
+                    <path d="M1 -165Q13 -176 17 -184"/>
+                </g>
+                <path d="M-45 -65 C-59 -103 -41 -146 -17 -170" stroke="#e1e8be" stroke-width="4" stroke-linecap="round" opacity=".22"/>
+                <path d="M-35 -72Q-44 -99 -35 -123" stroke="#e1e8be" stroke-width="2" stroke-linecap="round" opacity=".12"/>
+            </g>
+            <g id="botanical-rubber_plant-ficus-young-leaf">
+                <path d="M0 0 C-29 -14 -45 -45 -43 -78 C-40 -114 -14 -146 3 -169 C18 -144 45 -116 45 -78 C45 -40 24 -13 0 0Z" fill="currentColor"/>
+                <path d="M0 -5 C-28 -29 -35 -65 -29 -96 Q-20 -133 3 -162 Q-15 -84 0 -5Z" fill="#e1e8be" opacity=".2"/>
+                <path d="M0 -4Q-7 -79 3 -162" stroke="#d5dfac" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+                <g stroke="#d5dfac" stroke-width="1.2" stroke-linecap="round" opacity=".3">
+                    <path d="M-1 -26Q-20 -35 -33 -49"/>
+                    <path d="M-1 -26Q20 -35 33 -49"/>
+                    <path d="M-2 -54Q-25 -65 -37 -82"/>
+                    <path d="M-2 -54Q25 -65 37 -82"/>
+                    <path d="M0 -87Q-18 -99 -26 -115"/>
+                    <path d="M0 -87Q18 -99 26 -115"/>
+                </g>
+            </g>
+            <g id="botanical-rubber_plant-ficus-bud">
+                <path d="M0 0 C-13 -21 -15 -45 -9 -69 Q-4 -91 8 -112 C10 -88 24 -58 18 -34 Q13 -13 0 0Z" fill="#a76b60"/>
+                <path d="M0 -3 Q-15 -52 8 -108 Q0 -53 8 -13Z" fill="#d6a18b" opacity=".65"/>
+                <path d="M1 -8Q5 -48 8 -99" stroke="#e1b5a1" stroke-width="1.8" stroke-linecap="round" opacity=".48"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <path d="M265 339 Q274 295 274 250 C274 205 280 153 276 101 Q281 95 287 101 C294 153 287 207 289 250 Q289 296 298 339Z" fill="#95805f"/>
+        <path d="M276 326Q283 244 281 111" stroke="#c4aa80" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <g stroke="#75694f" stroke-width="2" stroke-linecap="round" opacity=".5">
+            <path d="M274 278Q282 283 290 278"/>
+            <path d="M274 239Q282 244 289 239"/>
+            <path d="M277 198Q283 202 289 198"/>
+            <path d="M278 157Q283 161 289 157"/>
+        </g>
+        <g stroke="#52774a" stroke-width="6" stroke-linecap="round">
+            <path d="M282 266Q253 239 223 218"/>
+            <path d="M285 231Q315 202 345 185"/>
+            <path d="M282 191Q255 164 235 146"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(223 218) rotate(-63) scale(.8 .82)"/>
+        </g>
+        <g color="#4c754b">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(345 185) rotate(56) scale(.78 .81)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(235 146) rotate(-34) scale(.73 .68)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5.5" stroke-linecap="round">
+            <path d="M283 152Q313 128 327 112"/>
+            <path d="M282 114Q274 99 264 86"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(327 112) rotate(42) scale(.61 .59)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-rubber_plant-ficus-young-leaf" transform="translate(264 86) rotate(-27) scale(.58 .43)"/>
+        </g>
+        <use href="#botanical-rubber_plant-ficus-bud" transform="translate(283 114) rotate(9) scale(.65 .85)"/>
+        <g stroke="#52774a" stroke-width="7" stroke-linecap="round">
+            <path d="M278 307Q238 286 197 273"/>
+            <path d="M288 286Q335 269 372 248"/>
+        </g>
+        <g stroke="#a9bf83" stroke-width="1.8" stroke-linecap="round" opacity=".45">
+            <path d="M276 304Q237 282 200 271"/>
+            <path d="M290 283Q334 265 369 247"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(197 273) rotate(-76) scale(.91 .83)"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(372 248) rotate(72) scale(.93 .83)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="6" stroke-linecap="round">
+            <path d="M280 242Q247 220 213 191"/>
+            <path d="M286 207Q309 184 331 158"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(213 191) rotate(-49) scale(.81 .78)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(331 158) rotate(39) scale(.76 .69)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5.5" stroke-linecap="round">
+            <path d="M277 325Q247 315 231 291"/>
+            <path d="M290 312Q315 290 337 276"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(231 291) rotate(-59) scale(.68 .59)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-rubber_plant-ficus-leaf" transform="translate(337 276) rotate(56) scale(.72 .64)"/>
+        </g>
+        <path d="M283 293Q294 267 289 241" stroke="#799b59" stroke-width="5" stroke-linecap="round"/>
+        <g color="#88a966">
+            <use href="#botanical-rubber_plant-ficus-young-leaf" transform="translate(289 241) rotate(12) scale(.68 .72)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-snake_plant" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-snake_plant-snake-leaf">
+                <path d="M-25 0 C-37 -45 -39 -100 -33 -156 C-28 -214 -17 -265 0 -305 Q3 -313 7 -304 C24 -256 35 -205 37 -153 C41 -95 34 -43 25 0 Q0 12 -25 0Z" fill="#c6c77e"/>
+                <path d="M-18 -3 C-29 -48 -30 -102 -25 -155 C-20 -211 -10 -263 3 -298 C17 -253 27 -204 29 -153 C33 -96 26 -44 18 -3 Q0 5 -18 -3Z" fill="currentColor"/>
+                <g fill="#a9bf83" opacity=".58">
+                    <path d="M-28 -35 Q-11 -50 2 -42 Q14 -35 24 -47 L22 -31 Q10 -20 -3 -29 Q-16 -35 -25 -21Z"/>
+                    <path d="M-30 -76 Q-15 -90 0 -81 Q14 -73 30 -87 L29 -68 Q13 -55 -2 -66 Q-16 -73 -29 -60Z"/>
+                    <path d="M-29 -118 Q-13 -131 2 -122 Q17 -113 31 -129 L31 -110 Q16 -96 1 -108 Q-13 -114 -29 -100Z"/>
+                    <path d="M-25 -159 Q-10 -173 3 -164 Q15 -154 28 -168 L29 -149 Q16 -136 2 -149 Q-10 -156 -27 -141Z"/>
+                    <path d="M-20 -200 Q-8 -214 4 -203 Q15 -195 24 -208 L26 -190 Q14 -178 2 -190 Q-8 -197 -22 -184Z"/>
+                    <path d="M-13 -240 Q-4 -253 6 -244 Q13 -238 17 -249 L21 -231 Q12 -219 3 -230 Q-5 -237 -16 -225Z"/>
+                    <path d="M-5 -273 Q3 -283 9 -276 L14 -262 Q6 -254 0 -262 Q-4 -267 -10 -259Z"/>
+                </g>
+                <path d="M-17 -5 C-30 -90 -21 -211 3 -297 C-8 -211 -9 -96 4 0Z" fill="#d5dfac" opacity=".14"/>
+                <path d="M5 -2 C22 -94 22 -210 3 -298 C29 -207 36 -97 18 -3Z" fill="#294b37" opacity=".15"/>
+                <path d="M1 -6C-5 -96 7 -202 3 -291" stroke="#d5dfac" stroke-width="1.8" stroke-linecap="round" opacity=".28"/>
+                <path d="M-25 -13C-42 -113 -22 -238 0 -303" stroke="#e1dfaa" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+            </g>
+            <g id="botanical-snake_plant-snake-young-leaf">
+                <path d="M-19 0 C-36 -56 -28 -115 -8 -170 C4 -207 24 -239 41 -258 Q46 -263 44 -253 C30 -202 26 -159 29 -118 C35 -69 27 -26 19 0 Q0 8 -19 0Z" fill="#c6c77e"/>
+                <path d="M-12 -3 C-28 -59 -20 -114 -1 -168 Q18 -220 39 -249 C24 -199 19 -157 22 -118 C28 -70 20 -29 12 -3 Q0 3 -12 -3Z" fill="currentColor"/>
+                <g fill="#aec68b" opacity=".56">
+                    <path d="M-18 -38 Q-4 -50 7 -39 Q15 -32 23 -43 L20 -27 Q10 -17 0 -28 Q-9 -34 -15 -23Z"/>
+                    <path d="M-21 -78 Q-7 -91 5 -80 Q15 -72 25 -84 L25 -68 Q14 -56 3 -68 Q-9 -75 -20 -63Z"/>
+                    <path d="M-15 -119 Q0 -133 11 -121 Q18 -115 22 -125 L23 -109 Q15 -97 7 -109 Q-3 -117 -18 -103Z"/>
+                    <path d="M-2 -159 Q10 -171 18 -161 L21 -145 Q12 -135 4 -147 Q0 -153 -8 -143Z"/>
+                    <path d="M14 -199 Q21 -211 29 -204 L26 -185 Q19 -177 10 -187Z"/>
+                </g>
+                <path d="M0 -5C-11 -91 4 -167 37 -244" stroke="#d5dfac" stroke-width="1.8" stroke-linecap="round" opacity=".38"/>
+                <path d="M-12 -5 Q-39 -111 39 -249 Q-13 -116 3 -2Z" fill="#e1e8be" opacity=".15"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g color="#436b46">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(263 337) rotate(-13) scale(.83 .98)"/>
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(309 338) rotate(15) scale(.86 .91)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(286 339) rotate(2) scale(.91 1.02)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-snake_plant-snake-young-leaf" transform="translate(237 338) rotate(-30) scale(-.91 .93)"/>
+            <use href="#botanical-snake_plant-snake-young-leaf" transform="translate(325 339) rotate(29) scale(.94 .87)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(246 339) rotate(-20) scale(.82 .8)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(314 340) rotate(22) scale(.85 .82)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-snake_plant-snake-young-leaf" transform="translate(221 340) rotate(-38) scale(-.83 .72)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-snake_plant-snake-young-leaf" transform="translate(341 340) rotate(37) scale(.81 .74)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(268 340) rotate(-7) scale(.77 .79)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(296 340) rotate(9) scale(.8 .71)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(246 340) rotate(-25) scale(.67 .51)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(319 340) rotate(26) scale(.66 .53)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-snake_plant-snake-young-leaf" transform="translate(278 341) rotate(-8) scale(-.61 .62)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-snake_plant-snake-leaf" transform="translate(290 341) rotate(5) scale(.62 .48)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" id="botanical-spider_plant" viewBox="0 0 560 500" fill="none">
+        <defs>
+            <g id="botanical-spider_plant-spider-leaf">
+                <path d="M-13 0 C-28 -60 -26 -130 8 -188 C41 -244 94 -263 143 -233 C178 -211 191 -165 181 -124 Q178 -116 177 -126 C174 -165 153 -198 124 -209 C86 -223 56 -193 39 -151 C20 -106 15 -47 13 0 Q0 7 -13 0Z" fill="currentColor"/>
+                <path d="M-4 -1 C-16 -65 -12 -126 19 -181 C48 -232 91 -249 135 -225 C163 -210 180 -178 181 -140 C173 -174 151 -203 128 -215 C86 -235 48 -202 29 -156 C8 -105 5 -48 5 -1Z" fill="#e1e2b4"/>
+                <path d="M-11 -5 C-26 -80 -12 -150 23 -198 Q64 -249 112 -241 C66 -250 24 -191 8 -136 Q-8 -73 -3 -5Z" fill="#d5dfac" opacity=".2"/>
+                <path d="M0 -5 C-10 -81 6 -159 39 -199 C76 -242 120 -237 148 -209" stroke="#f4f1d5" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+            </g>
+            <g id="botanical-spider_plant-spider-young-leaf">
+                <path d="M-12 0 C-27 -57 -24 -123 -9 -180 Q1 -217 15 -244 Q18 -249 18 -242 C11 -194 10 -155 18 -111 C25 -65 20 -26 12 0 Q0 6 -12 0Z" fill="currentColor"/>
+                <path d="M-4 -2 C-16 -62 -13 -126 -3 -181 Q5 -220 16 -241 C5 -187 4 -149 10 -111 Q17 -54 4 -2Z" fill="#e1e2b4"/>
+                <path d="M0 -6Q-10 -112 14 -231" stroke="#f4f1d5" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+            </g>
+            <g id="botanical-spider_plant-spider-plantlet">
+                <g color="#668d53">
+                    <use href="#botanical-spider_plant-spider-leaf" transform="rotate(-15) scale(-.29 .28)"/>
+                    <use href="#botanical-spider_plant-spider-leaf" transform="rotate(17) scale(.3 .29)"/>
+                </g>
+                <g color="#799b59">
+                    <use href="#botanical-spider_plant-spider-young-leaf" transform="rotate(-18) scale(.27 .3)"/>
+                    <use href="#botanical-spider_plant-spider-young-leaf" transform="rotate(19) scale(.27 .32)"/>
+                </g>
+                <g color="#88a966">
+                    <use href="#botanical-spider_plant-spider-leaf" transform="rotate(-26) scale(-.25 .21)"/>
+                    <use href="#botanical-spider_plant-spider-leaf" transform="rotate(29) scale(.24 .22)"/>
+                </g>
+                <g color="#9fbf79">
+                    <use href="#botanical-spider_plant-spider-young-leaf" transform="rotate(-5) scale(.21 .26)"/>
+                </g>
+                <g stroke="#b5a17c" stroke-width="1.6" stroke-linecap="round">
+                    <path d="M-5 0Q-10 9 -7 17"/>
+                    <path d="M0 0Q3 10 0 20"/>
+                    <path d="M5 0Q11 8 10 14"/>
+                </g>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g color="#52774a">
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(264 337) rotate(-23) scale(.95 1.13)"/>
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(298 337) rotate(19) scale(.91 1.07)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(280 338) rotate(-5) scale(.88 1.17)"/>
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(291 338) rotate(12) scale(.8 .97)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(258 336) rotate(-7) scale(-1.04 1.05)"/>
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(303 337) rotate(6) scale(1.05 1.08)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(247 337) rotate(-28) scale(-1.04 .88)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(312 337) rotate(24) scale(1.06 .91)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(273 338) rotate(9) scale(-.83 .92)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(288 338) rotate(-10) scale(.83 .96)"/>
+        </g>
+        <g stroke="#91a66c" stroke-width="3.5" stroke-linecap="round">
+            <path d="M265 329 C217 265 142 246 100 284 C61 319 78 374 86 417"/>
+            <path d="M296 330 C350 269 421 264 463 301 C489 324 480 366 474 395"/>
+        </g>
+        <g stroke="#d5dfac" stroke-width="1.2" stroke-linecap="round" opacity=".65">
+            <path d="M260 320 C214 265 144 251 103 285 Q69 316 78 358"/>
+            <path d="M301 323 C353 270 420 268 460 303 Q481 325 478 351"/>
+        </g>
+        <g fill="#aec68b">
+            <ellipse cx="100" cy="284" rx="4" ry="3" transform="rotate(-38 100 284)"/>
+            <ellipse cx="77" cy="353" rx="3.5" ry="3"/>
+            <ellipse cx="463" cy="301" rx="4" ry="3" transform="rotate(38 463 301)"/>
+            <ellipse cx="480" cy="350" rx="3.5" ry="3"/>
+        </g>
+        <g fill="#f5f2dc">
+            <g transform="translate(77 353) rotate(-15)">
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(300)"/>
+                <circle r="2.5" fill="#d5c58c"/>
+            </g>
+            <g transform="translate(480 350) rotate(20) scale(.85)">
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-6" rx="2.7" ry="5" transform="rotate(300)"/>
+                <circle r="2.5" fill="#d5c58c"/>
+            </g>
+        </g>
+        <use href="#botanical-spider_plant-spider-plantlet" transform="translate(86 417) rotate(-8) scale(.88)"/>
+        <use href="#botanical-spider_plant-spider-plantlet" transform="translate(474 395) rotate(12) scale(.94)"/>
+        <g color="#88a966">
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(266 339) rotate(-18) scale(.76 .85)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(299 339) rotate(25) scale(.78 .81)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(237 338) rotate(-39) scale(-.89 .7)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(324 338) rotate(37) scale(.87 .72)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(259 339) rotate(-18) scale(-.77 .76)"/>
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(303 339) rotate(19) scale(.76 .74)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(277 340) rotate(-11) scale(.66 .79)"/>
+            <use href="#botanical-spider_plant-spider-young-leaf" transform="translate(287 340) rotate(17) scale(.64 .7)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(271 340) rotate(-24) scale(-.58 .59)"/>
+        </g>
+        <g color="#aec68b">
+            <use href="#botanical-spider_plant-spider-leaf" transform="translate(294 340) rotate(22) scale(.55 .57)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol viewBox="0 0 560 500" fill="none" id="botanical-boston_fern" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+        <title>Helecho de Boston ilustrado en una maceta de terracota</title>
+        <defs>
+            <g id="botanical-boston_fern-frond">
+                <path d="M0 204C-5 150 7 70 0 0" stroke="currentColor" stroke-width="3"/>
+                <g fill="currentColor">
+                    <path d="M0 30C-16 21-14 8 0 0 8 13 8 21 0 30Z"/>
+                    <path d="M1 45C-14 43-27 30-22 18-7 24-1 35 1 45Z"/>
+                    <path d="M1 46C18 40 27 26 20 16 7 24 3 34 1 46Z"/>
+                    <path d="M2 64C-19 63-36 45-31 31-13 39-2 51 2 64Z"/>
+                    <path d="M2 66C22 61 39 42 32 28 13 38 5 53 2 66Z"/>
+                    <path d="M2 86C-24 83-43 65-39 49-18 55-2 72 2 86Z"/>
+                    <path d="M2 87C28 81 44 61 40 47 17 56 6 71 2 87Z"/>
+                    <path d="M1 108C-27 103-51 83-45 67-22 74-5 91 1 108Z"/>
+                    <path d="M1 108C29 102 53 80 46 64 22 73 7 94 1 108Z"/>
+                    <path d="M-1 130C-31 123-53 104-50 86-25 95-7 115-1 130Z"/>
+                    <path d="M-1 130C29 122 53 99 49 83 24 93 6 113-1 130Z"/>
+                    <path d="M-2 151C-30 143-49 124-48 109-24 116-6 137-2 151Z"/>
+                    <path d="M-2 151C26 141 49 121 46 104 22 117 6 135-2 151Z"/>
+                    <path d="M-2 170C-28 164-44 146-41 132-22 139-6 155-2 170Z"/>
+                    <path d="M-2 170C22 161 41 143 39 128 18 138 4 156-2 170Z"/>
+                    <path d="M-1 187C-21 180-33 167-31 154-15 160-5 175-1 187Z"/>
+                    <path d="M-1 187C17 179 31 164 30 151 13 159 3 176-1 187Z"/>
+                </g>
+                <path d="M0 193C-2 140 5 75 0 9" stroke="#d5dfac" stroke-opacity=".35" stroke-width="1"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <g stroke="#52774a" stroke-width="4" stroke-linecap="round">
+            <path d="M277 340Q234 207 145 179M283 341Q348 202 415 193M280 336Q252 191 267 124M281 340Q200 261 88 269M285 340Q381 251 464 285"/>
+        </g>
+        <g color="#4c754b">
+            <use href="#botanical-boston_fern-frond" transform="translate(202 101) rotate(-23) scale(.93 1.15)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(360 109) rotate(24) scale(.94 1.1)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-boston_fern-frond" transform="translate(118 177) rotate(-50) scale(.83 1.07)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(440 181) rotate(49) scale(.83 1.02)"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-boston_fern-frond" transform="translate(72 260) rotate(-74) scale(.77 1.05)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(487 264) rotate(75) scale(.74 1.04)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-boston_fern-frond" transform="translate(275 63) rotate(-1) scale(.93 1.34)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(326 91) rotate(13) scale(.8 1.2)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-boston_fern-frond" transform="translate(164 150) rotate(-35) scale(.85 1.13)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(395 155) rotate(37) scale(.86 1.1)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-boston_fern-frond" transform="translate(225 126) rotate(-17) scale(.72 1.05)"/>
+            <use href="#botanical-boston_fern-frond" transform="translate(336 158) rotate(22) scale(.7 .94)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <symbol viewBox="0 0 560 500" fill="none" id="botanical-custom" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+        <defs>
+            <g id="botanical-custom-custom-leaf">
+                <path d="M0 -5 C-35 -5 -64 -24 -69 -57 C-76 -92 -53 -124 -19 -132 C15 -141 51 -125 65 -96 C82 -63 65 -26 34 -12 Q17 -4 0 -5Z" fill="currentColor"/>
+                <path d="M-7 -9 C-42 -12 -64 -35 -63 -67 C-62 -99 -39 -123 -10 -126 C-35 -101 -40 -64 -25 -36 Q-17 -20 -7 -9Z" fill="#d5dfac" opacity=".19"/>
+                <path d="M18 -12 C46 -27 63 -49 63 -77 Q62 -108 39 -119 C56 -87 43 -43 18 -12Z" fill="#294b37" opacity=".1"/>
+                <g stroke="#d5dfac" stroke-width="1.5" stroke-linecap="round" opacity=".36">
+                    <path d="M0 -64Q-4 -91 -8 -125"/>
+                    <path d="M0 -64Q-29 -90 -47 -108"/>
+                    <path d="M0 -64Q-36 -71 -63 -65"/>
+                    <path d="M0 -64Q-35 -43 -49 -29"/>
+                    <path d="M0 -64Q-9 -32 -11 -12"/>
+                    <path d="M0 -64Q23 -34 39 -23"/>
+                    <path d="M0 -64Q35 -58 66 -64"/>
+                    <path d="M0 -64Q34 -92 47 -108"/>
+                </g>
+                <circle cx="0" cy="-64" r="5" fill="#d5dfac" opacity=".45"/>
+                <circle cx="-1" cy="-65" r="2" fill="#e1e8be" opacity=".65"/>
+                <path d="M-52 -77Q-46 -107 -20 -118" stroke="#e1e8be" stroke-width="3.5" stroke-linecap="round" opacity=".23"/>
+            </g>
+            <g id="botanical-custom-custom-young-leaf">
+                <path d="M0 0 C-29 -4 -49 -24 -49 -51 C-50 -80 -26 -103 3 -106 C33 -108 54 -82 53 -54 C52 -24 28 -3 0 0Z" fill="currentColor"/>
+                <path d="M-4 -5 C-31 -13 -44 -33 -42 -57 Q-39 -87 -8 -99 C-27 -70 -24 -34 -4 -5Z" fill="#d5dfac" opacity=".22"/>
+                <g stroke="#e1e8be" stroke-width="1.3" stroke-linecap="round" opacity=".38">
+                    <path d="M1 -50Q-3 -74 3 -100"/>
+                    <path d="M1 -50Q-22 -72 -34 -80"/>
+                    <path d="M1 -50Q-26 -45 -43 -38"/>
+                    <path d="M1 -50Q-11 -24 -8 -7"/>
+                    <path d="M1 -50Q24 -28 35 -20"/>
+                    <path d="M1 -50Q30 -58 47 -57"/>
+                    <path d="M1 -50Q24 -78 32 -87"/>
+                </g>
+                <circle cx="1" cy="-50" r="3.5" fill="#d5dfac" opacity=".58"/>
+                <path d="M-33 -64Q-27 -83 -11 -91" stroke="#e1e8be" stroke-width="2.5" stroke-linecap="round" opacity=".34"/>
+            </g>
+        </defs>
+        <ellipse cx="284" cy="463" rx="125" ry="13" fill="#536448" opacity=".1"/>
+        <path d="M268 340 C273 294 269 252 275 208 Q279 163 275 122 Q280 116 285 123 C292 167 285 210 287 251 Q288 298 296 340Z" fill="#78915d"/>
+        <path d="M279 325Q275 242 281 139" stroke="#b8c793" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <g stroke="#52774a" stroke-width="5.5" stroke-linecap="round">
+            <path d="M277 246Q214 177 175 125"/>
+            <path d="M285 226Q344 166 383 121"/>
+            <path d="M280 184Q273 135 261 92"/>
+            <path d="M273 294Q184 277 127 238"/>
+            <path d="M287 280Q373 263 435 226"/>
+        </g>
+        <g color="#436b46">
+            <use href="#botanical-custom-custom-leaf" transform="translate(175 125) rotate(-35) scale(.91 .86) translate(0 64)"/>
+            <use href="#botanical-custom-custom-leaf" transform="translate(383 121) rotate(34) scale(.93 .87) translate(0 64)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-custom-custom-leaf" transform="translate(261 92) rotate(-9) scale(.87 .83) translate(0 64)"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-custom-custom-leaf" transform="translate(127 238) rotate(-27) scale(1.02 .96) translate(0 64)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-custom-custom-leaf" transform="translate(435 226) rotate(29) scale(.97 .94) translate(0 64)"/>
+        </g>
+        <g stroke="#668d53" stroke-width="5" stroke-linecap="round">
+            <path d="M279 275Q223 230 201 189"/>
+            <path d="M285 254Q337 217 356 178"/>
+            <path d="M280 219Q296 167 309 143"/>
+            <path d="M275 312Q220 303 178 289"/>
+            <path d="M289 313Q349 300 389 281"/>
+        </g>
+        <g stroke="#aec68b" stroke-width="1.5" stroke-linecap="round" opacity=".56">
+            <path d="M277 270Q225 230 202 191"/>
+            <path d="M287 249Q336 216 355 181"/>
+            <path d="M273 309Q222 300 180 287"/>
+            <path d="M290 310Q347 296 386 279"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-custom-custom-leaf" transform="translate(201 189) rotate(-19) scale(.94 .92) translate(0 64)"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-custom-custom-leaf" transform="translate(356 178) rotate(23) scale(.99 .91) translate(0 64)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-custom-custom-young-leaf" transform="translate(309 143) rotate(12) scale(.84 .87) translate(0 50)"/>
+        </g>
+        <g color="#668d53">
+            <use href="#botanical-custom-custom-leaf" transform="translate(178 289) rotate(-33) scale(.88 .78) translate(0 64)"/>
+        </g>
+        <g color="#799b59">
+            <use href="#botanical-custom-custom-leaf" transform="translate(389 281) rotate(27) scale(.91 .81) translate(0 64)"/>
+        </g>
+        <g stroke="#799b59" stroke-width="4" stroke-linecap="round">
+            <path d="M257 339Q226 310 234 273"/>
+            <path d="M303 339Q337 306 329 266"/>
+            <path d="M279 338Q286 291 280 248"/>
+        </g>
+        <g color="#52774a">
+            <use href="#botanical-custom-custom-leaf" transform="translate(234 273) rotate(-12) scale(.82 .8) translate(0 64)"/>
+        </g>
+        <g color="#88a966">
+            <use href="#botanical-custom-custom-leaf" transform="translate(329 266) rotate(16) scale(.84 .79) translate(0 64)"/>
+        </g>
+        <g color="#aec68b">
+            <use href="#botanical-custom-custom-young-leaf" transform="translate(280 248) rotate(-8) scale(.79 .82) translate(0 50)"/>
+        </g>
+        <g stroke="#799b59" stroke-width="3.5" stroke-linecap="round">
+            <path d="M270 338Q247 329 224 317"/>
+            <path d="M293 338Q317 326 341 313"/>
+        </g>
+        <g color="#749458">
+            <use href="#botanical-custom-custom-young-leaf" transform="translate(224 317) rotate(-24) scale(.55 .48) translate(0 50)"/>
+        </g>
+        <g color="#9fbf79">
+            <use href="#botanical-custom-custom-young-leaf" transform="translate(341 313) rotate(27) scale(.54 .49) translate(0 50)"/>
+        </g>
+        <use href="#plant-pot"/>
+    </symbol>
+    <!-- Facial expressions: transparent OLED pixel artwork -->
+    <symbol id="face-happy" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 26V29H9V81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26ZM11 29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57V80H48V51H47V48H46V47H43V46H25V47H22V48H21V51H20V80H11ZM42 100H43V102H44V104H45V106H46V107H47V108H48V110H50V111H51V112H52V113H54V114H56V115H60V116H69V115H73V114H75V113H77V112H78V111H79V110H81V108H82V107H83V106H84V104H85V102H86V100H87V93H88V92H41V93H42ZM111 22V21H77V22H74V23H72V24H71V26H70V29H69V81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22ZM71 29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V80H108V51H107V48H106V47H103V46H85V47H82V48H81V51H80V80H71Z"/>
+    </symbol>
+    <symbol id="face-thirsty" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M9 81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26H10V29H9ZM11 48H12V47H13V46H15V45H16V44H17V43H19V42H20V41H21V40H23V39H24V38H25V37H27V36H28V35H29V34H31V33H32V32H33V31H35V30H36V29H37V28H39V27H40V26H41V25H43V24H44V23H51V24H54V25H55V26H56V29H57V80H48V51H47V48H46V47H43V46H41V47H40V48H39V49H38V51H37V52H36V53H35V54H34V56H33V57H32V58H31V60H30V61H29V62H28V63H27V65H26V66H25V67H24V68H23V70H22V71H21V72H20V80H11ZM41 96V98H65V109H66V111H67V112H68V113H69V114H71V115H76V114H78V113H79V112H80V111H81V109H82V98H88V96ZM80 98V109H79V111H78V112H76V113H71V112H69V111H68V109H67V98ZM69 29V81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29ZM71 29H72V26H73V25H74V24H77V23H84V24H85V25H87V26H88V27H89V28H91V29H92V30H93V31H95V32H96V33H97V34H99V35H100V36H101V37H103V38H104V39H105V40H107V41H108V42H109V43H111V44H112V45H113V46H115V47H116V48H117V80H108V71H107V70H106V68H105V67H104V66H103V65H102V63H101V62H100V61H99V60H98V58H97V57H96V56H95V54H94V53H93V52H92V51H91V49H90V48H89V47H88V46H85V47H82V48H81V51H80V80H71ZM118 3H117V5H116V6H115V8H114V10H113V11H112V14H111V15H112V18H113V19H114V20H115V21H118V22H119V21H122V20H123V19H124V18H125V15H126V14H125V11H124V10H123V8H122V6H121V5H120V3H119V1H118Z"/>
+    </symbol>
+    <symbol id="face-overwatered" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 26V29H9V69H0V71H9V74H6V76H9V79H0V81H10V86H12V87H14V88H17V89H2V91H18V89H26V91H62V89H51V88H54V87H56V86H72V87H74V88H77V89H72V91H92V89H100V91H126V89H111V88H114V87H116V86H120V84H118V81H128V79H119V76H126V74H119V71H124V69H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29H69V69H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26ZM108 69V46H107V43H106V42H103V41H85V42H82V43H81V46H80V69H71V29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V69ZM11 29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57V69H48V46H47V43H46V42H43V41H25V42H22V43H21V46H20V69H11ZM59 76H62V74H59V71H69V79H59ZM58 81H70V84H58ZM0 94V96H26V94ZM18 114H2V116H18ZM0 121H26V119H0ZM6 126H24V124H6ZM6 101H24V99H6ZM0 104V106H38V104ZM10 109V111H32V109ZM62 114H26V116H62ZM30 126H62V124H30ZM34 96H78V94H34ZM30 99V101H62V99ZM48 104V106H76V104ZM40 109V111H82V109ZM34 119V121H78V119ZM72 116H92V114H72ZM94 124H70V126H94ZM86 96H124V94H86ZM70 99V101H94V99ZM84 104V106H128V104ZM120 109H90V111H120ZM86 121H124V119H86ZM102 99V101H126V99ZM126 114H100V116H126ZM102 126H126V124H102Z"/>
+    </symbol>
+    <symbol id="face-hot" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 26V29H9V81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26ZM11 29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57V80H11ZM26 61H25V62H24V66H23V67H24V71H25V72H26V73H27V74H28V75H32V76H33V75H37V74H38V73H39V72H40V71H41V67H42V66H41V62H40V61H39V60H38V38H37V35H36V34H33V33H31V34H28V35H27V38H26ZM34 37H31V63H29V61H28V38H29V36H31V35H33V36H35V38H36V61H35V63H34ZM40 41H44V39H40ZM44 47H40V49H44ZM40 57H44V55H40ZM41 102H40V105H41V104H43V103H45V102H47V101H49V102H50V103H51V104H52V105H53V106H54V107H55V108H56V109H57V108H58V107H59V106H60V105H61V104H62V103H63V102H64V101H65V102H66V103H67V104H68V105H69V106H70V107H71V108H72V109H73V108H74V107H75V106H76V105H77V104H78V103H79V102H80V101H81V102H83V103H85V104H87V105H89V102H87V101H85V100H83V99H81V98H80V99H79V100H78V101H77V102H76V103H75V104H74V105H73V106H72V105H71V104H70V103H69V102H68V101H67V100H66V99H65V98H64V99H63V100H62V101H61V102H60V103H59V104H58V105H57V106H56V105H55V104H54V103H53V102H52V101H51V100H50V99H49V98H47V99H45V100H43V101H41ZM70 29H69V81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70ZM71 29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V80H71ZM87 38H86V61H85V62H84V66H83V67H84V71H85V72H86V73H87V74H88V75H92V76H93V75H97V74H98V73H99V72H100V71H101V67H102V66H101V62H100V61H99V60H98V38H97V35H96V34H93V33H91V34H88V35H87ZM89 61H88V38H89V36H91V35H93V36H95V38H96V61H95V63H94V37H91V63H89ZM104 39H100V41H104ZM100 49H104V47H100ZM104 55H100V57H104Z"/>
+    </symbol>
+    <symbol id="face-cold" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 26V29H9V81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26ZM11 80V29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57V80ZM20 44V45H22V46H23V47H25V48H27V49H29V50H30V51H32V52H30V53H29V54H27V55H25V56H23V57H22V58H20V59H19V62H20V61H22V60H23V61H24V59H25V58H27V57H29V56H30V55H32V54H33V64H32V66H33V69H34V70H35V69H36V66H37V64H36V54H37V55H39V56H40V57H42V58H44V59H45V61H46V60H47V61H49V62H50V59H49V58H47V57H46V56H44V55H42V54H40V53H39V52H37V51H39V50H41V49H43V48H45V47H46V48H50V47H47V46H49V45H50V42H49V43H47V44H46V42H45V44H44V45H43V46H41V47H39V48H37V49H36V39H37V37H36V34H35V33H34V34H33V37H32V39H33V49H32V48H30V47H29V46H27V45H25V44H24V42H23V43H22V42H20V41H19V44ZM23 40H22V42H23ZM23 47H19V48H23ZM19 55V56H23V55ZM23 61H22V63H23ZM38 35V36H39V35ZM30 35V36H31V35ZM37 36V37H38V36ZM31 36V37H32V36ZM31 66V67H32V66ZM37 66V67H38V66ZM30 67V68H31V67ZM38 67V68H39V67ZM47 40H46V42H47ZM46 55V56H50V55ZM46 63H47V61H46ZM41 102H40V105H41V104H43V103H45V102H47V101H49V102H50V103H51V104H52V105H53V106H54V107H55V108H56V109H57V108H58V107H59V106H60V105H61V104H62V103H63V102H64V101H65V102H66V103H67V104H68V105H69V106H70V107H71V108H72V109H73V108H74V107H75V106H76V105H77V104H78V103H79V102H80V101H81V102H83V103H85V104H87V105H89V102H87V101H85V100H83V99H81V98H80V99H79V100H78V101H77V102H76V103H75V104H74V105H73V106H72V105H71V104H70V103H69V102H68V101H67V100H66V99H65V98H64V99H63V100H62V101H61V102H60V103H59V104H58V105H57V106H56V105H55V104H54V103H53V102H52V101H51V100H50V99H49V98H47V99H45V100H43V101H41ZM69 29V81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29ZM71 29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V80H71ZM90 35V36H91V35ZM92 36H91V37H92ZM82 42H83V40H82ZM80 44V45H82V46H83V47H85V48H87V49H89V50H90V51H92V52H90V53H89V54H87V55H85V56H83V57H82V58H80V59H79V62H80V61H82V60H83V61H84V59H85V58H87V57H89V56H90V55H92V54H93V64H92V66H93V69H94V70H95V69H96V66H97V64H96V54H97V55H99V56H100V57H102V58H104V59H105V61H106V60H107V61H109V62H110V59H109V58H107V57H106V56H104V55H102V54H100V53H99V52H97V51H99V50H101V49H103V48H105V47H106V48H110V47H107V46H109V45H110V42H109V43H107V44H106V42H105V44H104V45H103V46H101V47H99V48H97V49H96V39H97V37H96V34H95V33H94V34H93V37H92V39H93V49H92V48H90V47H89V46H87V45H85V44H84V42H83V43H82V42H80V41H79V44ZM79 47V48H83V47ZM79 55V56H83V55ZM82 63H83V61H82ZM90 67V68H91V67ZM98 35V36H99V35ZM97 36V37H98V36ZM106 40V42H107V40ZM107 61H106V63H107ZM97 66V67H98V66ZM91 66V67H92V66ZM98 67V68H99V67ZM106 55V56H110V55Z"/>
+    </symbol>
+    <symbol id="face-low-light" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 26V29H9V81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26ZM57 80H11V29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57ZM22 56H21V57H22V62H23V63H24V65H25V66H26V67H28V73H40V68H41V67H43V66H44V65H45V63H46V62H47V57H48V56H47V51H46V50H45V48H44V47H43V46H41V45H40V44H35V43H34V44H29V45H28V46H26V47H25V48H24V50H23V51H22ZM30 66H28V65H27V64H26V63H25V61H24V57H23V56H24V52H25V50H26V49H27V48H28V47H30V46H34V45H35V46H39V47H41V48H42V49H43V50H44V52H45V56H46V57H45V61H44V63H43V64H42V65H41V66H39V67H38V57H37V71H32V57H31V71H30ZM34 42H35V39H34ZM24 40V41H25V40ZM26 41H25V42H26ZM26 43H27V42H26ZM35 54H34V55H35ZM35 56H36V55H35ZM33 55V56H34V55ZM36 56V57H37V56ZM32 57H33V56H32ZM39 76V74H29V76H31V77H37V76ZM45 41V40H44V41ZM43 41V42H44V41ZM42 42V43H43V42ZM41 102H40V105H41V104H43V103H45V102H47V101H49V102H50V103H51V104H52V105H53V106H54V107H55V108H56V109H57V108H58V107H59V106H60V105H61V104H62V103H63V102H64V101H65V102H66V103H67V104H68V105H69V106H70V107H71V108H72V109H73V108H74V107H75V106H76V105H77V104H78V103H79V102H80V101H81V102H83V103H85V104H87V105H89V102H87V101H85V100H83V99H81V98H80V99H79V100H78V101H77V102H76V103H75V104H74V105H73V106H72V105H71V104H70V103H69V102H68V101H67V100H66V99H65V98H64V99H63V100H62V101H61V102H60V103H59V104H58V105H57V106H56V105H55V104H54V103H53V102H52V101H51V100H50V99H49V98H47V99H45V100H43V101H41ZM69 81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29H69ZM71 29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V80H71ZM85 40H84V41H85ZM85 42H86V41H85ZM86 42V43H87V42ZM83 51H82V56H81V57H82V62H83V63H84V65H85V66H86V67H88V73H100V68H101V67H103V66H104V65H105V63H106V62H107V57H108V56H107V51H106V50H105V48H104V47H103V46H101V45H100V44H95V43H94V44H89V45H88V46H86V47H85V48H84V50H83ZM90 66H88V65H87V64H86V63H85V61H84V57H83V56H84V52H85V50H86V49H87V48H88V47H90V46H94V45H95V46H99V47H101V48H102V49H103V50H104V52H105V56H106V57H105V61H104V63H103V64H102V65H101V66H99V67H98V57H97V71H92V57H91V71H90ZM95 39H94V42H95ZM104 40V41H105V40ZM103 41V42H104V41ZM102 42V43H103V42ZM95 54H94V55H95ZM95 56H96V55H95ZM93 55V56H94V55ZM96 56V57H97V56ZM92 56V57H93V56ZM99 76V74H89V76H91V77H97V76Z"/>
+    </symbol>
+    <symbol id="face-excess-light" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M37 18H47V17H56V16H66V15H75V14H85V13H95V12H104V11H107V9H104V10H95V11H85V12H75V13H66V14H56V15H47V16H37V17H28V18H19V19H37ZM0 22H7V20H0ZM9 81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26H10V29H9ZM11 54H57V80H48V64H47V61H46V60H43V59H25V60H22V61H21V64H20V80H11ZM0 62H3V61H5V60H7V58H5V59H3V60H0ZM24 100H22V102H20V103H19V105H17V107H15V108H14V109H13V110H12V112H10V113H9V114H8V115H7V116H6V117H5V118H4V119H3V120H2V121H1V122H0V124H1V123H2V122H3V121H4V120H5V119H6V118H8V116H10V114H12V113H13V111H15V109H17V108H18V107H19V106H20V104H22V103H23V102H24V101H25V100H26V99H27V98H28V97H29V96H30V95H31V94H32V93H33V92H31V93H30V94H29V95H28V96H27V97H26V98H24ZM49 98H47V99H45V100H43V101H41V102H40V105H41V104H43V103H45V102H47V101H49V102H50V103H51V104H52V105H53V106H54V107H55V108H56V109H57V108H58V107H59V106H60V105H61V104H62V103H63V102H64V101H65V102H66V103H67V104H68V105H69V106H70V107H71V108H72V109H73V108H74V107H75V106H76V105H77V104H78V103H79V102H80V101H81V102H83V103H85V104H87V105H89V102H87V101H85V100H83V99H81V98H80V99H79V100H78V101H77V102H76V103H75V104H74V105H73V106H72V105H71V104H70V103H69V102H68V101H67V100H66V99H65V98H64V99H63V100H62V101H61V102H60V103H59V104H58V105H57V106H56V105H55V104H54V103H53V102H52V101H51V100H50V99H49ZM57 122V124H56V126H55V128H56V127H57V125H58V123H59V121H60V119H61V118H62V116H63V114H64V112H63V113H62V115H61V117H60V118H59V120H58V122ZM66 31V32H63V33H62V35H63V34H66V33H67V31ZM69 81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29H69ZM71 54H117V80H108V64H107V61H106V60H103V59H85V60H82V61H81V64H80V80H71ZM64 61H63V62H62V64H63V63H64V62H65V61H66V60H67V58H66V59H65V60H64ZM74 93H75V92H73V94H72V95H74ZM100 17H97V18H95V19H100V18H102V17H104V16H106V15H108V13H106V14H104V15H102V16H100ZM109 16V18H107V19H110V16ZM108 99V108H107V118H106V127H105V128H107V119H108V109H109V100H110V92H109V99ZM119 0H118V2H119ZM111 1V2H112V1ZM125 1V2H126V1ZM112 2V3H113V2ZM124 2V3H125V2ZM114 3H113V4H114ZM114 8H113V9H114V12H115V13H118V14H119V13H122V12H123V9H124V8H123V5H122V4H119V3H118V4H115V5H114ZM123 3V4H124V3ZM125 8V9H128V8ZM108 8V9H112V8ZM113 13V14H114V13ZM123 13V14H124V13ZM112 14V15H113V14ZM124 14V15H125V14ZM111 15V16H112V15ZM119 15H118V19H119ZM125 15V16H126V15Z"/>
+    </symbol>
+    <symbol id="face-sleeping" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M0 120H1V123H2V125H3V126H5V127H8V128H42V127H45V126H47V125H48V120H49V68H48V63H47V62H45V61H42V60H8V61H5V62H3V63H2V65H1V68H0ZM2 120V119H48V120ZM96 123H97V120H98V68H97V65H96V63H95V62H93V61H90V60H56V61H53V62H51V63H50V119H96V120H50V125H51V126H53V127H56V128H90V127H93V126H95V125H96ZM77 41H76V44H88V42H79V41H80V40H81V39H82V38H83V37H84V36H85V35H86V34H87V33H88V30H76V32H85V33H84V34H83V35H82V36H81V37H80V38H79V39H78V40H77ZM113 16H112V17H110V18H109V19H108V20H107V21H106V22H105V23H104V24H103V25H102V26H100V27H99V28H98V29H97V30H96V34H116V31H99V30H100V29H102V28H103V27H104V26H105V25H106V24H107V23H108V22H109V21H110V20H112V19H113V18H114V17H115V16H116V12H96V15H113Z"/>
+    </symbol>
+    <symbol id="face-unknown" viewBox="0 0 128 128" fill="#78513e" stroke="none" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M10 29H9V81H10V84H11V86H12V87H14V88H17V89H51V88H54V87H56V86H57V84H58V81H59V29H58V26H57V24H56V23H54V22H51V21H17V22H14V23H12V24H11V26H10ZM11 80V29H12V26H13V25H14V24H17V23H51V24H54V25H55V26H56V29H57V80ZM32 35V40H30V41H27V40H26V39H25V38H24V39H23V40H22V41H21V42H22V43H23V44H24V47H23V49H18V54H23V56H24V59H23V60H22V61H21V62H22V63H23V64H24V65H25V64H26V63H27V62H30V63H32V68H37V63H39V62H42V63H43V64H44V65H45V64H46V63H47V62H48V61H47V60H46V59H45V56H46V54H51V49H46V47H45V44H46V43H47V42H48V41H47V40H46V39H45V38H44V39H43V40H42V41H39V40H37V35ZM34 56H31V55H30V52H29V51H30V48H31V47H34V46H35V47H38V48H39V51H40V52H39V55H38V56H35V57H34ZM69 81H70V84H71V86H72V87H74V88H77V89H111V88H114V87H116V86H117V84H118V81H119V29H118V26H117V24H116V23H114V22H111V21H77V22H74V23H72V24H71V26H70V29H69ZM71 29H72V26H73V25H74V24H77V23H111V24H114V25H115V26H116V29H117V80H71ZM46 102V104H82V102ZM85 38H84V39H83V40H82V41H81V42H82V43H83V44H84V47H83V49H78V54H83V56H84V59H83V60H82V61H81V62H82V63H83V64H84V65H85V64H86V63H87V62H90V63H92V68H97V63H99V62H102V63H103V64H104V65H105V64H106V63H107V62H108V61H107V60H106V59H105V56H106V54H111V49H106V47H105V44H106V43H107V42H108V41H107V40H106V39H105V38H104V39H103V40H102V41H99V40H97V35H92V40H90V41H87V40H86V39H85ZM91 56V55H90V52H89V51H90V48H91V47H94V46H95V47H98V48H99V51H100V52H99V55H98V56H95V57H94V56Z"/>
+    </symbol>
 </svg>

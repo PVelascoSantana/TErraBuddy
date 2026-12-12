@@ -26,15 +26,20 @@ namespace Config {
     constexpr uint32_t LIGHT_PERIOD = 30000;
     constexpr uint32_t SOIL_PERIOD = 300000;
 
-    // Previous sampling periods for testing (ms)
-    //constexpr uint32_t SHT_PERIOD = 3000;
-    //constexpr uint32_t LIGHT_PERIOD = 3000;
-    //constexpr uint32_t SOIL_PERIOD = 10000;
-
     // Soil moisture calibration (raw ADC values)
     constexpr uint16_t SOIL_DRY = 1023;  ///< 0% moisture.
-    constexpr uint16_t SOIL_WET = 365;   ///< 100% moisture.
+    constexpr uint16_t SOIL_WET = 300;   ///< 100% moisture.
     constexpr uint8_t ADC_RESOLUTION = 10;
+
+    // Night detection (Madrid civil time, automatic CET/CEST).
+    constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0/2,M10.5.0/3";
+    constexpr uint8_t NIGHT_START_HOUR = 22;
+    constexpr uint8_t NIGHT_END_HOUR = 7;
+    constexpr float NIGHT_ENTER_LUX = 10.0f;
+    constexpr float NIGHT_EXIT_LUX = 30.0f;
+    constexpr uint32_t NIGHT_ENTER_MS = 10UL * 60 * 1000;
+    constexpr uint32_t NIGHT_EXIT_MS = 5UL * 60 * 1000;
+    constexpr uint32_t NIGHT_MAX_GAP_MS = LIGHT_PERIOD * 3 / 2;
 
     // FreeRTOS acquisition task settings
     constexpr uint32_t TASK_STACK_SIZE = 4096;

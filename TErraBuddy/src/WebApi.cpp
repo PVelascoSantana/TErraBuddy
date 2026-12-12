@@ -18,7 +18,6 @@ const Asset ASSETS[] = {
     {"/js/api.js", "/www/js/api.js", "text/javascript; charset=utf-8"},
     {"/js/expressions.js", "/www/js/expressions.js", "text/javascript; charset=utf-8"},
     {"/js/manage.js", "/www/js/manage.js", "text/javascript; charset=utf-8"},
-    {"/assets/fern.svg", "/www/assets/fern.svg", "image/svg+xml"},
     {"/assets/icons.svg", "/www/assets/icons.svg", "image/svg+xml"},
     {"/assets/logoTEbuddy.svg", "/www/assets/logoTEbuddy.svg", "image/svg+xml"},
 };
@@ -78,7 +77,6 @@ bool WebApi::end() {
     if (!server) return true;
     if (httpd_stop(server) != ESP_OK) return false;
     server = nullptr;
-    if(management)management->revoke();
     return true;
 }
 

@@ -2,13 +2,13 @@
 
 ## Status and scope
 
-**Status:** Visual design approved. Read-only embedded implementation and compilation authorised and completed; physical deployment and hardware acceptance remain gated.
+**Status:** Read-only integration and volatile-profile backend physically accepted for this frontend increment; browser catalogue, personalisation and local watering implemented pending physical UI acceptance.
 
 **Implementation baseline:** Repository revision `5fc1a8f` (validated backend and approved frontend, including the project logo).
 
-The current increment adds a coherent `MonitoringPublisher`, bounded `MonitoringJson` projection and read-only `esp_http_server` service. Production serves the approved web assets from LittleFS and exposes monitoring, device and display GET routes. GPSAM, acquisition, alerts, checkpoints and OLED diagnostics retain their existing behaviour. The fixed profile remains `boston_fern`.
+The current frontend increment uses the existing runtime catalogue, same-origin volatile profile changes and RAM-only personalisation on a private trusted network. The backend remains authoritative for GPSAM; reboot restores `boston_fern`. Browser-only watering history is not a GPSAM input.
 
-No physical uploads, runtime species selection, persistent preferences, physical emotional animations, watering registration or Telegram implementation are authorised in this increment. A dedicated web-asset updater is explicitly deferred.
+Physical OLED rendering, Telegram, backend watering, runtime calibration, persistent custom-profile libraries and a dedicated web-asset updater remain outside this increment. Uploads require separate approval.
 
 Development must use `feature/frontend`, preserve existing work and experimental backups, and leave the archived `TErraBuddy/test/` directory untouched. The experiment is complete and records have been exported, as confirmed by the developer. Firmware and filesystem deployment still require separate explicit approval.
 
@@ -23,17 +23,17 @@ Related specifications: [Architecture](ARCHITECTURE.md), [API contract](API_CONT
 | FE-03 | Make the plant the visual centre of the monitoring page. | At 1366×768 and 1920×1080, the plant, four measurements, state, connection status and primary action remain visible without horizontal scrolling. |
 | FE-04 | Display backend measurements and assessments faithfully. | Unknown values are not rendered as zero; air humidity is neutral; instantaneous low light is not labelled confirmed deficiency. |
 | FE-05 | Represent all nine backend plant states. | Both animation packs cover `HAPPY`, `THIRSTY`, `OVERWATERED`, `HOT`, `COLD`, `LOW_LIGHT`, `EXCESS_LIGHT`, `SLEEPING` and `UNKNOWN`. |
-| FE-06 | Synchronise web and OLED emotional state. | Both use the consolidated backend state and saved pack. A pending candidate never replaces the current expression prematurely. |
-| FE-07 | Provide the ten existing botanical profiles with search and local illustrations. | Names and environmental requirements originate from the repository profiles. Search matches common and scientific names. |
-| FE-08 | Select and persist the monitoring profile safely. | Switching clears incompatible runtime evidence and checkpoints; reboot restores the selected profile. |
-| FE-09 | Persist the plant name and selected animation pack. | Confirmed changes survive reboot; failed persistence is reported as failure. |
+| FE-06 | Keep web expressions tied to the consolidated backend state. | A pending candidate never replaces the current expression prematurely. Physical OLED rendering belongs to the separate human implementation. |
+| FE-07 | Show all ten existing botanical profiles as visual cards. | Names and environmental requirements originate from the repository profiles; there is no search bar. Detail cards show known optimal and critical bounds; full thresholds/confidence/tolerances remain collapsible. |
+| FE-08 | Select a built-in or custom botanical profile in RAM. | Switching clears incompatible runtime evidence and checkpoints; reboot restores Boston fern. |
+| FE-09 | Set the plant name and selected animation pack for this session. | Confirmed changes appear in the authoritative snapshot, do not reset GPSAM and revert on reboot. |
 | FE-10 | Preserve diagnostic access. | Sensor, clock, filesystem, NVS and logger diagnostics remain available through an explicit diagnostic mode. |
 | FE-17 | Provide an isolated animation preview. | A clearly labelled preview covers all nine states without changing the monitoring snapshot, saved pack or physical display. |
 
 ## Priority 2
 
 - **FE-11 — Educational content:** Show separately sourced species information. Unknown descriptions, toxicity or care claims remain explicitly unavailable until verified.
-- **FE-12 — Watering:** Record an event and show the last watering. Use device UTC when valid; otherwise retain an undated event with its boot-relative reference. Do not modify GPSAM or alert lifecycles.
+- **FE-12 — Watering:** After explicit confirmation, store only the last watering timestamp in this browser's `localStorage`, scoped to the current boot and context generation. Show elapsed local calendar days; clear it when a new monitoring context is confirmed, but not on personalisation. No backend event, GPSAM modification or alert suppression.
 - **FE-13 — Custom profiles:** Derive a provisional user profile from an existing profile; preserve unedited thresholds, temporal tolerances and provenance.
 - **FE-14 — Settings:** Show device and connection information, capabilities and restart controls.
 - **FE-15 — Telegram:** Configure supported notification preferences and deliver existing `AlertManager` events asynchronously.
@@ -75,6 +75,8 @@ A feature is complete only when its behaviour, failure handling and persistence 
 - Before firmware integration, review the diagnostic-mode API, record/profile identification and non-destructive web-asset update procedure specified in the companion documents.
 
 ## Read-only acceptance boundary
+
+**Historical integration milestone:** read-only monitoring was subsequently accepted on physical hardware (14/14 initial checks). The catalogue/personalisation backend was then accepted for this frontend increment; its mutation contract remains bounded, same-origin and revision-checked. The private-network prototype now explicitly permits local changes without an owner code.
 
 - `GET /api/v1/monitoring`, `/api/v1/device` and `/api/v1/display` are implemented. Unsupported mutations return `405`; absent routes return `404`.
 - Monitoring uses `source: "DEVICE"`; development fixtures use `MOCK`. No production fallback to simulated data is permitted.

@@ -8,7 +8,7 @@ This approved scope supersedes earlier persistence/profile-switch assumptions. P
 - Built-in selection, the one active custom definition, plant name and pack are RAM-only. Reboot restores the default name/profile and Kawaii.
 - Built-in thresholds come from the ten unchanged `/plants/*.json` files. Custom definitions use the existing schema, are provisional/user-defined and are never written to `/plants` or NVS.
 - `GET /profiles` returns ten summaries and active context identity. `GET /profiles/{slug}` returns schema-v1 detail; `/profiles/custom` exists only while a custom profile is active.
-- `PUT /active-profile`, `POST /custom-profiles` and `PATCH /preferences` require an owner token, exact same-origin checks, bounded JSON and expected boot/generation/revision. Accepted commands return `202`; completion is obtained from `GET /operations/{request_id}` only after the owner has applied and published the change.
+- `PUT /active-profile`, `POST /custom-profiles` and `PATCH /preferences` require exact same-origin checks, bounded JSON and expected boot/generation/revision. They do not require a bearer token in the explicitly trusted private-network prototype. Accepted commands return `202`; completion is obtained from `GET /operations/{request_id}` only after the backend owner has applied and published the change.
 - One command slot and one retained operation result. Busy submissions are rejected, not accumulated. A repeated request ID is not a second operation. After an ambiguous response, reconcile operation/snapshot state rather than automatically replaying a mutation.
 - Selecting an unchanged definition is a no-op unless `new_context: true` was explicitly requested. Personalisation never resets GPSAM.
 
@@ -34,9 +34,9 @@ On reboot after any switch, the old checkpoint is absent, so Boston fern starts 
 - Failed/partial metadata writes block new context activation and recording for an unidentified context. A trailing incomplete metadata line is detected on startup and requires explicit maintenance; no silent truncation.
 - A storage/logging failure can reject a switch while the previous in-RAM monitoring context continues. Report the failure; do not claim the requested profile was applied.
 
-## Owner access
+## Local access
 
-Use the existing serial command owner: `OWNER_CODE` issues a short-lived random code, without altering WiFi or OLED screens. Exchange it through `POST /session` for a RAM-only bearer token. Rate-limit failed exchanges; require exact local Origin plus the token on writes. No cookies, cloud accounts, wildcard CORS, token logging or public exposure. HTTP is for the trusted isolated prototype network, not an encrypted transport.
+The developer explicitly permits unauthenticated configuration **only on the trusted, isolated local network**. There is no `OWNER_CODE` command or `POST /session` route. All writes still require the exact station-IP Origin and Host, accepted methods/paths and bounded bodies; commands are revision-checked and applied at evaluation boundaries. No wildcard CORS, exposed filesystem roots or public network exposure. This prototype does not provide encrypted transport or defend against other trusted-network participants.
 
 ## Acceptance boundary
 

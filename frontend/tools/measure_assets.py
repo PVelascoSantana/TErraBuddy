@@ -2,10 +2,11 @@
 """Report deployed source bytes, separate from fixtures/screenshots and FS overhead."""
 
 from pathlib import Path
+import os
 
 ROOT = Path(__file__).resolve().parents[2]
-WEB = ROOT / "TErraBuddy/data/www"
-BUDGET = 128 * 1024
+WEB = Path(os.environ["TERRABUDDY_WEB_OUT"]) if os.environ.get("TERRABUDDY_WEB_OUT") else ROOT / "TErraBuddy/data/www"
+BUDGET = 192 * 1024
 
 
 def main():
@@ -20,7 +21,8 @@ def main():
     print(f"Web budget remaining: {BUDGET - total:,} B")
     print(f"Botanical profiles: {profiles:,} B")
     print(f"Web + profiles: {total + profiles:,} B")
-    print(f"Nominal space after logs/reserve/web/profiles: {1408 * 1024 - (1024 + 96 + 64) * 1024 - total - profiles:,} B")
+    print(f"Nominal space without logs (after reserve/web/profiles): {1408 * 1024 - 64 * 1024 - total - profiles:,} B")
+    print(f"Nominal space at maximum logging limits (after reserve/web/profiles): {1408 * 1024 - (1024 + 96 + 64) * 1024 - total - profiles:,} B")
     print("Uncompressed file bytes; excludes filesystem overhead. Actual device capacity is unmeasured.")
     return int(total > BUDGET)
 

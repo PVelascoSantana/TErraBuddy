@@ -8,6 +8,7 @@
  #include "src/include/SensorManager.h"
  #include "src/include/RiskEvaluator.h"
  #include "src/include/StateManager.h"
+ #include "src/include/NightDetector.h"
  #include "src/include/AlertManager.h"
  #include "src/include/UtcLightTracker.h"
  #include "src/include/DataLogger.h"
@@ -16,7 +17,6 @@
  #include "src/include/WifiProvisioner.h"
  #include "src/include/ContextTransition.h"
  #include "src/include/Catalogue.h"
- #include "src/include/OwnerAccess.h"
  #include "src/include/ManagementApi.h"
  #include "src/include/FilesystemAccess.h"
  #include <esp_ota_ops.h>
@@ -42,6 +42,7 @@
  HistoryManager history;
  UtcLightTracker dailyTracker;
  StateManager states;
+ NightDetector nightDetector;
  AlertManager alerts;
  bool running=false, dirty=false, storageOK=false;
  uint32_t lastHourly=0, lastSaveAttempt=0;
@@ -60,13 +61,14 @@
  SessionContext context;
  ContextMailbox commands;
  ContextCommand ownerCommand;
- OwnerAccess ownerAccess;
  ManagementApi management;
+ DeviceSettings deviceSettings;
  bool webAttempted=false;
  uint32_t lastWebAttempt=0, lastResourceSample=0, reportedIp=0;
  
  // Format an operational event with boot and time references.
  void logEvent(uint32_t now,uint64_t utc,const char* message){
+     if(!logger.active())return;
      char line[256];
      int n=snprintf(line,sizeof(line),"boot=%08lx uptime_ms=%lu utc_s=%llu %s",(unsigned long)bootId,(unsigned long)now,(unsigned long long)(utc/1000),message);
      
@@ -141,11 +143,6 @@
  }
  // Route WiFi maintenance through the existing single serial command parser.
  bool networkCommand(const char* command){
-     if(!strcmp(command,"OWNER_CODE")){
-         char code[9];ownerAccess.issue(millis(),code);
-         Serial.printf("OWNER_CODE %s (expires in 5 minutes)\n",code);
-         return true;
-     }
      if(strcmp(command,"WIFI_RESET")) return false;
      network.requestReset();
      return true;
@@ -153,24 +150,40 @@
  bool invalidateContextCheckpoint(void*) { return storageOK && storage.invalidateCheckpoint(); }
  uint32_t contextClock() { return millis(); }
  bool appendContextMetadata(void*,const ContextCommand& candidate,uint32_t generation) {
+     if(!logger.active())return true;
      FilesystemAccess::Guard guard;
      return logger.context(bootId,generation,candidate.hash,candidate.canonical);
+ }
+
+ // Called from logger.poll() while the filesystem guard is already held.
+ bool startLoggingContext(){
+     if(!running)return false;
+     if(!logger.context(bootId,context.generation,context.hash,context.canonical))return false;
+     firstLog=true;
+     logAttempted=false;
+     logWriteOK=false;
+     lastLogSuccess=0;
+     previousHealthKnown=false;
+     return true;
  }
  
  // Initialise persistent resources before starting concurrent acquisition.
  void setup(){
      Serial.begin(115200);
      logger.setCommandHandler(networkCommand);
+     logger.setStartHandler(startLoggingContext);
      
      if(!profiles.begin()){Serial.println("LittleFS failed; no automatic formatting");return;}
      if(!FilesystemAccess::begin())Serial.println("Web disabled: filesystem mutex unavailable");
      
      bootId=esp_random();
      
-     if(!logger.begin())Serial.println("LOGGER INIT FAILED");
-     else {logEvent(millis(),0,"BOOT");logger.info();}
+     if(!logger.begin(false))Serial.println("LOGGER INIT FAILED");
+     else Serial.println("LOGGER STOPPED BY DEFAULT");
      
      storageOK=storage.begin();
+     deviceSettings.begin();
+     management.configureSettings(deviceSettings);
      char slug[48];snprintf(slug,sizeof(slug),"%s",DEFAULT_PROFILE);
      
      if(!profiles.load(slug,profile)){Serial.println("Profile unavailable");logEvent(millis(),0,"ERROR profile unavailable");return;}
@@ -186,8 +199,7 @@
      monitoringFrame.provisional=profile.provisional;
      if(!Catalogue::candidate(slug,ownerCommand)){Serial.println("Profile metadata unavailable");return;}
       if(!context.begin(bootId,profile,hash,ownerCommand.canonical)){Serial.println("Context init failed");return;}
-      if(!logger.context(bootId,context.generation,hash,context.canonical))Serial.println("CONTEXT_METADATA_FAILED; unidentified samples will not be recorded");
-      if(commands.begin()){management.configure(commands,ownerAccess,context);web.configure(management);}
+      if(commands.begin()){management.configure(commands,context);web.configure(management);}
       else Serial.println("Context commands unavailable; monitoring continues");
      
      if(storageOK && storage.load(saved,hash)){
@@ -222,6 +234,39 @@
      { FilesystemAccess::Guard guard; logger.poll(); }
  
      if(!running){delay(100);return;}
+      DeviceSettings::Action settingAction;
+      if (deviceSettings.take(settingAction)) {
+          bool ok = false;
+          switch (settingAction) {
+              case DeviceSettings::Action::Madrid:
+              case DeviceSettings::Action::Canarias:
+              default:
+                  ok = deviceSettings.setTimezone(settingAction);
+                  if (ok) nightDetector.reset();
+                  break;
+              case DeviceSettings::Action::ChangeWifi:
+                  network.requestReconfigure();
+                  ok = true;
+                  break;
+              case DeviceSettings::Action::FactoryReset:
+                  // Stop checkpoint writes after erasing them. Preserve log files.
+                  ok = storageOK && storage.factoryReset();
+                  if (ok) {
+                      dirty = false;
+                      ok = deviceSettings.resetTimezone() && network.clearCredentials();
+                  }
+                  if (ok) {
+                      deviceSettings.finish(true);
+                      Serial.println("FACTORY_RESET_OK");
+                      delay(100);
+                      ESP.restart();
+                      return;
+                  }
+                  Serial.println("FACTORY_RESET_FAILED");
+                  break;
+          }
+          deviceSettings.finish(ok);
+      }
       network.update(web);
       // Apply one validated command between complete evaluation cycles.
       bool commandTaken=commands.take(ownerCommand), contextReset=false, commandNoop=false;
@@ -230,6 +275,7 @@
           commandError=ContextTransition::apply(ownerCommand,context,profile,history,dailyTracker,states,alerts,saved,
               invalidateContextCheckpoint,appendContextMetadata,contextClock,nullptr,contextReset,commandNoop);
           if(contextReset){
+              nightDetector.reset();
               dirty=false;lastHourly=millis();firstLog=true;
               char msg[126];snprintf(msg,sizeof(msg),"PROFILE_CONTEXT slug=%s hash=%08lx generation=%lu user_defined=%u",
                   profile.slug,(unsigned long)context.hash,(unsigned long)context.generation,unsigned(context.userDefined));
@@ -291,9 +337,12 @@
      
      // Conservative coverage: instant temperature/soil must be quantifiable;
      // light below optimal is only interpreted by the daily model.
-     bool coverage=t.instantaneous.valid && m.instantaneous.valid && s.light.valid && dp &&
-         (l.instantaneous.valid || l.instantaneous.deviation==Deviation::BELOW);
-     auto state=states.update(priority,now,coverage,false); // Night detection not implemented.
+    // TEST ONLY: allow state validation without daily history.
+    bool coverage=t.instantaneous.valid && m.instantaneous.valid && s.light.valid && dp &&
+        (l.instantaneous.valid || l.instantaneous.deviation==Deviation::BELOW);
+     const bool night = nightDetector.update(s.light.valid, s.light.value,
+         s.light.timestamp, now, utc, deviceSettings.timezoneRule());
+     auto state=states.update(priority,now,coverage,night);
      auto events=alerts.update(combined,now,dp);
      
      // Persist alert checkpoint changes independently of notification delivery.

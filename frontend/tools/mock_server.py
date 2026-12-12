@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Read-only, loopback-only TErraBuddy fixture server. No device access."""
+"""Loopback-only TErraBuddy fixture and session simulator. No device access."""
 
 import argparse
 import copy
 import json
 import mimetypes
 import math
+import os
 import secrets
 import threading
 import time
@@ -14,7 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-WEB_ROOT = ROOT / "TErraBuddy/data/www"
+WEB_ROOT = Path(os.environ["TERRABUDDY_WEB_OUT"]) if os.environ.get("TERRABUDDY_WEB_OUT") else ROOT / "TErraBuddy/data/www"
 FIXTURES = ROOT / "frontend/fixtures"
 BASE = json.loads((FIXTURES / "monitoring.json").read_text(encoding="utf-8"))
 BASE["boot_id"] = f"mock-{secrets.token_hex(4)}"
@@ -99,12 +100,8 @@ class MockSession:
         self.generation, self.revision = 1, 1
         self.active = profile("boston_fern")
         self.name, self.pack, self.named = "Pepita", "kawaii", False
-        self.token, self.expires = "", 0
         self.operation, self.pending = None, None
         self.metadata_bytes = 0
-
-    def authorised(self, header):
-        return bool(self.token) and time.monotonic() < self.expires and header == "Bearer " + self.token
 
     def identity(self):
         return {"boot_id": self.boot, "generation": self.generation, "revision": self.revision, "slug": self.active["slug"], "user_defined": self.active["user_defined"], "persisted": False}
@@ -239,7 +236,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/dev/scenarios":
             self.respond(200, {"scenarios": [{"id": s["id"], "label": s["label"]} for s in SCENARIOS.values()]})
         elif path == "/api/v1/device":
-            self.respond(200, {"api_version": 1, "mode": "MOCK", "name": "TErraBuddy · local prototype", "firmware": None, "capabilities": {"monitoring": True, "catalogue": True, "custom_profiles": True, "owner_auth": True, "display_selection": False, "preferences_write": True, "profile_switch": True, "watering": False, "telegram": False}})
+            self.respond(200, {"api_version": 1, "mode": "MOCK", "name": "TErraBuddy · local prototype", "firmware": None, "capabilities": {"monitoring": True, "catalogue": True, "custom_profiles": True, "owner_auth": False, "display_selection": False, "preferences_write": True, "profile_switch": True, "watering": False, "telegram": False}})
         elif path == "/api/v1/monitoring":
             scenario_id = self.headers.get("X-Mock-Scenario", "happy")
             scenario = SCENARIOS.get(scenario_id)
@@ -270,16 +267,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path.startswith("/api/v1/operations/"):
             with SESSION.lock:
                 SESSION.apply()
-                if not SESSION.authorised(self.headers.get("Authorization")):
-                    self.error(401, "OWNER_REQUIRED", "Owner session required.")
-                elif SESSION.operation and SESSION.operation["operation_id"] == path.removeprefix("/api/v1/operations/"):
+                if SESSION.operation and SESSION.operation["operation_id"] == path.removeprefix("/api/v1/operations/"):
                     self.respond(200, SESSION.operation)
                 else:
                     self.error(404, "OPERATION_NOT_FOUND", "Operation not found.")
         elif path == "/api/v1/display":
             self.respond(200, BASE["display"])
         elif path.startswith(("/api/", "/dev/")):
-            self.error(404, "NOT_IMPLEMENTED", "This route is not part of the current read-only prototype.")
+            self.error(404, "NOT_IMPLEMENTED", "This route is not implemented in the local prototype.")
         else:
             relative = "index.html" if path == "/" else path.lstrip("/")
             candidate = (WEB_ROOT / relative).resolve()
@@ -296,15 +291,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def mutate(self):
         path = urlsplit(self.path).path
-        allowed = {"/api/v1/session": "POST", "/api/v1/active-profile": "PUT", "/api/v1/custom-profiles": "POST", "/api/v1/preferences": "PATCH", "/dev/reset": "POST"}
+        allowed = {"/api/v1/active-profile": "PUT", "/api/v1/custom-profiles": "POST", "/api/v1/preferences": "PATCH", "/dev/reset": "POST"}
         if allowed.get(path) != self.command:
             return self.reject_mutation()
         host = self.headers.get("Host")
         if host not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"} or self.headers.get("Origin") != "http://" + host:
             return self.error(403, "INVALID_ORIGIN", "Same-origin request required.")
         with SESSION.lock:
-            if path != "/api/v1/session" and not SESSION.authorised(self.headers.get("Authorization")):
-                return self.error(401, "OWNER_REQUIRED", "Owner session required.")
             if self.headers.get("Content-Type") != "application/json":
                 return self.error(415, "JSON_REQUIRED", "JSON required.")
             try:
@@ -315,11 +308,6 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError("INVALID_REQUEST")
-                if path == "/api/v1/session":
-                    if body != {"code": "DEMO1234"}:
-                        return self.error(401, "INVALID_OR_EXPIRED_CODE", "Use the local demo code.")
-                    SESSION.token, SESSION.expires = secrets.token_hex(16), time.monotonic() + 1800
-                    return self.respond(200, {"token": SESSION.token, "expires_in_s": 1800})
                 if path == "/dev/reset":
                     SESSION.reset()
                     return self.respond(200, {"mode": "MOCK", "reset": True})

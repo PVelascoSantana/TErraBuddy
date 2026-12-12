@@ -16,8 +16,8 @@
      static constexpr size_t CSV_LIMIT = 1024UL * 1024;
      static constexpr size_t EVENT_LIMIT = 96UL * 1024;
  
-     /** @brief Initialises logging and creates the CSV header if needed. */
-     bool begin();
+     /** @brief Initialises the logger; idle mode performs no filesystem writes. */
+     bool begin(bool startLogging = true);
  
      /** @brief Appends a periodic monitoring record. */
      bool record(const char* line);
@@ -31,19 +31,22 @@
      void poll();
      // Optional maintenance dispatch, using the same serial input owner.
      void setCommandHandler(bool (*handler)(const char*)) { commandHandler=handler; }
+     // Register current profile metadata before accepting a serial LOG_START.
+     void setStartHandler(bool (*handler)()) { startHandler=handler; }
  
      // Enabled and initialised; individual streams may still be blocked.
      bool active() const { return ready && enabled; }
      bool isReady() const { return ready; }
-     bool blocked() const { return csvBlocked || eventBlocked || contextBlocked || !contextReady; }
+     bool blocked() const { return active() && (csvBlocked || eventBlocked || contextBlocked || !contextReady); }
      void info();
  private:
-     bool ready=false, enabled=true, csvBlocked=false, eventBlocked=false;
+     bool ready=false, enabled=false, csvBlocked=false, eventBlocked=false;
      bool contextBlocked=false, contextReady=false;
      char command[40]{};
      size_t used=0;
      bool overflow=false;
      bool (*commandHandler)(const char*)=nullptr;
+     bool (*startHandler)()=nullptr;
      
      bool append(const char* path,const char* line,size_t limit,bool& blocked);
      void dump(const char* path,const char* label);

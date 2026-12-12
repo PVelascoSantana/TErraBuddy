@@ -47,6 +47,10 @@ public:
     bool save(PersistentData& data);
     /** @brief Remove only the GPSAM checkpoint and verify absence before a hot reset. */
     bool invalidateCheckpoint();
+    // Clear only the dedicated GPSAM NVS namespace; never format LittleFS.
+    bool factoryReset() {
+        return ready && prefs.clear() && !prefs.isKey("checkpoint") && !prefs.isKey("profile");
+    }
 
     bool loadProfile(char (&slug)[48]);
     bool saveProfile(const char* slug);

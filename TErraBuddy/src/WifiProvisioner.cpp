@@ -161,7 +161,17 @@ void WifiProvisioner::stationReady() {
 
 bool WifiProvisioner::online() const { return phase.load()==Phase::Online && hasIP(); }
 
+bool WifiProvisioner::clearCredentials() {
+    if (!prefsReady) prefsReady = prefs.begin("tb_wifi", false);
+    return prefsReady && (!prefs.isKey(NVS_KEY) || prefs.remove(NVS_KEY)) && !prefs.isKey(NVS_KEY);
+}
+
 void WifiProvisioner::update(WebApi& web) {
+    if (reconfigureRequested) {
+        reconfigureRequested = false;
+        // Keep verified credentials until a new connection has been verified.
+        enterPortal();
+    }
     if(resetRequested) {
         resetRequested=false;
         if(!prefsReady) prefsReady=prefs.begin("tb_wifi",false);

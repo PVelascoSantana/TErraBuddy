@@ -13,16 +13,19 @@ bool Catalogue::only(JsonVariantConst object,const char* const* names,size_t cou
         if(!known)return false;
     }return true;
 }
-bool Catalogue::read(const char* slug,JsonDocument& doc,uint32_t& fingerprint){
-    if(!builtin(slug))return false;
+bool Catalogue::read(const char* slug,JsonDocument& doc,uint32_t& fingerprint,ReadFailure* failure){
+    if(failure)*failure=ReadFailure::None;
+    if(!builtin(slug)){if(failure)*failure=ReadFailure::Missing;return false;}
     char path[64];snprintf(path,sizeof(path),"/plants/%s.json",slug);
-    FilesystemAccess::Guard guard(pdMS_TO_TICKS(20));
-    if(!guard)return false;
-    File file=LittleFS.open(path,"r");if(!file || file.size()>16384)return false;
-    uint32_t h=2166136261u;while(file.available()){int b=file.read();if(b<0)return false;h=(h^uint8_t(b))*16777619u;}
-    if(!file.seek(0))return false;
+    FilesystemAccess::Guard guard(pdMS_TO_TICKS(100));
+    if(!guard){if(failure)*failure=ReadFailure::Busy;return false;}
+    File file=LittleFS.open(path,"r");if(!file || file.size()>16384){if(failure)*failure=ReadFailure::Missing;return false;}
+    uint32_t h=2166136261u;while(file.available()){int b=file.read();if(b<0){if(failure)*failure=ReadFailure::Invalid;return false;}h=(h^uint8_t(b))*16777619u;}
+    if(!file.seek(0)){if(failure)*failure=ReadFailure::Invalid;return false;}
     auto error=deserializeJson(doc,file,DeserializationOption::NestingLimit(6));file.close();
-    fingerprint=h?h:1;return !error && !doc.overflowed();
+    fingerprint=h?h:1;
+    if(error || doc.overflowed()){if(failure)*failure=ReadFailure::Invalid;return false;}
+    return true;
 }
 namespace {
 const char* const PARAMS[]={"temperature","soil_moisture","light","daily_light"};
@@ -51,11 +54,15 @@ bool overrides(JsonVariantConst input,JsonObject target,bool manual,const char* 
     }return true;
 }
 }
-bool Catalogue::candidate(const char* slug,ContextCommand& command){
+bool Catalogue::candidate(const char* slug,ContextCommand& command,ReadFailure* failure){
     BoundedJsonAllocator allocator;JsonDocument doc(&allocator);
-    if(!read(slug,doc,command.hash) || !ProfileCodec::decode(doc.as<JsonVariantConst>(),slug,command.candidate))return false;
+    if(!read(slug,doc,command.hash,failure))return false;
+    if(!ProfileCodec::decode(doc.as<JsonVariantConst>(),slug,command.candidate)){
+        if(failure)*failure=ReadFailure::Invalid;return false;
+    }
     command.kind=ContextCommand::Select;
-    return canonical(doc,command,false);
+    if(!canonical(doc,command,false)){if(failure)*failure=ReadFailure::Invalid;return false;}
+    return true;
 }
 bool Catalogue::custom(JsonVariantConst request,ContextCommand& command){
     const bool manual=request["base_slug"].isNull();

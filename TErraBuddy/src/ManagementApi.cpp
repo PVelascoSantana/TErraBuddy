@@ -22,7 +22,6 @@ bool origin(httpd_req_t* r){
     snprintf(expected,sizeof(expected),"http://%u.%u.%u.%u",ip[0],ip[1],ip[2],ip[3]);snprintf(withPort,sizeof(withPort),"%s:80",expected);
     return httpd_req_get_hdr_value_str(r,"Origin",value,sizeof(value))==ESP_OK && (!strcmp(value,expected)||!strcmp(value,withPort));
 }
-bool token(httpd_req_t* r,OwnerAccess& owner){char value[48];return httpd_req_get_hdr_value_str(r,"Authorization",value,sizeof(value))==ESP_OK && !strncmp(value,"Bearer ",7) && owner.authorised(value+7,millis());}
 bool id(JsonVariantConst input,char* output,size_t capacity){
     if(!ProfileCodec::text(input,output,capacity))return false;
     for(const char* p=output;*p;++p)if(!((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')||*p=='-'||*p=='_'))return false;
@@ -39,25 +38,80 @@ bool expected(JsonVariantConst doc,const MonitoringSnapshot& s,ContextCommand& c
 
 esp_err_t ManagementApi::handle(httpd_req_t* r,const char* path,const MonitoringSnapshot& s,char* out,size_t capacity){
     if(!configured())return fail(r,"503 Service Unavailable","MANAGEMENT_UNAVAILABLE");
+    if (!strcmp(path, "/api/v1/settings")) {
+        if (!settings) return fail(r, "503 Service Unavailable", "SETTINGS_UNAVAILABLE");
+        BoundedJsonAllocator allocator;
+        JsonDocument doc(&allocator);
+        char boot[9];
+        snprintf(boot, sizeof(boot), "%08lx", (unsigned long)s.bootId);
+        if (r->method == HTTP_GET) {
+            if (r->content_len) return fail(r, "400 Bad Request", "UNEXPECTED_BODY");
+            doc["boot_id"] = boot;
+            doc["timezone"] = settings->timezone();
+            doc["utc_ms"] = s.utcMs;
+            doc["ssid"] = WiFi.SSID();
+            doc["status"] = settings->result();
+            return send(r, doc, out, capacity);
+        }
+        if (r->method != HTTP_POST) return fail(r, "405 Method Not Allowed", "METHOD_NOT_ALLOWED");
+        if (!origin(r)) return fail(r, "403 Forbidden", "INVALID_ORIGIN");
+        char type[40];
+        if (httpd_req_get_hdr_value_str(r, "Content-Type", type, sizeof(type)) != ESP_OK || strcmp(type, "application/json"))
+            return fail(r, "415 Unsupported Media Type", "JSON_REQUIRED");
+        if (!r->content_len || r->content_len > 256 || r->content_len >= capacity)
+            return fail(r, "413 Payload Too Large", "BODY_TOO_LARGE");
+        size_t got = 0;
+        const uint32_t started = millis();
+        while (got < r->content_len) {
+            int n = httpd_req_recv(r, out + got, r->content_len - got);
+            if (n <= 0 || uint32_t(millis() - started) > 3000) return ESP_FAIL;
+            got += size_t(n);
+        }
+        if (deserializeJson(doc, static_cast<const char*>(out), got, DeserializationOption::NestingLimit(3)) || doc.overflowed())
+            return fail(r, "400 Bad Request", "INVALID_JSON");
+        const char* const keys[] = {"expected_boot_id", "action", "timezone", "confirm"};
+        if (!Catalogue::only(doc.as<JsonVariantConst>(), keys, 4)) return fail(r, "400 Bad Request", "INVALID_REQUEST");
+        char supplied[9];
+        if (!ProfileCodec::text(doc["expected_boot_id"], supplied, sizeof(supplied)) || strcmp(boot, supplied))
+            return fail(r, "409 Conflict", "CONTEXT_CONFLICT");
+        const char* action = doc["action"].as<const char*>();
+        if (!action) return fail(r, "422 Unprocessable Entity", "INVALID_REQUEST");
+        DeviceSettings::Action value;
+        if (!strcmp(action, "timezone")) {
+            const char* zone = doc["timezone"].as<const char*>();
+            if (!DeviceSettings::parseTimezone(zone, value))
+                return fail(r, "422 Unprocessable Entity", "INVALID_TIMEZONE");
+        } else if (!strcmp(action, "wifi") || !strcmp(action, "reset")) {
+            if (!doc["confirm"].is<bool>() || !doc["confirm"].as<bool>())
+                return fail(r, "422 Unprocessable Entity", "CONFIRMATION_REQUIRED");
+            value = !strcmp(action, "wifi") ? DeviceSettings::Action::ChangeWifi : DeviceSettings::Action::FactoryReset;
+        } else return fail(r, "422 Unprocessable Entity", "INVALID_REQUEST");
+        if (!settings->reserve(value)) return fail(r, "409 Conflict", "COMMAND_BUSY");
+        doc.clear();
+        doc["status"] = "QUEUED";
+        // Publish only after writing the response, before the owner can stop HTTP.
+        const esp_err_t result = send(r, doc, out, capacity, "202 Accepted");
+        settings->publish(result == ESP_OK);
+        return result;
+    }
     const bool catalogue=!strcmp(path,"/api/v1/profiles");
     const bool detail=!strncmp(path,"/api/v1/profiles/",17);
     const bool preferences=!strcmp(path,"/api/v1/preferences");
     const bool operation=!strncmp(path,"/api/v1/operations/",19);
     const bool select=!strcmp(path,"/api/v1/active-profile");
     const bool custom=!strcmp(path,"/api/v1/custom-profiles");
-    const bool login=!strcmp(path,"/api/v1/session");
-    if(!catalogue && !detail && !preferences && !operation && !select && !custom && !login)return fail(r,"404 Not Found","NOT_FOUND");
+    if(!catalogue && !detail && !preferences && !operation && !select && !custom)return fail(r,"404 Not Found","NOT_FOUND");
     if(r->method==HTTP_GET){
         if(r->content_len)return fail(r,"400 Bad Request","UNEXPECTED_BODY");
         if(!catalogue && !detail && !preferences && !operation)return fail(r,"405 Method Not Allowed","METHOD_NOT_ALLOWED");
-        if(operation && !token(r,*owner))return fail(r,"401 Unauthorized","OWNER_REQUIRED");
         BoundedJsonAllocator allocator;JsonDocument doc(&allocator);
         if(catalogue){
             JsonArray items=doc["items"].to<JsonArray>();
             BoundedJsonAllocator profileAllocator;JsonDocument profile(&profileAllocator);
             for(const char* slug:Catalogue::SLUGS){
                 profile.clear();uint32_t hash;
-                if(!Catalogue::read(slug,profile,hash))return fail(r,"503 Service Unavailable","PROFILE_UNAVAILABLE");
+                Catalogue::ReadFailure failure;
+                if(!Catalogue::read(slug,profile,hash,&failure))return fail(r,"503 Service Unavailable",failure==Catalogue::ReadFailure::Busy?"FILESYSTEM_BUSY":"PROFILE_UNAVAILABLE");
                 auto item=items.add<JsonObject>();
                 for(const char* key:{"slug","name","scientific_name","provisional"})item[key].set(profile[key]);
             }
@@ -72,7 +126,8 @@ esp_err_t ManagementApi::handle(httpd_req_t* r,const char* path,const Monitoring
             }
             uint32_t hash;
             if(!Catalogue::builtin(slug))return fail(r,"404 Not Found","PROFILE_NOT_FOUND");
-            if(!Catalogue::read(slug,doc,hash))return fail(r,"503 Service Unavailable","PROFILE_UNAVAILABLE");
+            Catalogue::ReadFailure failure;
+            if(!Catalogue::read(slug,doc,hash,&failure))return fail(r,"503 Service Unavailable",failure==Catalogue::ReadFailure::Busy?"FILESYSTEM_BUSY":"PROFILE_UNAVAILABLE");
         }else if(preferences){
             identity(doc["context"].to<JsonObject>(),s);doc["plant_name"]=s.plantName;doc["animation_pack"]=s.animationPack;doc["persisted"]=false;
         }else{
@@ -84,24 +139,17 @@ esp_err_t ManagementApi::handle(httpd_req_t* r,const char* path,const Monitoring
         }
         return send(r,doc,out,capacity);
     }
-    if(!((login && r->method==HTTP_POST)||(select && r->method==HTTP_PUT)||(custom && r->method==HTTP_POST)||(preferences && r->method==HTTP_PATCH)))return fail(r,"405 Method Not Allowed","METHOD_NOT_ALLOWED");
+    if(!((select && r->method==HTTP_PUT)||(custom && r->method==HTTP_POST)||(preferences && r->method==HTTP_PATCH)))return fail(r,"405 Method Not Allowed","METHOD_NOT_ALLOWED");
     if(!origin(r))return fail(r,"403 Forbidden","INVALID_ORIGIN");
-    if(!login && !token(r,*owner))return fail(r,"401 Unauthorized","OWNER_REQUIRED");
     char type[40];
     if(httpd_req_get_hdr_value_str(r,"Content-Type",type,sizeof(type))!=ESP_OK || strcmp(type,"application/json"))return fail(r,"415 Unsupported Media Type","JSON_REQUIRED");
-    const size_t limit=login?128:custom?4096:512;
+    const size_t limit=custom?4096:512;
     if(!r->content_len || r->content_len>limit || r->content_len>=capacity)return fail(r,"413 Payload Too Large","BODY_TOO_LARGE");
     size_t got=0;uint32_t started=millis();
     while(got<r->content_len){int n=httpd_req_recv(r,out+got,r->content_len-got);if(n<=0 || uint32_t(millis()-started)>3000)return ESP_FAIL;got+=n;}
     out[got]=0;
     BoundedJsonAllocator allocator;JsonDocument doc(&allocator);
     if(deserializeJson(doc,static_cast<const char*>(out),got,DeserializationOption::NestingLimit(6)) || doc.overflowed())return fail(r,"400 Bad Request","INVALID_JSON");
-    if(login){
-        const char* const keys[]={"code"};char code[9],sessionToken[33];
-        if(!Catalogue::only(doc.as<JsonVariantConst>(),keys,1) || !id(doc["code"],code,sizeof(code)))return fail(r,"400 Bad Request","INVALID_CODE");
-        if(!owner->exchange(code,millis(),sessionToken))return fail(r,"401 Unauthorized","INVALID_OR_EXPIRED_CODE");
-        doc.clear();doc["token"]=sessionToken;doc["expires_in_s"]=1800;return send(r,doc,out,capacity);
-    }
     // Reuse static scratch storage; do not put a 4 KiB command temporary on HTTP's stack.
     ContextCommand& c=candidateBuffer;
     c.boot=c.generation=c.revision=c.hash=0;c.kind=ContextCommand::Select;
@@ -119,7 +167,8 @@ esp_err_t ManagementApi::handle(httpd_req_t* r,const char* path,const Monitoring
         c.newContext=doc["new_context"] | false;
         if(select){
             char slug[48];if(!id(doc["slug"],slug,sizeof(slug)) || !Catalogue::builtin(slug))return fail(r,"422 Unprocessable Entity","INVALID_PROFILE");
-            if(!Catalogue::candidate(slug,c))return fail(r,"503 Service Unavailable","PROFILE_UNAVAILABLE");
+            Catalogue::ReadFailure failure;
+            if(!Catalogue::candidate(slug,c,&failure))return fail(r,"503 Service Unavailable",failure==Catalogue::ReadFailure::Busy?"FILESYSTEM_BUSY":failure==Catalogue::ReadFailure::Missing?"PROFILE_UNAVAILABLE":"PROFILE_INVALID");
         }else if(!Catalogue::custom(doc.as<JsonVariantConst>(),c))return fail(r,"422 Unprocessable Entity","INVALID_PROFILE");
     }else{
         c.kind=ContextCommand::Personalise;c.hasName=doc.as<JsonObjectConst>().containsKey("plant_name");c.hasPack=doc.as<JsonObjectConst>().containsKey("animation_pack");

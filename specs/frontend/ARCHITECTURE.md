@@ -1,6 +1,6 @@
 # Frontend architecture
 
-**Status:** Read-only embedded implementation complete and compiled; physical validation pending. Mutation, preference and emotional-OLED sections describe future increments only.
+**Status:** Volatile profile backend initially accepted on hardware; current catalogue and local-access UI corrections await physical acceptance. Physical OLED rendering belongs to a separate human increment.
 
 **Implementation baseline:** Repository revision `206689e`.
 
@@ -55,7 +55,7 @@ Backend owner: existing evaluation pipeline
     └── Bounded notification queue → Telegram worker
 
 Browser commands
-    → HTTP validation/authentication
+    → HTTP same-origin and revision validation
     → bounded command queue
     → backend owner applies changes between evaluation cycles
     → persistence + new published snapshot
@@ -138,7 +138,7 @@ TErraBuddy/
             js/
             assets/plants/
             assets/expressions.json   # Generated web animation data
-            content/care.json
+            # Educational content stays outside the deployed data/www tree until its separate integration.
         user_profiles/                # Optional, later increment
     src/
         WebApi.cpp
@@ -278,23 +278,22 @@ Provisional additional core budget:
 
 Target an incremental core allocation below approximately 48 KiB, subject to measurement. Profile JSON parsing and TLS introduce additional transient peaks; TLS may require tens of KiB.
 
-Compiled for ESP32 Dev Module, 4 MB, default partition, DIO 40 MHz, CPU 240 MHz, PSRAM disabled: **1,146,575 program bytes** and **69,284 static RAM bytes**. The target ELF contains a 1,112-byte snapshot, a 1,128-byte publisher and a 10,336-byte HTTP object (including its JSON/stream buffers and reader copy). The HTTP stack consumes another 6,144 bytes at runtime. Actual free heap, minimum heap, largest block and HTTP stack high-water marks are exposed by `/api/v1/device` but remain unmeasured on hardware. See [embedded validation](../../frontend/EMBEDDED_VALIDATION.md).
+The compiled target remains ESP32 Dev Module, 4 MB, default partition, DIO 40 MHz, CPU 240 MHz, PSRAM disabled. The current frontend correction compiles at **1,194,539 application bytes** and **87,892 static RAM bytes**, with **116,181 bytes** left in the application slot. Previously accepted on-device measurements (before this correction) were free heap 163,760 B, minimum heap 147,728 B, largest block 110,580 B and HTTP stack margin 2,232 B; remeasure these after approved deployment. The existing HTTP stack remains configured at 6,144 bytes. The deployed `/www` payload is **119,691 bytes** including the reused plant art; deferred care JSON is preserved under `frontend/care/`, outside LittleFS.
 
 ## 11. Security
 
 - Local network membership is not authentication.
-- Provision pairing through an explicit owner-initiated serial flow after the experiment. No physical button is assumed.
-- Pairing codes expire and are rate-limited.
-- Use random, bounded-lifetime sessions; protect mutation routes with session validation, same-origin checks and CSRF protection.
+- The developer explicitly permits unauthenticated configuration on this isolated private-network prototype. No owner code, bearer token or `/session` endpoint remains.
+- Protect mutations with exact same-origin checks, bounded request bodies, known methods and optimistic boot/generation/revision matching. The backend owner applies queued commands between evaluations.
 - Do not enable wildcard CORS. Validate `Host` to reduce DNS-rebinding exposure.
 - Restrict paths, methods, body sizes, nesting and string lengths.
 - Render user text through text APIs, never HTML interpolation.
 - Do not expose filesystem roots, logs, WiFi passwords, bot tokens or raw configuration blobs.
 - Use a restrictive same-origin Content Security Policy.
 
-**Approved prototype scope:** use a trusted, isolated local network, without public exposure, port forwarding or cloud dependencies. Read-only monitoring can be available on that network; state-changing operations still require a local owner session, origin/CSRF checks and bounded input validation. Pairing implementation is deferred until mutations are integrated. The loopback-only read-only mock has no login flow. Do not add enterprise account infrastructure.
+**Approved prototype scope:** use a trusted, isolated local network, without public exposure, port forwarding or cloud dependencies. Local network participants can configure the device; `Origin`/`Host` and revision checks do not authenticate them. The loopback mock follows the same contract.
 
-HTTP authentication does not protect against traffic capture or an active attacker on the network. Network isolation is not an encryption guarantee.
+Plain HTTP does not protect against traffic capture or an active attacker on the network. Network isolation is not an encryption guarantee.
 
 Telegram token entry through the web requires a protected transport. If local HTTPS cannot be delivered and validated, provision the token through serial and defer web token entry.
 

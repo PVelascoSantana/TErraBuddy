@@ -13,6 +13,8 @@ public:
     void begin();
     void update(WebApi& web);
     void requestReset() { resetRequested = true; } // owner loop only
+    void requestReconfigure() { reconfigureRequested = true; } // owner loop only
+    bool clearCredentials(); // owner loop only
     bool online() const;
     // Owner-loop-only OLED presentation; true while a network screen is useful.
     bool screen(char (&line1)[22], char (&line2)[22], char (&line3)[22]) const;
@@ -22,7 +24,7 @@ private:
     std::atomic<Phase> phase{Phase::Idle};
     std::atomic<Failure> failure{Failure::None};
     Preferences prefs;
-    bool prefsReady=false, resetRequested=false, apStarted=false;
+    bool prefsReady=false, resetRequested=false, reconfigureRequested=false, apStarted=false;
     QueueHandle_t requests=nullptr;
     httpd_handle_t portal=nullptr;
     WifiForm::Credentials candidate{};

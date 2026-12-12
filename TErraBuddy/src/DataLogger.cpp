@@ -22,8 +22,12 @@
  
  size_t DataLogger::sizeOf(const char* path){File f=LittleFS.open(path,"r");return f?f.size():0;}
  
-  bool DataLogger::begin(){
-      const bool previousContextReady=contextReady;
+  bool DataLogger::begin(bool startLogging){
+      enabled=false;
+      contextReady=false;
+      csvBlocked=eventBlocked=contextBlocked=false;
+      // LittleFS is already mounted by the caller. Idle mode creates no files.
+      if(!startLogging){ready=true;return true;}
       ready=LittleFS.exists("/logs") || LittleFS.mkdir("/logs");
  
      if(!ready)return false;
@@ -41,7 +45,6 @@
      }
       File metadata=LittleFS.open(CONTEXTS,"r");
       contextBlocked=metadata && metadata.size() && (!metadata.seek(metadata.size()-1) || metadata.read()!='\n');
-      contextReady=previousContextReady && !contextBlocked;
  
      return true;
  }
@@ -126,10 +129,19 @@
      else if(!strcmp(command,"LOG_STOP")){enabled=false;Serial.println("LOG_STOPPED");}
      else if(!strcmp(command,"LOG_CLEAR")){
          enabled=false; // Explicit destructive command; never issued automatically.
-         bool ok=(!LittleFS.exists(CSV)||LittleFS.remove(CSV));
-         ok=(!LittleFS.exists(EVENTS)||LittleFS.remove(EVENTS))&&ok;
-         if(ok && begin())Serial.println("LOG_CLEARED");else Serial.println("LOG_CLEAR_FAILED");
-     } else if(!strcmp(command,"LOG_START")){if(begin())Serial.println("LOG_STARTED");else Serial.println("LOG_START_FAILED");}
+         contextReady=false;
+         bool ok=true;
+         const char* paths[]={CSV, CSV2, EVENTS, CONTEXTS};
+         for(const char* path : paths){
+             if(LittleFS.exists(path) && !LittleFS.remove(path))ok=false;
+         }
+         if(ok){begin(false);Serial.println("LOG_CLEARED");}
+         else Serial.println("LOG_CLEAR_FAILED");
+     } else if(!strcmp(command,"LOG_START")){
+         if(active() && !blocked()){Serial.println("LOG_STARTED");return;}
+         if(startHandler && begin(true) && startHandler())Serial.println("LOG_STARTED");
+         else {enabled=false;contextReady=false;Serial.println("LOG_START_FAILED");}
+     }
      else if(commandHandler && commandHandler(command)) return;
      else if(command[0])Serial.println("UNKNOWN LOG COMMAND");
  }

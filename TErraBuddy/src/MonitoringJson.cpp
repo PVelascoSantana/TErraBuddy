@@ -115,7 +115,7 @@ void displayObject(Json& j, const MonitoringSnapshot& s) {
     j.raw(",\"mode\":\"DIAGNOSTIC\",\"revision\":0,\"selection_supported\":false,\"persisted\":false}");
 }
 void capabilities(Json& j) {
-    j.raw("{\"monitoring\":true,\"catalogue\":true,\"custom_profiles\":true,\"owner_auth\":true,\"display_selection\":false,\"physical_emotions\":false,\"preferences_write\":true,\"profile_switch\":true,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
+    j.raw("{\"monitoring\":true,\"catalogue\":true,\"custom_profiles\":true,\"owner_auth\":false,\"display_selection\":false,\"physical_emotions\":false,\"preferences_write\":true,\"profile_switch\":true,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
 }
 void resources(Json& j, const MonitoringDevice& d) {
     j.raw("{"); j.field("free_heap_bytes", uint64_t(d.freeHeap));

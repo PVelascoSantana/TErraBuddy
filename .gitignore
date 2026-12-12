@@ -10,3 +10,6 @@ node_modules/
 
 # Generated experimental data
 experiments/**/terrabuddy_gnuplot/data/
+
+# Node.js dependencies
+frontend/node_modules/

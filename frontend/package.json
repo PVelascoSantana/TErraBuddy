@@ -1,0 +1,21 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "Spanish desktop-first UI with the approved visual design, local SVG artwork and the project logo. The browser presents API assessments; it does not calculate GPSAM. A read-only ESP32 implementation is now compiled and host-tested. Physical deployment still requires explicit approval; see [DEPLOYMENT.md](DEPLOYMENT.md) and [EMBEDDED_VALIDATION.md](EMBEDDED_VALIDATION.md).",
+  "scripts": {
+    "build": "bash tools/build.sh",
+    "mock": "python3 -B tools/mock_server.py",
+    "test": "npm run test:host",
+    "test:host": "python3 -B tools/run_host_tests.py",
+    "test:browser": "node tools/run_browser_tests.mjs",
+    "test:production-browser": "python3 -B tools/run_production_browser.py"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "html-minifier-terser": "^7.2.0",
+    "playwright": "^1.66.0"
+  }
+}

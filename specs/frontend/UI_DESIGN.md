@@ -146,7 +146,7 @@ Sleeping is available in previews and fixtures, clearly labelled; production doe
 ### Species
 
 - Desktop card grid with local illustrations.
-- Search common and scientific names.
+- Show all ten species as visual cards, using existing local botanical artwork; omit the search bar.
 - Selected-profile badge and provisional-profile badge.
 - Detail view with existing thresholds and separately sourced care content.
 - Selection confirmation explains that monitoring history restarts.
@@ -159,7 +159,7 @@ Sleeping is available in previews and fixtures, clearly labelled; production doe
 - Explicit Save action and persistence result.
 - Preview changes must not change the live OLED until saved.
 
-In the current local increment, Personalise contains only a clearly labelled, browser-local animation preview for all nine states and both visual styles. There is no Save action and no preference mutation. The main page always returns to its API-supplied state and pack. `SLEEPING` explicitly notes that automatic night detection is not implemented.
+Personalise includes a saved-in-RAM plant name and pack selector; changes require an explicit Save action and same-origin/revision validation, without an owner code on the trusted private network. The existing all-state preview remains browser-local and never changes the real monitoring state. `SLEEPING` explicitly notes that automatic night detection is not implemented.
 
 ### Settings
 
@@ -196,4 +196,13 @@ Repository: <https://github.com/PVelascoSantana/TErraBuddy>.
 
 ## Read-only embedded connection
 
-The embedded increment preserves the approved design, including the project-provided logo. `source: DEVICE` shows **Conectado**, hides development scenario controls, and identifies **ESP32 · datos reales** in Settings. Device/display discovery failures never enable mock fallback. The OLED status is taken from the API and explicitly reports diagnostic mode; local expression previews still do not affect it. A known zero-soil reading remains visible as zero with the backend risk classification, not a fabricated sensor-error diagnosis.
+The embedded UI preserves the approved design, including the project-provided logo. `source: DEVICE` shows **Conectado**, hides development scenario controls, and identifies **ESP32 · datos reales** in Settings. Device/display discovery failures never enable mock fallback. The interface does not display the physical diagnostic mode. Local expression previews still do not affect it. A known zero-soil reading remains visible as zero with the backend risk classification, not a fabricated sensor-error diagnosis.
+
+## Catalogue, custom illustration and watering refinement
+
+- Species cards come from the ten existing profile JSON files through the API. Details prioritise icon-labelled optimal ranges and diagrams scaled to **known** limits; a collapsed technical section retains the complete schema thresholds, confidence codes and temporal tolerances. Missing bounds are labelled unknown, never drawn as invented critical values. A context replacement asks for confirmation; configuration uses the private-network same-origin contract without a serial owner code.
+- Custom creation offers a recommended template workflow and a manual workflow. Four basic cards pair optimal minimum/maximum inputs with units and short help. Critical bounds and persistence durations stay under collapsed advanced details; the UI converts minutes/hours/days to exact API seconds/days and shows field-specific errors. Unedited template data and unknown values retain their original meaning. Do not invent botanical thresholds.
+- A distinct local SVG (`assets/custom.svg`) replaces the main illustrated plant for user-defined profiles. The terracotta pot and face placement remain consistent. Built-in profiles retain the approved existing botanical illustration; no species-specific claims are inferred from the SVG.
+- Put active environmental alerts and known/unknown data status in the relevant temperature, soil, instantaneous-light or daily-exposure panels; remove generic alert wording and duplication. Disconnected panels distinguish retained alerts from current readings.
+- The disconnection notice reads exactly **Sin conexión, revisa los ajustes y la conectividad de la red**. No visible diagnostic-mode wording.
+- A browser-only watering confirmation includes the approved **Antes de regar** text, buttons **Cancelar** and **Registrar riego**, and a local last-watering label. It cannot change environmental assessments. See [API contract](API_CONTRACT.md#watering) for local-only storage and reset semantics.
