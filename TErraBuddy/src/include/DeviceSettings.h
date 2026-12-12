@@ -1,4 +1,5 @@
 #pragma once
+
 #include <Arduino.h>
 #include <Preferences.h>
 #include <atomic>
@@ -8,7 +9,10 @@
 class DeviceSettings {
 public:
     enum class Action : uint8_t {
-        Madrid = 0, Canarias = 1, ChangeWifi = 2, FactoryReset = 3,
+        Madrid = 0,
+        Canarias = 1,
+        ChangeWifi = 2,
+        FactoryReset = 3,
         UtcMinus1200,
         UtcMinus1100,
         UtcMinus1000,
@@ -46,20 +50,38 @@ public:
         UtcPlus1300,
         UtcPlus1400
     };
-    enum class Status : uint32_t { Idle, Reserved, Queued, Running, Succeeded, Failed };
+
+    enum class Status : uint32_t {
+        Idle,
+        Reserved,
+        Queued,
+        Running,
+        Succeeded,
+        Failed
+    };
+
     void begin() {
         ready = prefs.begin("tb_settings", false);
         const auto stored = static_cast<Action>(ready ? prefs.getUChar("zone", 0) : 0);
         zone.store(findZone(stored) ? static_cast<uint8_t>(stored) : 0);
     }
-    const char* timezone() const { return currentZone().id; }
-    const char* timezoneRule() const { return currentZone().rule; }
+
+    const char* timezone() const {
+        return currentZone().id;
+    }
+
+    const char* timezoneRule() const {
+        return currentZone().rule;
+    }
 
     // Accept only the explicit timezone identifiers exposed in the web UI.
     static bool parseTimezone(const char* id, Action& value) {
-        if (!id) return false;
+        if (!id)
+            return false;
+
         size_t count;
         const Zone* table = zones(count);
+
         for (size_t i = 0; i < count; ++i) {
             if (strcmp(id, table[i].id) == 0) {
                 value = table[i].action;
@@ -68,50 +90,88 @@ public:
         }
         return false;
     }
+
     bool reserve(Action value) {
         Status s = status.load();
+
         do {
-            if (s == Status::Reserved || s == Status::Queued || s == Status::Running) return false;
+            if (s == Status::Reserved || s == Status::Queued || s == Status::Running)
+                return false;
         } while (!status.compare_exchange_weak(s, Status::Reserved));
+
         action = value;
         return true;
     }
-    void publish(bool sent) { status.store(sent ? Status::Queued : Status::Idle); }
+
+    void publish(bool sent) {
+        status.store(sent ? Status::Queued : Status::Idle);
+    }
+
     bool take(Action& value) {
         Status expected = Status::Queued;
-        if (!status.compare_exchange_strong(expected, Status::Running)) return false;
+
+        if (!status.compare_exchange_strong(expected, Status::Running))
+            return false;
+
         value = action;
         return true;
     }
-    void finish(bool ok) { status.store(ok ? Status::Succeeded : Status::Failed); }
+
+    void finish(bool ok) {
+        status.store(ok ? Status::Succeeded : Status::Failed);
+    }
+
     const char* result() const {
         switch (status.load()) {
-            case Status::Reserved: case Status::Queued: return "QUEUED";
-            case Status::Running: return "RUNNING";
-            case Status::Succeeded: return "SUCCEEDED";
-            case Status::Failed: return "FAILED";
-            default: return "IDLE";
+            case Status::Reserved:
+            case Status::Queued:
+                return "QUEUED";
+
+            case Status::Running:
+                return "RUNNING";
+
+            case Status::Succeeded:
+                return "SUCCEEDED";
+
+            case Status::Failed:
+                return "FAILED";
+
+            default:
+                return "IDLE";
         }
     }
+
     bool setTimezone(Action value) {
-        if (!ready || !findZone(value)) return false;
+        if (!ready || !findZone(value))
+            return false;
+
         const uint8_t next = static_cast<uint8_t>(value);
-        if (next == zone.load()) return true;
-        if (prefs.putUChar("zone", next) != sizeof(next) || prefs.getUChar("zone", 255) != next) return false;
+
+        if (next == zone.load())
+            return true;
+
+        if (prefs.putUChar("zone", next) != sizeof(next) || prefs.getUChar("zone", 255) != next)
+            return false;
+
         zone.store(next);
         return true;
     }
+
     bool resetTimezone() {
-        if (!ready || (prefs.isKey("zone") && !prefs.remove("zone")) || prefs.isKey("zone")) return false;
+        if (!ready || (prefs.isKey("zone") && !prefs.remove("zone")) || prefs.isKey("zone"))
+            return false;
+
         zone.store(0);
         return true;
     }
+
 private:
     struct Zone {
         Action action;
         const char* id;
         const char* rule;
     };
+
     static const Zone* zones(size_t& count) {
         // POSIX TZ signs are opposite to conventional UTC offsets.
         static const Zone table[] = {
@@ -154,23 +214,33 @@ private:
             {Action::UtcPlus1300, "UTC+13:00", "UTC-13:00"},
             {Action::UtcPlus1400, "UTC+14:00", "UTC-14:00"},
         };
+
         count = sizeof(table) / sizeof(table[0]);
+
         return table;
     }
+
     static const Zone* findZone(Action value) {
         size_t count;
         const Zone* table = zones(count);
+
         for (size_t i = 0; i < count; ++i) {
-            if (table[i].action == value) return &table[i];
+            if (table[i].action == value)
+                return &table[i];
         }
+
         return nullptr;
     }
+
     const Zone& currentZone() const {
         const Zone* value = findZone(static_cast<Action>(zone.load()));
+
         return * (value ? value : findZone(Action::Madrid));
     }
+
     Preferences prefs;
     bool ready = false; // Owner loop only.
+
     std::atomic<uint32_t> zone{0};
     std::atomic<Status> status{Status::Idle};
     Action action = Action::Madrid;

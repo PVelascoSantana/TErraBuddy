@@ -17,24 +17,31 @@ spec.loader.exec_module(mock)
 class FixtureTests(unittest.TestCase):
     def test_all_states_are_explicit_and_no_nan(self):
         states = set()
+
         for identifier, scenario in mock.SCENARIOS.items():
             if scenario.get("http_status") or scenario.get("malformed"):
                 continue
+
             data = mock.monitoring(identifier, 200000)
             states.add(data["plant"]["state"])
             json.dumps(data, allow_nan=False)
             self.assertLess(len(json.dumps(data).encode()), 8192)
+
             for key, reading in data["measurements"].items():
                 if reading["status"] == "OK":
                     self.assertIsNotNone(reading["value"])
                     self.assertLessEqual(reading["sample_age_ms"], reading["max_age_ms"])
                 else:
                     self.assertIsNone(reading["value"])
+
                 if key != "air_humidity":
                     risk = data["assessments"][key]
+
                     if risk["adjusted_level"] == "UNKNOWN":
                         self.assertIsNone(risk["adjusted_score"])
+
             self.assertNotIn("air_humidity", data["assessments"])
+
         self.assertEqual(states, {"HAPPY", "THIRSTY", "OVERWATERED", "HOT", "COLD", "LOW_LIGHT", "EXCESS_LIGHT", "SLEEPING", "UNKNOWN"})
 
     def test_fixture_selection_is_isolated(self):
@@ -54,6 +61,7 @@ class FixtureTests(unittest.TestCase):
     def test_history_clock_sensor_and_stale_are_distinct(self):
         for identifier, reason in [("unknown", "DAILY_HISTORY_UNAVAILABLE"), ("unavailable", "MEASUREMENT_UNAVAILABLE"), ("stale", "MEASUREMENT_STALE"), ("no_clock", "CLOCK_UNAVAILABLE")]:
             self.assertIn(reason, mock.monitoring(identifier)["plant"]["coverage_reasons"])
+
         self.assertIsNone(mock.monitoring("no_clock")["daily_light"]["current"])
         stale = mock.monitoring("stale")
         self.assertTrue(stale["alerts"][0]["active"])
@@ -79,6 +87,7 @@ class ServerTests(unittest.TestCase):
             response = urlopen(Request(self.base + path, method=method, headers=headers or {}), timeout=3)
         except HTTPError as error:
             response = error
+
         with response:
             return response.status, response.headers, response.read()
 
@@ -95,9 +104,12 @@ class ServerTests(unittest.TestCase):
     def test_read_only_and_no_filesystem_leak(self):
         for method in ["POST", "PUT", "DELETE"]:
             self.assertEqual(self.request("/api/v1/preferences", method)[0], 405)
+
         self.assertEqual(self.request("/api/v1/preferences", "PATCH")[0], 403)
+
         for path in ["/../plants/boston_fern.json", "/%2e%2e/plants/boston_fern.json", "/.git/config"]:
             self.assertEqual(self.request(path)[0], 403)
+
         for path in ["/logs/monitoring.csv", "/plants/boston_fern.json", "/js/", "/dev/not-found"]:
             self.assertEqual(self.request(path)[0], 404)
 

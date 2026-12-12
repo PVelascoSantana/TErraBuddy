@@ -19,6 +19,7 @@ class ContextBackendTests(unittest.TestCase):
                             *[str(SRC / (name + ".cpp")) for name in MODULES], "-o", str(binary)], check=True)
             output = subprocess.run([str(binary), str(ROOT / "TErraBuddy/data")], capture_output=True, text=True)
             self.assertEqual(output.returncode, 0, output.stderr + "\n" + output.stdout)
+
         self.assertIn("hot reset A-B-A/custom/force/checkpoint/noop/reboot passed", output.stdout)
         self.assertIn("personalisation/mailbox passed", output.stdout)
         self.assertEqual(output.stdout.count("builtin "), 10)

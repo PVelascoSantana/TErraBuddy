@@ -1,3 +1,9 @@
 #pragma once
 #include <stdint.h>
-inline uint32_t esp_random(){static uint32_t v=1;v=v*1664525u+1013904223u;return v>>16;}
+
+inline uint32_t esp_random() {
+    static uint32_t v = 1;
+    v = v * 1664525u + 1013904223u;
+
+    return v >> 16;
+}

@@ -16,14 +16,17 @@ class FilesystemImageTests(unittest.TestCase):
     def test_assets_profiles_and_backup_logs_round_trip(self):
         backup = Path(os.environ["EXPERIMENT_BACKUP_DIR"]).resolve()
         original_logs = {name: (backup / name).read_bytes() for name in ("monitoring.csv", "events.txt")}
+
         with tempfile.TemporaryDirectory(prefix="terrabuddy-image-") as temp:
             temp = Path(temp)
             staging, extracted = temp / "data", temp / "extracted"
             # Only a temporary filesystem image is produced. No deployment script.
             shutil.copytree(ROOT / "TErraBuddy/data", staging)
             (staging / "logs").mkdir(exist_ok=True)
+
             for name, content in original_logs.items():
                 (staging / "logs" / name).write_bytes(content)
+
             expected = {p.relative_to(staging): hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in staging.rglob("*") if p.is_file()}
             payload = sum(p.stat().st_size for p in staging.rglob("*") if p.is_file())
@@ -37,8 +40,10 @@ class FilesystemImageTests(unittest.TestCase):
             actual = {p.relative_to(extracted): hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in extracted.rglob("*") if p.is_file()}
             self.assertEqual(actual, expected)
+
             for name, content in original_logs.items():
                 self.assertEqual((backup / name).read_bytes(), content)
+
             print(f"Offline LittleFS round-trip: {len(expected)} files, {payload} payload bytes, "
                   f"image={image.stat().st_size} bytes; source logs unchanged")
 

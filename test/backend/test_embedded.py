@@ -19,6 +19,7 @@ def build_and_run(output_directory):
                     str(ROOT / "test/backend/embedded_contract.cpp"),
                     *[str(ROOT / "TErraBuddy/src" / (name + ".cpp")) for name in SOURCES], "-o", str(executable)], check=True)
     run = subprocess.run([str(executable)], text=True, capture_output=True, check=True)
+
     return [json.loads(line) for line in run.stdout.splitlines()], run.stderr
 
 
@@ -27,8 +28,10 @@ class EmbeddedContractTests(unittest.TestCase):
     def setUpClass(cls):
         with tempfile.TemporaryDirectory(prefix="terrabuddy-host-") as temp:
             cls.cases, cls.report = build_and_run(temp)
+
         cls.by_name = {item["case"]: item for item in cls.cases}
         print(cls.report.strip())
+
         if os.environ.get("EMBEDDED_CASES_OUT"):
             Path(os.environ["EMBEDDED_CASES_OUT"]).write_text(json.dumps(cls.cases), encoding="utf-8")
 
@@ -46,9 +49,11 @@ class EmbeddedContractTests(unittest.TestCase):
             self.assertEqual(s["display"]["mode"], "DIAGNOSTIC")
             self.assertFalse(s["display"]["selection_supported"])
             self.assertEqual(s["profile"]["hash"], "12345678")
+
             for value in s["measurements"].values():
                 if value["status"] != "OK":
                     self.assertIsNone(value["value"])
+
             self.assertNotIn("air_humidity", s["assessments"])
             self.assertEqual(s["measurements"]["air_humidity"]["risk_reason"], "NOT_SCORED")
 
@@ -58,6 +63,7 @@ class EmbeddedContractTests(unittest.TestCase):
             self.assertEqual(s["measurements"][parameter]["status"], status)
             self.assertIsNone(s["assessments"][parameter]["adjusted_score"])
             self.assertIn(reason, s["plant"]["coverage_reasons"])
+
         self.assertIn("DAILY_HISTORY_UNAVAILABLE", self.snapshot("history")["plant"]["coverage_reasons"])
         self.assertIn("CLOCK_UNAVAILABLE", self.snapshot("no_clock")["plant"]["coverage_reasons"])
         self.assertIsNone(self.snapshot("no_clock")["daily_light"]["current"])
@@ -72,6 +78,7 @@ class EmbeddedContractTests(unittest.TestCase):
     def test_state_alert_and_pending_preservation(self):
         for state in ["HAPPY", "THIRSTY", "OVERWATERED", "HOT", "COLD", "LOW_LIGHT", "EXCESS_LIGHT", "SLEEPING", "UNKNOWN"]:
             self.assertEqual(self.snapshot(state)["plant"]["state"], state)
+
         self.assertEqual(self.snapshot("pending")["plant"]["state"], "HAPPY")
         self.assertEqual(self.snapshot("pending")["plant"]["pending_state"], "HOT")
         self.assertEqual(len(self.snapshot("all_alerts")["alerts"]), 7)

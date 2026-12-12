@@ -27,10 +27,10 @@ public:
     /** @brief Returns the previous completed day only if valid and current. */
     static bool result(const DailyCheckpoint& last, uint32_t today, DailyLightResult& out);
 private:
-    bool seen=false;
-    uint64_t previousUtc=0;
+    bool seen = false;
+    uint64_t previousUtc = 0;
     SensorReading previous{};
-    uint32_t day=0, covered=0;
-    double integral=0;
+    uint32_t day = 0, covered = 0;
+    double integral = 0;
 };
  

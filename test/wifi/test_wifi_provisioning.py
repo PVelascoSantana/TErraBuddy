@@ -20,10 +20,12 @@ class WiFiProvisioningTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "test"
             cmd = ["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", f"-I{SRC}"]
+
             if stubs:
                 cmd += [f"-I{TEST / 'stubs'}"]
             elif os.environ.get("WIFI_SANITIZERS") == "1":
                 cmd += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
+
             cmd += [str(SRC / module) for module in modules]
             cmd += [str(TEST / test), "-o", str(exe)]
             subprocess.run(cmd, check=True)

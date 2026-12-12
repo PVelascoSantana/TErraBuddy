@@ -4,8 +4,7 @@
 // Expressive night detection; does not alter GPSAM assessments.
 class NightDetector {
 public:
-    bool update(bool valid, float lux, uint32_t sampleMs,
-                uint32_t nowMs, uint64_t utcMs, const char* zoneRule = nullptr);
+    bool update(bool valid, float lux, uint32_t sampleMs, uint32_t nowMs, uint64_t utcMs, const char* zoneRule = nullptr);
     void reset();
 
 private:

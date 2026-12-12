@@ -124,12 +124,13 @@ try {
   await page.click('a[href="#personalise"]');
   await page.click('[data-preview-state="HOT"]');
   check(await page.locator('#plant-face').getAttribute('data-state') === 'UNKNOWN', 'Preview does not change monitoring');
+  const expression = await page.locator('#plant-face use').getAttribute('href');
   await page.fill('#preference-name', 'Lola');
-  await page.selectOption('#preference-pack', 'classic');
+  check(await page.locator('#preference-pack').count() === 0, 'Shared OLED expression system has no obsolete pack selector');
   await page.click('#save-preferences');
   await page.waitForFunction(() => document.querySelector('#preferences-status').textContent.includes('Personalización aplicada'));
   await page.waitForFunction(() => document.querySelector('#plant-name').textContent === 'Lola');
-  check(await page.locator('#plant-face').getAttribute('data-pack') === 'classic', 'Saved pack appears in authoritative snapshot');
+  check(await page.locator('#plant-face use').getAttribute('href') === expression, 'Naming leaves the shared authoritative expression unchanged');
   check(await page.locator('#plant-face').getAttribute('data-state') === 'UNKNOWN', 'Personalisation does not reset state');
   await page.click('a[href="#plant"]');
   await page.click('#water-button');await page.click('#confirm-watering');
@@ -156,8 +157,9 @@ try {
   await page.click('#activate-custom');
   await selectionConfirmation();
   await page.waitForFunction(() => document.querySelector('#species-name').textContent === 'Mi planta temporal');
+  await page.waitForFunction(() => location.hash === '#plant' && !document.querySelector('#plant-view').hidden);
   check(await page.locator('#care-section').isHidden(), 'Unknown custom profile has no invented care');
-  check((await text('#active-profile-label')).includes('Perfil activo: Mi planta temporal · personalizado y provisional'), 'Custom profile active and provisional');
+  check((await text('#active-profile-label')).includes('Perfil activo: Mi planta temporal · personalizado') && await page.evaluate(async () => (await (await fetch('/api/v1/monitoring')).json()).profile.provisional), 'Custom profile active and provisional in the authoritative snapshot');
   check(await page.locator('#plant-species-illustration use').getAttribute('href') === 'assets/icons.svg#botanical-custom', 'Dedicated custom illustration');
   check(await page.locator('#plant-species-illustration').isVisible(), 'Custom botanical illustration remains visible');
   check(await text('#watering-last') === 'Sin registro de riego', 'Custom context clears watering');
@@ -173,7 +175,8 @@ try {
   await page.click('#activate-custom');
   await selectionConfirmation();
   await page.waitForFunction(() => document.querySelector('#species-name').textContent === 'Manual');
-  check(await page.locator('#plant-illustration').getAttribute('src') === 'assets/custom.svg', 'Manual profile illustrated');
+  await page.waitForFunction(() => location.hash === '#plant' && !document.querySelector('#plant-view').hidden);
+  check(await page.locator('#plant-species-illustration use').getAttribute('href') === 'assets/icons.svg#botanical-custom' && await page.locator('#plant-species-illustration').isVisible(), 'Manual profile uses its own visible SVG symbol');
   await page.click('a[href="#species"]');
   await page.click('#active-profile-label button');
   check((await text('#profile-requirements')).includes('Rango óptimo sin datos'), 'Unknown thresholds explicit');
@@ -184,6 +187,7 @@ try {
   await page.click('#select-profile');
   await selectionConfirmation();
   await page.waitForFunction(() => document.querySelector('#species-name').textContent === 'Jade');
+  await page.waitForFunction(() => location.hash === '#plant' && !document.querySelector('#plant-view').hidden);
   check((await text('#care-title')) === 'Cuidados de Jade', 'Care updates after replacing a custom profile');
   check(await page.locator('#plant-species-illustration use').getAttribute('href') === 'assets/icons.svg#botanical-jade', 'Predefined profile uses its corresponding illustration');
   check(await page.locator('#plant-species-illustration').isVisible(), 'Jade botanical illustration is visible');
