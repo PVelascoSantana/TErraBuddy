@@ -4,7 +4,7 @@
 
 [`DataLogger`](../TErraBuddy/src/DataLogger.cpp) is an optional research tool intended for developers and users who want to conduct monitoring experiments, analyse environmental measurements or evaluate GPSAM behaviour over time.
 
-**Experimental logging is disabled by default, including after a reboot.** Sensor acquisition, GPSAM, alerts, the web interface and operational NVS checkpoints do not require experimental logs. No logging configuration is necessary for everyday use.
+**Experimental logging is disabled by default, including after a reboot.** Basic user functionality does not require logs at all.
 
 ## Recording an experiment
 
