@@ -25,6 +25,8 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The mock server simulates m
 | `src/` | HTML, CSS, JavaScript and SVG assets |
 | `fixtures/` | Simulated monitoring data and scenarios |
 | `tools/` | Build, mock server and asset utilities |
+| `package.json` | Development dependencies and npm scripts |
+| `package-lock.json` | Locked dependency versions for reproducible builds |
 | `../test/frontend/` | Frontend tests |
 
 ## Build and test
