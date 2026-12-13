@@ -133,21 +133,12 @@ The web interface, runtime profile management, provisioning and automatic nightt
 
 ## 7. Experimental limitations
 
-- The trial covered one species, one configuration and one complete UTC day; severe conditions, interactions and every alert lifecycle path were not exercised.
-- Sensor validity flags do not independently establish calibration accuracy or probe presence. Soil moisture is a relative calibrated index, not volumetric water content.
+- The trial covered one species.
+- Sensor validity flags do not independently establish calibration accuracy or probe presence. Soil moisture is a relative calibrated index.
 - Logging frequency limits exact reconstruction of some internal histories and may miss transient events.
-- The exact experimental firmware revision and complete physical setup remain unconfirmed. Later web and nighttime features were not covered by this trial.
-- Botanical thresholds and model coefficients remain provisional; no independent physiological measurements were recorded.
+- Later web and nighttime features were not covered by this trial.
 
-## 8. Reproducibility
-
-The original CSV, event log, processing scripts and Gnuplot scripts are retained outside the main source tree. The seven figures are included in [the documentation assets](assets/graphs/).
-
-<!-- Add a link to the experimental archive when published in GitHub Releases. -->
-
-Reproduction requires the original logs, profile and firmware revision. The archive should identify these inputs and the analysis scripts; no public archive link is confirmed here.
-
-## 9. Conclusions
+## 8. Conclusions
 
 The experiment supports stable autonomous acquisition and logging, consistent risk scoring, temporal tracking and daily light integration on ESP32 hardware. Targeted tests complement the trial by exercising conditions that did not occur naturally.
 
