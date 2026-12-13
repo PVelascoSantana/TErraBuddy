@@ -6,7 +6,7 @@ This guide describes how to install TErraBuddy on an ESP32, upload its botanical
 
 ## 1. Hardware and toolchain
 
-Connect the sensors and OLED according to the GPIO assignments and I2C addresses in [`Config.h`](../TErraBuddy/src/include/Config.h) (or change Config.h according to the desire directions). Check the soil probe calibration and configuration before starting monitoring (recommendation: do a soil calibration with dry and wet soil and change the values according). Disconnected probe generates a 0% soil moisture value.
+Connect the sensors and OLED according to the GPIO assignments and I2C addresses in [`Config.h`](../TErraBuddy/src/include/Config.h) (or change Config.h according to the desire directions). Check the soil probe calibration and configuration before starting monitoring (recommendation: do a soil calibration with dry and wet soil and change the config values according to it). Disconnected probe generates a 0% soil moisture value.
 
 Install Arduino IDE and the **esp32 by Espressif Systems** boards package. The following configuration is the reference compilation target used during development:
 

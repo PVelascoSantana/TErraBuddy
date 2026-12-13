@@ -54,15 +54,15 @@ Unknown severity is preserved rather than replaced with a fabricated score. Air 
 
 ## Hardware
 
-| Component | Purpose | Sampling |
-|---|---|---|
-| ESP32 | Controller | — |
-| SHT3X | Temperature and relative air humidity | 30 s |
-| BH1750 | Illuminance | 30 s |
-| YL-69 | Relative calibrated soil moisture | 300 s |
-| SH1107 OLED | 128×128 local display | ~1 s  |
+| Component | Purpose |
+|---|---|
+| ESP32 | Controller |
+| SHT3X | Temperature and relative air humidity |
+| BH1750 | Illuminance |
+| YL-69 | Relative calibrated soil moisture |
+| SH1107 OLED | 128×128 local display |
 
-Soil calibration remains provisional. Its percentage is a relative index, not volumetric water content, and ADC validity cannot establish probe presence.
+Soil calibration remains provisional. Its percentage is a relative index, not volumetric water content, and ADC validity cannot establish probe presence (soil calibration is recommended).
 
 ## Quick start
 

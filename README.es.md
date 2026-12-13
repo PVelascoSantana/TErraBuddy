@@ -55,15 +55,15 @@ La gravedad desconocida se conserva como tal en lugar de asignar una puntuación
 
 ## Hardware
 
-| Componente | Función | Muestreo |
-|---|---|---|
-| ESP32 | Controlador | — |
-| SHT3X | Temperatura y humedad relativa del aire | 30 s |
-| BH1750 | Luminosidad | 30 s |
-| YL-69 | Humedad relativa calibrada del suelo | 300 s |
-| OLED SH1107 | Pantalla local de 128×128 | ~1 s |
+| Componente | Función |
+|---|---|
+| ESP32 | Controlador |
+| SHT3X | Temperatura y humedad relativa del aire |
+| BH1750 | Luminosidad |
+| YL-69 | Humedad relativa calibrada del suelo |
+| OLED SH1107 | Pantalla local de 128×128 |
 
-La calibración del suelo sigue siendo provisional. Su porcentaje es un índice relativo, no una medida del contenido volumétrico de agua, y la validez de la lectura ADC no permite determinar si la sonda está conectada.
+La calibración del suelo sigue siendo provisional. Su porcentaje es un índice relativo, no una medida del contenido volumétrico de agua, y la validez de la lectura ADC no permite determinar si la sonda está conectada (recomendable calibrar el suelo).
 
 ## Instalación rápida
 
