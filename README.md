@@ -8,75 +8,33 @@ English · [Español](README.es.md)
 
 ## Overview
 
-TErraBuddy is a Tamagotchi-inspired embedded plant monitoring system built around the ESP32, designed to interpret environmental conditions and communicate a plant's needs.
+TErraBuddy is a Tamagotchi-inspired embedded plant monitoring system built around the ESP32. It interprets environmental measurements according to the needs of each plant species and communicates which conditions require attention through an interactive local web interface.
 
-Rather than simply displaying sensor readings, TErraBuddy evaluates environmental risks according to species-specific requirements, temporal persistence and interactions between environmental parameters. Its decision-making engine is powered by **GPSAM (Generalized Plant Stress Assessment Model)**, a custom heuristic developed for this project.
+Rather than simply displaying sensor readings, TErraBuddy evaluates environmental risks, tracks persistent deviations and considers interactions between environmental parameters. Its decision-making engine is powered by **GPSAM (Generalized Plant Stress Assessment Model)**, a custom heuristic developed for this project.
 
-The backend combines concurrent sensor acquisition, dynamic risk assessment, plant state management, independent alert lifecycles and persistent data logging.
+Developed as an academic project at the University of Granada, TErraBuddy combines embedded systems, botanical knowledge and an approachable interface to make everyday plant care more informative and engaging.
 
-> **Prototype photographs:** pending.
-
-## Development status and roadmap
-
-| Area | Status |
-|---|---|
-| GPSAM backend, Steps 1–10 | Implemented and operational |
-| NVS persistence and UTC light integration | Development tests reported successful on ESP32 |
-| Autonomous 48-hour trial | Done |
-| Archived test suite | Recompilation against current firmware pending |
-| Final frontend, web server and Telegram | Planned |
-| Automatic nighttime detection | Planned |
-
-- [x] Sensor acquisition and botanical catalogue
-- [x] GPSAM risk evaluation, history and interactions
-- [x] Dynamic priorities, state machine and alerts
-- [x] Persistent storage, UTC integration and diagnostics
-- [x] Autonomous logging infrastructure
-- [x] Complete the 48-hour experiment and analyse logs
-- [x] Recompile the archived test suite and refine calibration
-- [ ] Automatic nighttime detection
-- [ ] Final frontend, ESP32 web server and Telegram integration
-- [ ] Further botanical and scientific validation
+<p align="center">
+  <img src="docs/assets/UI_pics/frontend_readme.png" alt="TErraBuddy monitoring dashboard" width="49%" />
+  <img src="docs/assets/UI_pics/frontend_readme.png" alt="Assembled TErraBuddy academic prototype in the plant" width="49%" />
+</p>
 
 ## Main features
 
-- **Concurrent acquisition:** three periodic FreeRTOS tasks, shared I2C bus synchronisation and thread-safe snapshots.
-- **Species-specific configuration:** ten initial versioned JSON profiles, loaded from LittleFS without changing the evaluation logic.
+- **Real-time monitoring:** temperature, relative air humidity, relative soil moisture and illuminance, acquired concurrently through FreeRTOS tasks.
+- **Botanical catalogue:** ten built-in species profiles and a configurable custom profile, with runtime species selection.
 - **GPSAM:** individual and combined environmental risks, continuous exposure, historical trends and daily light integration.
-- **Decision logic:** dynamic lexicographic priorities, state hysteresis and independent alert activation, escalation, reminders and recovery.
-- **Persistent storage:** profile selection, hourly records, daily light and alert checkpoints protected by schema and integrity checks.
-- **Autonomous validation:** periodic CSV records, event logs, serial extraction and OLED diagnostics.
-- **Dual time references:** monotonic timing for control logic and SNTP-derived UTC for dated records and daily boundaries.
+- **Decision logic:** dynamic priorities, nine plant states, state hysteresis, automatic nighttime detection and independent environmental alerts.
+- **Local web interface:** live measurements, species catalogue, plant name personalisation, expression previews, care guidance and device settings.
+- **WiFi provisioning:** initial network configuration through a temporary access point, with no hard-coded credentials required.
+- **Persistent storage:** profile-aware monitoring checkpoints in NVS, with integrity checks. Runtime species selection and plant personalisation are session-only.
+- **Experimental logging:** on-demand CSV records, event and context logs, and serial data extraction for research and validation.
 
 ## Software architecture
 
-```mermaid
-flowchart TD
-  S[Sensors / FreeRTOS] --> E[Individual risk and history]
-  P[JSON botanical profile] --> E
-  E --> T[Temporal assessment]
-  T --> C[Combined risks]
-  S --> D[UTC daily light]
-  P --> D
-  D --> DT[Daily temporal assessment]
-  C --> Q[Dynamic priority]
-  DT --> Q
-  Q --> M[Plant state]
-  C --> A[Independent alerts]
-  DT --> A
-  S --> N[NVS checkpoints]
-  D --> N
-  A --> N
-  M --> L[LittleFS logs]
-  A --> L
-  C --> L
-  S --> L
-  S --> O[OLED diagnostics]
-```
+The firmware is implemented in C/C++ using the Arduino-ESP32 framework and FreeRTOS. Independent sensor acquisition tasks feed the modular GPSAM backend, which publishes coherent monitoring snapshots to the embedded HTTP server and local display. Botanical profiles and web assets are stored in LittleFS, while NVS retains compatible monitoring checkpoints and device settings. The frontend is built with HTML, CSS and JavaScript and runs directly from the ESP32 over the local network, without an external application server. Experimental logging operates independently of the ordinary monitoring workflow.
 
-Daily light assessments enter priorities and alerts separately from instantaneous interactions. The main sketch coordinates all modules. Instantaneous evaluation can continue without WiFi.
-
-[Detailed architecture, interfaces and technplogy stack](docs/ARCHITECTURE.md)
+[Detailed architecture, module interfaces and data flow](docs/ARCHITECTURE.md)
 
 ## GPSAM
 
@@ -102,29 +60,34 @@ Unknown severity is preserved rather than replaced with a fabricated score. Air 
 | SHT3X | Temperature and relative air humidity | 30 s |
 | BH1750 | Illuminance | 30 s |
 | YL-69 | Relative calibrated soil moisture | 300 s |
-| SH1107 OLED | 128×128 hardware diagnostics | ~1 s refresh |
+| SH1107 OLED | 128×128 local display | ~1 s  |
 
 Soil calibration remains provisional. Its percentage is a relative index, not volumetric water content, and ADC validity cannot establish probe presence.
 
 ## Quick start
 
-1. Install Arduino IDE with ESP32 board support, ArduinoJson 7, Adafruit SHT31, BH1750 and U8g2.
-2. Open `TErraBuddy/TErraBuddy.ino`. Check GPIO assignments and calibration in [`Config.h`](TErraBuddy/src/include/Config.h), and configure `PROFILE_OVERRIDE`, `SOIL_READY` and optional WiFi credentials. The fallback profile is `boston_fern`.
-3. Upload the botanical catalogue using the [LittleFS procedure](docs/BOTANICAL_PROFILES.md#uploading-the-catalogue-to-esp32-flash).
-4. Compile and upload the firmware for the selected ESP32 board and partition configuration.
-5. Open serial at 115200 baud and verify the OLED and log status.
+1. Install Arduino IDE with the **esp32 by Espressif Systems** board package, ArduinoJson 7, Adafruit SHT31, BH1750 and U8g2.
+2. Assemble the hardware and check the GPIO assignments and soil calibration in [`Config.h`](TErraBuddy/src/include/Config.h).
+3. Open [`TErraBuddy/TErraBuddy.ino`](TErraBuddy/TErraBuddy.ino) and select the appropriate board and partition scheme. The tested configuration uses ESP32 Dev Module, 4 MB flash and the default 4 MB partition scheme.
+4. Compile and upload the firmware, then upload the complete [`data/`](TErraBuddy/data/) directory as a **LittleFS** image, including the botanical profiles and prebuilt web assets. Follow the [deployment guide](docs/DEPLOYMENT.md).
+5. On first startup, connect to the `TErraBuddy-Setup` WiFi network using the temporary password shown by the device. Open `http://192.168.4.1` and configure your local WiFi network.
+6. Connect your browser to the same local network and open the device IP address displayed on the OLED or serial monitor (115200 baud). Select your plant species and configure the local time zone in the web interface.
 
-**Important:** never commit real WiFi credentials. Export existing logs before uploading a new LittleFS image. Do not flash test firmware during an autonomous trial.
+The repository includes the prebuilt frontend, so Node.js is not required for normal installation. See the [frontend development guide](frontend/README.md) to modify and rebuild the interface.
 
-[Log extraction](docs/DATA_LOGGING.md#export-procedure)
+**Important:** use a trusted local network. Export any experimental logs before replacing the LittleFS image, as uploading it replaces the filesystem contents.
 
 ## Testing and validation
 
-The [test suite](TErraBuddy/test/README.md) contains 14 independent Arduino sketches for hardware, individual modules and integration. Historical development reports include 18/18 priority checks, 20/20 state checks and 18/18 alert checks on desktop C++11, plus successful Step 10 tests on ESP32. The reorganised archive has not been fully recompiled against the current firmware; it is not a new execution report.
+TErraBuddy includes automated host-based tests for the firmware, management API, logging, WiFi provisioning and web interface, together with Arduino sketches for hardware checks and incremental GPSAM validation. Browser tests cover navigation, species management, production API integration and accessibility.
 
-A 48-hour autonomous trial with a Boston fern is underway, targeting approximately 2,880 periodic records. Results are pending. This trial assesses software and hardware operation, not scientific validation of GPSAM.
+An autonomous experiment with a Boston fern (*Nephrolepis exaltata*) ran for approximately **50 hours**, collecting **2,958 monitoring records**. The resulting data were used to analyse sampling cadence, sensor behaviour, risk calculations, temporal persistence, daily light integration and state transitions. The experiment provides functional and mathematical evidence of the system's operation under the observed conditions; it does not establish biological validity for GPSAM.
 
-[Testing procedure and experimental methodology](docs/VALIDATION.md)
+| Resource | Contents |
+|---|---|
+| [Test suite](test/README.md) | Test organisation, requirements and execution instructions |
+| [Validation and experimental results](docs/VALIDATION.md) | Hardware and software validation, 50-hour experiment, results and limitations |
+| [Data logging](docs/DATA_LOGGING.md) | Experimental record formats, logging commands and data extraction |
 
 ## Development methodology
 
@@ -132,9 +95,9 @@ TErraBuddy follows **Spec-Driven Development (SDD)** principles through an AI-as
 
 I define the system architecture, technical requirements and module specifications, actively participate in backend implementation, and review and validate the resulting software on physical hardware.
 
-Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development. 
+Five specialised agents assist with programming, documentation, botanical expertise, research and frontend development.
 
-The entire `test/` directory, including its sketches, helper and README, was generated **100% by AI**.
+The testing infrastructure was developed with AI assistance; the original Arduino test suite, including its sketches, helper and README, was generated **100% by AI**.
 
 [Development workflow and AI contributions](docs/DEVELOPMENT.md)
 
@@ -142,10 +105,15 @@ The entire `test/` directory, including its sketches, helper and README, was gen
 
 | Guide | Contents |
 |---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Modules, interfaces, concurrency and data flow |
+| [Architecture](docs/ARCHITECTURE.md) | Modules, interfaces, concurrency, storage and data flow |
 | [GPSAM](docs/GPSAM.md) | Equations, interactions, priorities, states and alerts |
-| [Botanical profiles](docs/BOTANICAL_PROFILES.md) | JSON schema, confidence and catalogue upload |
-| [Storage](docs/STORAGE.md) | NVS layout, CRC32, recovery and checkpoints |
-| [Data logging](docs/DATA_LOGGING.md) | 47-field CSV dictionary, commands and export |
-| [Validation](docs/VALIDATION.md) | Tests, reproducibility and experiment results |
+| [Botanical profiles](docs/BOTANICAL_PROFILES.md) | JSON schema, confidence levels and species catalogue |
+| [Deployment](docs/DEPLOYMENT.md) | Hardware configuration, firmware upload, LittleFS and WiFi setup |
+| [Data logging](docs/DATA_LOGGING.md) | Experimental records, commands and export |
+| [Validation](docs/VALIDATION.md) | Test methodology, reproducibility and experimental results |
 | [Development](docs/DEVELOPMENT.md) | SDD, AI roles and incremental workflow |
+| [Frontend](frontend/README.md) | Web interface, development tools and build process |
+
+## License
+
+TErraBuddy is distributed under the [GNU General Public License v3.0](LICENSE).

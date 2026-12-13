@@ -1,6 +1,6 @@
 # TErraBuddy
 
-Monitorización autónoma de plantas y evaluación del riesgo ambiental sobre ESP32
+Monitorización autónoma de plantas y evaluación de riesgos ambientales sobre ESP32
 
 [English](README.md) · Español
 
@@ -8,89 +8,48 @@ Monitorización autónoma de plantas y evaluación del riesgo ambiental sobre ES
 
 ## Descripción general
 
-TErraBuddy es un sistema embebido de monitorización de plantas inspirado en el concepto de Tamagotchi y basado en el ESP32, diseñado para interpretar las condiciones ambientales y comunicar las necesidades de la planta.
+TErraBuddy es un sistema embebido de monitorización de plantas inspirado en los Tamagotchi y desarrollado sobre ESP32. Interpreta las mediciones ambientales según las necesidades de cada especie y comunica qué condiciones requieren atención mediante una interfaz web local e interactiva.
 
-En lugar de limitarse a mostrar las lecturas de los sensores, TErraBuddy evalúa los riesgos ambientales en función de los requisitos específicos de cada especie, la persistencia temporal y las interacciones entre parámetros ambientales. Su motor de toma de decisiones se basa en **GPSAM (Generalized Plant Stress Assessment Model)**, un modelo heurístico desarrollado específicamente para este proyecto.
+En lugar de limitarse a mostrar los valores de los sensores, TErraBuddy evalúa los riesgos ambientales, realiza un seguimiento de las desviaciones persistentes y considera las interacciones entre parámetros ambientales. Su motor de decisión se basa en **GPSAM (Generalized Plant Stress Assessment Model)**, un modelo heurístico propio desarrollado para este proyecto.
 
-El backend combina adquisición concurrente de datos, evaluación dinámica de riesgos, gestión del estado de la planta, ciclos de vida independientes para las alertas y registro persistente de datos.
+Desarrollado como proyecto académico en la Universidad de Granada, TErraBuddy combina sistemas embebidos, conocimiento botánico y una interfaz cercana para facilitar el cuidado cotidiano de las plantas.
 
-> **Fotografías del prototipo:** pendientes.
+<p align="center">
+  <img src="docs/assets/UI_pics/frontend_readme.png" alt="TErraBuddy dashboard principal" width="49%" />
+  <img src="docs/assets/UI_pics/frontend_readme.png" alt="Prototipo académico de TErraBuddy en la planta" width="49%" />
+</p>
 
-## Estado del desarrollo y roadmap
-
-| Área | Estado |
-|---|---|
-| Backend GPSAM, pasos 1–10 | Implementado y operativo |
-| Persistencia NVS e integración lumínica UTC | Pruebas de desarrollo superadas en ESP32 según el informe |
-| Ensayo autónomo de 48 horas | Hecho |
-| Suite de pruebas archivada | Pendiente de recompilación contra el firmware actual |
-| Frontend final, servidor web y Telegram | Planificados |
-| Detección automática de noche | Planificada |
-
-- [x] Adquisición de sensores y catálogo botánico
-- [x] Evaluación GPSAM, historial e interacciones
-- [x] Prioridades dinámicas, máquina de estados y alertas
-- [x] Persistencia, integración UTC y diagnóstico
-- [x] Infraestructura de registro autónomo
-- [x] Completar el ensayo de 48 horas y analizar los registros
-- [x] Recompilar la suite archivada y mejorar la calibración
-- [ ] Detección automática de noche
-- [ ] Frontend final, servidor web ESP32 e integración Telegram
-- [ ] Validación botánica y científica adicional
 
 ## Características principales
 
-- **Adquisición concurrente:** tres tareas periódicas FreeRTOS, sincronización del bus I2C y acceso seguro a las últimas lecturas.
-- **Configuración por especie:** diez perfiles iniciales JSON versionados, cargados desde LittleFS sin modificar la lógica de evaluación.
-- **GPSAM:** riesgos individuales y combinados, exposición continua, tendencias históricas e integración lumínica diaria.
-- **Lógica de decisión:** prioridades lexicográficas dinámicas, histéresis y gestión independiente de activación, escalamiento, recordatorios y recuperación de alertas.
-- **Persistencia:** selección de perfil, registros horarios y checkpoints de luz diaria y alertas, con comprobación de versión e integridad.
-- **Validación autónoma:** registros CSV periódicos, eventos, extracción serie y diagnóstico OLED.
-- **Doble referencia temporal:** tiempo monotónico para la lógica de control y UTC mediante SNTP para registros fechados y límites diarios.
+- **Monitorización en tiempo real:** temperatura, humedad relativa del aire, humedad relativa del suelo y luminosidad, adquiridas concurrentemente mediante tareas FreeRTOS.
+- **Catálogo botánico:** diez perfiles de especies predefinidos y un perfil personalizado configurable, con selección de especie en tiempo de ejecución.
+- **GPSAM:** riesgos ambientales individuales y combinados, exposición continua, tendencias históricas e integración diaria de luz.
+- **Lógica de decisión:** prioridades dinámicas, nueve estados de la planta, histéresis, detección nocturna automática y alertas ambientales independientes.
+- **Interfaz web local:** mediciones en directo, catálogo de especies, personalización del nombre, vista previa de expresiones, recomendaciones de cuidado y ajustes del dispositivo.
+- **Configuración WiFi:** configuración inicial de la red mediante un punto de acceso temporal, sin necesidad de credenciales en el código fuente.
+- **Almacenamiento persistente:** puntos de restauración de la monitorización asociados al perfil en NVS, con comprobaciones de integridad. La selección de especie y la personalización son temporales durante la sesión.
+- **Registro experimental:** registros CSV bajo demanda, eventos, contextos y extracción de datos por puerto serie para investigación y validación.
 
-## Arquitectura del software
+## Arquitectura software
 
-```mermaid
-flowchart TD
-  S[Sensores / FreeRTOS] --> E[Riesgo individual e historial]
-  P[Perfil botanico JSON] --> E
-  E --> T[Evaluacion temporal]
-  T --> C[Riesgos combinados]
-  S --> D[Luz diaria UTC]
-  P --> D
-  D --> DT[Evaluacion temporal diaria]
-  C --> Q[Prioridad dinamica]
-  DT --> Q
-  Q --> M[Estado de la planta]
-  C --> A[Alertas independientes]
-  DT --> A
-  S --> N[Checkpoints NVS]
-  D --> N
-  A --> N
-  M --> L[Registros LittleFS]
-  A --> L
-  C --> L
-  S --> L
-  S --> O[Diagnostico OLED]
-```
+El firmware está implementado en C/C++ mediante Arduino-ESP32 y FreeRTOS. Las tareas independientes de adquisición alimentan el backend modular de GPSAM, que publica instantáneas coherentes de monitorización para el servidor HTTP embebido y la pantalla local. Los perfiles botánicos y los recursos web se almacenan en LittleFS, mientras que NVS conserva los puntos de restauración compatibles y los ajustes del dispositivo. El frontend está desarrollado con HTML, CSS y JavaScript y se sirve directamente desde el ESP32 a través de la red local, sin necesidad de un servidor de aplicaciones externo. El registro experimental funciona de manera independiente de la monitorización habitual.
 
-La evaluación lumínica diaria interviene en las prioridades y las alertas por separado de las interacciones instantáneas. El sketch principal coordina los módulos. La evaluación instantánea puede continuar sin WiFi.
-
-[Arquitectura, interfaces detalladas y stack de tecnologías](docs/ARCHITECTURE.md)
+[Arquitectura detallada, interfaces de los módulos y flujo de datos](docs/ARCHITECTURE.md)
 
 ## GPSAM
 
-El **Generalized Plant Stress Assessment Model** es una heurística de ingeniería propia del proyecto. Estima riesgos ambientales a partir de umbrales botánicos, persistencia temporal, tendencias e interacciones, y ordena las condiciones para determinar estados y alertas. No es un modelo de estrés fisiológico validado científicamente.
+El **Generalized Plant Stress Assessment Model** es un modelo heurístico de ingeniería propio del proyecto. Estima los riesgos ambientales mediante umbrales botánicos, persistencia temporal, tendencias e interacciones, y establece prioridades para determinar los estados de la planta y las alertas. No es un modelo fisiológico de estrés validado científicamente.
 
-Para las desviaciones admitidas fuera del intervalo óptimo:
+Para desviaciones evaluables fuera del intervalo óptimo:
 
 $$R=\min\left(100,80\frac{|x-O|}{|C-O|}\right)$$
 
-Aquí $x$ es el valor medido, $O$ el límite óptimo correspondiente y $C$ el crítico. El riesgo es cero dentro del intervalo óptimo, 80 en el límite crítico y se limita a 100.
+Donde $x$ es el valor medido, $O$ el límite óptimo correspondiente y $C$ el límite crítico. El riesgo es cero dentro del intervalo óptimo, alcanza 80 en el límite crítico y está limitado a 100.
 
-Por ejemplo, con límites superiores hipotéticos de 25 °C (óptimo) y 35 °C (crítico), una lectura de 30 °C obtiene **40/100**. Estos valores ilustran el modelo, no las necesidades de una especie concreta.
+Por ejemplo, con límites superiores hipotéticos de 25 °C (óptimo) y 35 °C (crítico), una medición de 30 °C obtiene una puntuación de **40/100**. Estos valores ilustran el modelo y no corresponden a una especie concreta.
 
-Se conserva la gravedad desconocida sin inventar puntuaciones. La humedad ambiental se monitoriza, pero no se puntúa; el déficit lumínico se evalúa mediante exposición diaria.
+La gravedad desconocida se conserva como tal en lugar de asignar una puntuación sin fundamento. La humedad ambiental se monitoriza, pero no se puntúa; la falta de luz se evalúa mediante la exposición diaria.
 
 [Especificación matemática completa](docs/GPSAM.md)
 
@@ -99,55 +58,63 @@ Se conserva la gravedad desconocida sin inventar puntuaciones. La humedad ambien
 | Componente | Función | Muestreo |
 |---|---|---|
 | ESP32 | Controlador | — |
-| SHT3X | Temperatura y humedad relativa ambiental | 30 s |
-| BH1750 | Iluminancia | 30 s |
-| YL-69 | Humedad relativa calibrada del sustrato | 300 s |
-| SH1107 OLED | Diagnóstico de hardware 128×128 | ~1 s de refresco |
+| SHT3X | Temperatura y humedad relativa del aire | 30 s |
+| BH1750 | Luminosidad | 30 s |
+| YL-69 | Humedad relativa calibrada del suelo | 300 s |
+| OLED SH1107 | Pantalla local de 128×128 | ~1 s |
 
-La calibración del suelo sigue siendo provisional. Su porcentaje es un índice relativo, no contenido volumétrico de agua; una lectura ADC válida no confirma la presencia física de la sonda.
+La calibración del suelo sigue siendo provisional. Su porcentaje es un índice relativo, no una medida del contenido volumétrico de agua, y la validez de la lectura ADC no permite determinar si la sonda está conectada.
 
-## Inicio rápido
+## Instalación rápida
 
-1. Instalar Arduino IDE con soporte ESP32, ArduinoJson 7, Adafruit SHT31, BH1750 y U8g2.
-2. Abrir `TErraBuddy/TErraBuddy.ino`. Comprobar pines y calibración en [`Config.h`](TErraBuddy/src/include/Config.h), y configurar `PROFILE_OVERRIDE`, `SOIL_READY` y las credenciales WiFi opcionales. El perfil alternativo predeterminado es `boston_fern`.
-3. Cargar el catálogo botánico mediante el [procedimiento LittleFS](docs/BOTANICAL_PROFILES.md#uploading-the-catalogue-to-esp32-flash).
-4. Compilar y cargar el firmware para la placa ESP32 y configuración de particiones seleccionadas.
-5. Abrir el monitor serie a 115200 baudios y comprobar el OLED y el estado del registro.
+1. Instalar Arduino IDE con el paquete de placas **esp32 by Espressif Systems**, ArduinoJson 7, Adafruit SHT31, BH1750 y U8g2.
+2. Montar el hardware y comprobar la asignación de pines GPIO y la calibración del suelo en [`Config.h`](TErraBuddy/src/include/Config.h).
+3. Abrir [`TErraBuddy/TErraBuddy.ino`](TErraBuddy/TErraBuddy.ino) y seleccionar la placa y el esquema de particiones adecuados. La configuración probada utiliza ESP32 Dev Module, 4 MB de flash y el esquema de particiones predeterminado de 4 MB.
+4. Compilar y cargar el firmware, y después cargar el directorio [`data/`](TErraBuddy/data/) completo como imagen **LittleFS**, incluidos los perfiles botánicos y los recursos web precompilados. Seguir la [guía de despliegue](docs/DEPLOYMENT.md).
+5. En el primer arranque, conectarse a la red WiFi `TErraBuddy-Setup` con la contraseña temporal mostrada por el dispositivo. Abrir `http://192.168.4.1` y configurar la red WiFi local.
+6. Conectar el navegador a la misma red local y abrir la dirección IP del dispositivo, mostrada en la pantalla OLED o en el monitor serie (115200 baudios). Seleccionar la especie y configurar la zona horaria en la interfaz web.
 
-**Importante:** no publicar credenciales WiFi reales. Exportar los registros antes de cargar una nueva imagen LittleFS. No cargar firmware de pruebas durante un ensayo autónomo.
+El repositorio incluye el frontend precompilado, por lo que no es necesario instalar Node.js para una instalación normal. Para modificar y recompilar la interfaz, consultar la [guía de desarrollo frontend](frontend/README.md).
 
-[Extracción de registros](docs/DATA_LOGGING.md#export-procedure)
+**Importante:** utilizar una red local de confianza. Exportar los registros experimentales antes de sustituir la imagen LittleFS, ya que su carga reemplaza el contenido del sistema de archivos.
 
 ## Pruebas y validación
 
-La [suite de pruebas](TErraBuddy/test/README.md) contiene 14 sketches independientes de Arduino para hardware, módulos e integración. Los informes históricos incluyen 18/18 comprobaciones de prioridad, 20/20 de estados y 18/18 de alertas superadas en C++11 de escritorio, además de las pruebas del paso 10 superadas en ESP32. El archivo reorganizado no se ha recompilado por completo contra el firmware actual y no constituye un nuevo informe de ejecución.
+TErraBuddy incluye pruebas automatizadas ejecutables en el ordenador para el firmware, la API de gestión, el registro de datos, la configuración WiFi y la interfaz web, junto con sketches de Arduino para comprobar el hardware y validar incrementalmente GPSAM. Las pruebas de navegador cubren la navegación, la gestión de especies, la integración con la API de producción y la accesibilidad.
 
-Está en curso un ensayo autónomo de 48 horas con un helecho de Boston, con aproximadamente 2.880 registros periódicos esperados. Los resultados están pendientes. El ensayo evalúa el funcionamiento del software y hardware, no la validez científica de GPSAM.
+Se realizó un experimento autónomo de aproximadamente **50 horas** con un helecho de Boston (*Nephrolepis exaltata*), durante el cual se obtuvieron **2.958 registros de monitorización**. Los datos permitieron analizar la cadencia de muestreo, el comportamiento de los sensores, los cálculos de riesgo, la persistencia temporal, la integración diaria de luz y las transiciones de estado. El experimento aporta evidencia funcional y matemática del funcionamiento del sistema en las condiciones observadas, pero no constituye una validación biológica de GPSAM.
 
-[Procedimiento de pruebas y metodología experimental](docs/VALIDATION.md)
+| Recurso | Contenido |
+|---|---|
+| [Suite de pruebas](test/README.md) | Organización, requisitos e instrucciones de ejecución |
+| [Validación y resultados experimentales](docs/VALIDATION.md) | Validación del hardware y software, experimento de 50 horas, resultados y limitaciones |
+| [Registro de datos](docs/DATA_LOGGING.md) | Formatos de registro experimental, comandos y extracción de datos |
 
 ## Metodología de desarrollo
 
-TErraBuddy sigue los principios del **Spec-Driven Development (SDD)** mediante un flujo de trabajo multiagente asistido por inteligencia artificial.
+TErraBuddy sigue los principios de **Spec-Driven Development (SDD)** mediante un flujo de trabajo multiagente asistido por IA.
 
 Defino la arquitectura del sistema, los requisitos técnicos y las especificaciones de los módulos, participo activamente en la implementación del backend y reviso y valido el software resultante sobre hardware físico.
 
-Cinco agentes de IA especializados proporcionan asistencia en las áreas de programación, documentación, botánica, investigación y desarrollo frontend.
+Cinco agentes especializados colaboran en programación, documentación, conocimiento botánico, investigación y desarrollo frontend.
 
-Todo el directorio `test/`, incluidos los sketches de prueba, los scripts auxiliares y su README, ha sido generado **100 % mediante IA**.
+La infraestructura de pruebas se ha desarrollado con asistencia de IA; la suite original de pruebas de Arduino, incluidos sus sketches, script auxiliar y README, fue generada **al 100 % por IA**.
 
-[Flujo de trabajo y contribuciones de la IA](docs/DEVELOPMENT.md)
+[Flujo de desarrollo y contribuciones de la IA](docs/DEVELOPMENT.md)
 
 ## Documentación
 
-Las guías técnicas se mantienen en inglés.
-
 | Guía | Contenido |
 |---|---|
-| [Arquitectura](docs/ARCHITECTURE.md) | Módulos, interfaces, concurrencia y flujo de datos |
+| [Arquitectura](docs/ARCHITECTURE.md) | Módulos, interfaces, concurrencia, almacenamiento y flujo de datos |
 | [GPSAM](docs/GPSAM.md) | Ecuaciones, interacciones, prioridades, estados y alertas |
-| [Perfiles botánicos](docs/BOTANICAL_PROFILES.md) | Esquema JSON, confianza y carga del catálogo |
-| [Persistencia](docs/STORAGE.md) | Formato NVS, CRC32, recuperación y checkpoints |
-| [Registro de datos](docs/DATA_LOGGING.md) | Diccionario CSV de 47 campos, comandos y exportación |
-| [Validación](docs/VALIDATION.md) | Pruebas, reproducibilidad y resultados experimentales |
-| [Desarrollo](docs/DEVELOPMENT.md) | SDD, roles de IA y flujo incremental |
+| [Perfiles botánicos](docs/BOTANICAL_PROFILES.md) | Esquema JSON, niveles de confianza y catálogo de especies |
+| [Despliegue](docs/DEPLOYMENT.md) | Configuración del hardware, carga del firmware, LittleFS y WiFi |
+| [Registro de datos](docs/DATA_LOGGING.md) | Registros experimentales, comandos y exportación |
+| [Validación](docs/VALIDATION.md) | Metodología de pruebas, reproducibilidad y resultados experimentales |
+| [Desarrollo](docs/DEVELOPMENT.md) | SDD, roles de IA y flujo de trabajo incremental |
+| [Frontend](frontend/README.md) | Interfaz web, herramientas de desarrollo y proceso de compilación |
+
+## Licencia
+
+TErraBuddy se distribuye bajo la [GNU General Public License v3.0](LICENSE).
