@@ -8,7 +8,7 @@ GPSAM is a project-specific parametric engineering heuristic that converts envir
 
 The model combines species-specific limits, numerical severity, continuous exposure, historical trends and interactions. Its outputs support a consolidated state and independent alerts. GPSAM estimates **environmental risk**, not measured physiological damage, and is neither an established botanical standard nor a scientifically validated physiological stress model.
 
-Some mathematical symbols are written in plain text for compatibility with Markdown renderers.
+NOTE: some mathematical symbols are written in plain text for compatibility with Markdown renderers.
 
 ## 2. Design principles
 
