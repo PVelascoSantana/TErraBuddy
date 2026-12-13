@@ -6,11 +6,9 @@
 
 ## Botanical sources and confidence
 
-The built-in profiles are based on specialist botanical and horticultural references selected for their reliability. Each JSON file records its supporting references in the `sources` field, grouped by environmental parameter, so the origin of the configuration can be consulted directly.
+The built-in profiles are based on specialist botanical references selected for their reliability. Each JSON file records its supporting references in the `sources` field, grouped by environmental parameter, so the origin of the configuration can be consulted directly.
 
 Published cultivation guidance does not always provide precise numerical critical limits or exposure tolerances suitable for an embedded risk model. Where necessary, qualitative guidance is translated into provisional numerical estimates, with confidence codes distinguishing documented, derived, estimated and unknown values. Unsupported values remain unknown rather than being assigned arbitrary numbers.
-
-The references support the botanical basis of the catalogue; they do not establish that every threshold, tolerance or GPSAM coefficient has been scientifically validated. The profiles remain provisional, and the confidence codes describe the provenance of the values rather than statistical confidence.
 
 ## JSON schema (version 1)
 
@@ -63,7 +61,7 @@ The JSON catalogue is stored in LittleFS independently of the firmware binary, a
 
 The current setup uses 4 MB of flash and a LittleFS partition of approximately 1.375 MiB beginning at `0x290000`. These values are specific to the current partition configuration.
 
-Export any experimental logs before uploading a new filesystem image, since the upload replaces the filesystem contents.
+If you are experimenting, export any experimental logs before uploading a new filesystem image, since the upload replaces the filesystem contents.
 
 ## Catalogue
 
