@@ -5,7 +5,6 @@
  * @file TErraBuddy.ino
  * @brief Integrated backend.
  *
- * Connects acquisition, GPSAM, persistence, UTC integration, logging and diagnostics.
  */
 
 #include "src/include/SensorManager.h"
