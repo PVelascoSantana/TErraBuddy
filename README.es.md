@@ -114,7 +114,6 @@ La infraestructura de pruebas se ha desarrollado con asistencia de IA; la suite 
 | [Validación](docs/VALIDATION.md) | Metodología de pruebas, reproducibilidad y resultados experimentales |
 | [Desarrollo](docs/DEVELOPMENT.md) | SDD, roles de IA y flujo de trabajo incremental |
 | [Frontend](frontend/README.md) | Interfaz web, herramientas de desarrollo y proceso de compilación |
-| [Frontend](frontend/README.md) | Interfaz web, herramientas de desarrollo y proceso de compilación |
 
 ## Licencia
 

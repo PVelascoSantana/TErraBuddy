@@ -178,7 +178,7 @@ The sensor snapshot mutex protects shared readings, while a separate I2C mutex s
 
 Management requests enter a bounded mailbox. The owner applies accepted changes at a controlled evaluation boundary and publishes their result. The filesystem mutex coordinates access by catalogue loading, web asset delivery and experimental logging.
 
-A dedicated FreeRTOS OLED task owns the framebuffer and animation controller, receiving display requests from the main loop. It targets 20 FPS on the shared 400 kHz I2C bus, skipping transfers when the bus is busy. See [OLED animations](OLED_ANIMATIONS.md).
+A dedicated FreeRTOS OLED task owns the framebuffer and animation controller, receiving display requests from the main loop. It targets 20 FPS on the shared 400 kHz I2C bus, skipping transfers when the bus is busy.
 
 ## Data model and resource constraints
 

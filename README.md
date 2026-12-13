@@ -113,7 +113,6 @@ The testing infrastructure was developed with AI assistance; the original Arduin
 | [Validation](docs/VALIDATION.md) | Test methodology, reproducibility and experimental results |
 | [Development](docs/DEVELOPMENT.md) | SDD, AI roles and incremental workflow |
 | [Frontend](frontend/README.md) | Web interface, development tools and build process |
-| [Frontend](frontend/README.md) | Web interface, development tools and build process |
 
 ## License
 
