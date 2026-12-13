@@ -1,14 +1,14 @@
-# Testing and experimental validation
+# GPSAM and hardware validation
 
 [Project README](../README.md) · [GPSAM model](GPSAM.md) · [Software architecture](ARCHITECTURE.md) · [Documentation index](../README.md#documentation)
 
-TErraBuddy was evaluated through automated software tests, physical hardware checks and a **50.09-hour autonomous monitoring experiment**. The validation focuses on functional reliability and mathematical consistency, rather than physiological validation of GPSAM.
+The GPSAM backend and its hardware components were evaluated through automated software tests, physical hardware checks and a **50.09-hour autonomous monitoring experiment**. The validation focuses on functional reliability and mathematical consistency, rather than physiological validation of GPSAM.
 
 ## 1. Validation objectives
 
 - Verify concurrent acquisition, monitoring, state management and persistent storage.
 - Compare recorded GPSAM outputs with independently reconstructed calculations.
-- Exercise edge cases and communication interfaces through deterministic tests.
+- Exercise GPSAM edge cases through deterministic tests.
 
 ## 2. Experimental methodology
 
@@ -62,15 +62,17 @@ Temperature remained within its configured optimal interval for approximately 99
 
 ![Instantaneous risk reconstruction](assets/graphs/02_risk.png)
 
-*Figure 3 — Recorded and reconstructed instantaneous risks.*
+*Figure 2 — Recorded and reconstructed instantaneous risks.*
 
 Independent recalculation found no mismatches among quantifiable risks. The brief cold episode reached a maximum temperature score of 2/100, while soil risk remained zero. Scores of 1–2 belong to the `OPTIMAL` severity band despite the directional deviation. No interaction was activated; instantaneous light deficiency remained unquantified.
+
+Continuous cold exposure reached 270 s against a tolerance of 7,200 s (3.75%) and reset after recovery. Reconstructed soil trends agreed with the recorded values within numerical rounding.
 
 ### 4.3. Daily light integration
 
 ![Daily light integration](assets/graphs/04_light.png)
 
-*Figure 6 — UTC-aligned accumulation and completed-day exposure.*
+*Figure 3 — UTC-aligned accumulation and completed-day exposure.*
 
 | Metric | Result |
 |---|---:|
@@ -86,7 +88,7 @@ Only 8 December provided a complete valid UTC day. Although its exposure was app
 
 ![Plant state and daily coverage](assets/graphs/05_states.png)
 
-*Figure 7 — Consolidated state during the experiment.*
+*Figure 4 — Consolidated state during the experiment.*
 
 | State | Records | Percentage |
 |---|---:|---:|
@@ -114,32 +116,21 @@ Probe disconnection is a functional test stimulus, not actual drought. Checkpoin
 | Test suite | Scope |
 |---|---|
 | [GPSAM](../test/gpsam/) | Individual algorithms, interactions, temporal assessment, states, alerts and persistence |
-| [Hardware](../test/hardware/) | I2C discovery, soil calibration, sensors and OLED |
-| [Backend](../test/backend/) | Host-based firmware contracts, catalogue, context transitions, logging, API and filesystem checks |
-| [Frontend](../test/frontend/) | Mock scenarios, browser behaviour, catalogue, production assets and accessibility |
-| [WiFi](../test/wifi/) | Provisioning forms and network lifecycle |
+| [Hardware](../test/hardware/) | I2C discovery, soil calibration, sensors and OLED diagnostics |
 
-Run the host suites from the repository root:
-
-```bash
-cd frontend
-npm ci
-npm test
-```
-
-See the [test guide](../test/README.md) for browser tests, hardware sketches and optional filesystem-image checks. Physical tests require the ESP32 and its peripherals.
-
-The web interface, runtime profile management, provisioning and automatic nighttime detection were added after the prolonged experiment and assessed separately. The host tests have been reported passing after removal of the legacy daily light tracker, and the updated firmware has been exercised on physical hardware. This is not a new complete test execution report; optional checks and historical sketches should be tracked separately from host-suite results.
+See the [test guide](../test/README.md) for preparation and execution of the sketches. Hardware checks require the ESP32 and its peripherals.
 
 ## 7. Experimental limitations
 
 - The trial covered one species.
 - Sensor validity flags do not independently establish calibration accuracy or probe presence. Soil moisture is a relative calibrated index.
 - Logging frequency limits exact reconstruction of some internal histories and may miss transient events.
-- Later web and nighttime features were not covered by this trial.
 
 ## 8. Conclusions
 
 The experiment supports stable autonomous acquisition and logging, consistent risk scoring, temporal tracking and daily light integration on ESP32 hardware. Targeted tests complement the trial by exercising conditions that did not occur naturally.
 
 These results support the functional and mathematical validity of the implementation within the tested conditions, not the scientific validity of GPSAM as a physiological stress model.
+## 9. Other validations
+
+See [frontend validation](../frontend/VALIDATION.md) for the web interface, HTTP API and WiFi provisioning validation.
