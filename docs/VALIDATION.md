@@ -120,6 +120,10 @@ Probe disconnection is a functional test stimulus, not actual drought. Checkpoin
 
 See the [test guide](../test/README.md) for preparation and execution of the sketches. Hardware checks require the ESP32 and its peripherals.
 
+### OLED animations
+
+All nine expressions passed the physical [animation check](../test/hardware/Hardware_Animation_Check/). Integrated testing confirmed `THIRSTY` for the Boston fern and `UNKNOWN` after switching to aloe with an unquantified dry-soil risk. WiFi and sensor updates remained operational. Prolonged stability with animations has not yet been assessed.
+
 ## 7. Experimental limitations
 
 - The trial covered one species.

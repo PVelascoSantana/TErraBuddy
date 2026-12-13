@@ -25,6 +25,8 @@ Install Arduino IDE and the **esp32 by Espressif Systems** boards package. The f
 
 Confirm that the physical board and its flash capacity match this configuration.
 
+The animated OLED uses the shared I2C bus at 400 kHz, configured in `Config.h`.
+
 ### Flash layout
 
 | Partition | Offset | Size |
@@ -149,6 +151,8 @@ The production interface does not use mock scenarios as a fallback. `/dev/scenar
 
 Initially, some readings or assessments may be unavailable. A full valid UTC day is required for daily-light assessment; restarting or changing profiles may therefore leave the plant in `UNKNOWN` while sufficient evidence is collected. An eligible adverse condition can still be displayed during this period.
 
+After the temporary WiFi screens, the OLED displays the consolidated GPSAM state. `/api/v1/display` reports `COMPANION` mode; check that the physical expression matches the dashboard.
+
 ## 7. Updating an existing installation
 
 **Uploading a LittleFS image replaces the entire filesystem partition.** A firmware-only update and a filesystem update have different preservation requirements.
@@ -203,6 +207,7 @@ Use this checklist for each new installation or significant update. It is a proc
 - [ ] Firmware compilation and LittleFS upload completed successfully.
 - [ ] Botanical catalogue loads and all connected sensors provide plausible readings.
 - [ ] OLED and serial output operate correctly.
+- [ ] OLED animations match the dashboard state during normal monitoring.
 - [ ] WiFi provisioning succeeds and the local web interface opens.
 - [ ] Dashboard shows real measurements and distinct unavailable/stale states where applicable.
 - [ ] Species selection, custom profile creation and plant naming behave as expected.

@@ -123,6 +123,7 @@ See [GPSAM](GPSAM.md) for the mathematical model, coverage rules, state transiti
 | [`FilesystemAccess`](../TErraBuddy/src/FilesystemAccess.cpp) | Synchronised access to the shared filesystem. |
 | [`DataLogger`](../TErraBuddy/src/DataLogger.cpp) | Optional experimental records, events, context metadata and serial export. |
 | [`DiagnosticDisplay`](../TErraBuddy/src/DiagnosticDisplay.cpp) | OLED diagnostics and hardware display access. |
+| [`PlantFaceController`](../TErraBuddy/src/faces/PlantFaceController.cpp) | Nine animated OLED expressions representing GPSAM states. |
 | [`MonitoringPublisher`](../TErraBuddy/src/MonitoringPublisher.cpp) | Coherent publication of evaluated monitoring snapshots. |
 | [`MonitoringJson`](../TErraBuddy/src/MonitoringJson.cpp) | Bounded JSON serialisation of monitoring and device information. |
 | [`WebApi`](../TErraBuddy/src/WebApi.cpp) | Local HTTP server, monitoring endpoints and static asset delivery. |
@@ -176,6 +177,8 @@ The sensor snapshot mutex protects shared readings, while a separate I2C mutex s
 `MonitoringPublisher` copies a fixed-size evaluated snapshot under a short critical section. JSON serialisation, filesystem access and network I/O occur outside this section. The HTTP task does not run the risk model. A stale published snapshot is rejected rather than presented as current data.
 
 Management requests enter a bounded mailbox. The owner applies accepted changes at a controlled evaluation boundary and publishes their result. The filesystem mutex coordinates access by catalogue loading, web asset delivery and experimental logging.
+
+A dedicated FreeRTOS OLED task owns the framebuffer and animation controller, receiving display requests from the main loop. It targets 20 FPS on the shared 400 kHz I2C bus, skipping transfers when the bus is busy. See [OLED animations](OLED_ANIMATIONS.md).
 
 ## Data model and resource constraints
 
@@ -262,6 +265,7 @@ If the network or clock becomes unavailable, instantaneous assessment can contin
 │   │   ├── plants/       # Botanical catalogue
 │   │   └── www/          # Production web assets
 │   ├── src/              # Firmware implementations
+│   │   ├── faces/        # OLED animations
 │   │   └── include/      # Headers and configuration
 │   └── TErraBuddy.ino    # Main firmware sketch
 ├── test/

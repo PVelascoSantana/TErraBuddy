@@ -51,6 +51,8 @@ Asset sizes exclude filesystem overhead. Maximum logging allowances exceed the n
 
 Runtime measurements were obtained from `/api/v1/device` approximately 12 seconds after boot, with logging disabled. The installed firmware occupied 1,212,816 bytes, 157 bytes more than the latest compiled build. These measurements are not a prolonged load test.
 
+After OLED animation integration, the compiled firmware occupied 1,230,155 bytes (93.85%) and static RAM usage reached 88,444 bytes (26.99%). The runtime counters above refer to the earlier build.
+
 ## Reproduction
 
 From the repository root:
@@ -71,5 +73,7 @@ npm run test:production-browser
 ```
 
 The latest host run passed 18 tests with no failures and one skipped optional filesystem-image test, which requires `MKLITTLEFS_TOOL` and `EXPERIMENT_BACKUP_DIR`. The production-browser suite also reruns five embedded API host tests already counted above.
+
+The host suites passed again after updating the expected OLED mode to `COMPANION`. Browser suites have not been rerun as part of this increment.
 
 See the [test directory](../test/) for browser and optional filesystem-image checks. Physical installation and network checks are described in the [deployment guide](../docs/DEPLOYMENT.md).
