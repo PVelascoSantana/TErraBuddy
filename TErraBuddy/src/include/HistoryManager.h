@@ -3,10 +3,10 @@
 
 /**
  * @file HistoryManager.h
- * @brief Historical measurements and explicit-boundary daily light tracking.
+ * @brief Historical measurements and continuous threshold exposure.
  *
  * Maintains fixed-size measurement buffers, environmental trends,
- * continuous exposure durations and accumulated daily light.
+ * and continuous exposure durations.
  */
 
 #pragma once
@@ -69,37 +69,4 @@ struct DailyLightResult {
     Deviation deviation;
     uint32_t belowDays;
     uint32_t aboveDays;
-};
-
-/**
- * @brief Integrates light exposure over explicit daily boundaries.
- *
- * The caller is responsible for opening and closing each day.
- */
-class DailyLightTracker {
-public:
-
-    /** @brief Clears integration state and consecutive-day counters. */
-    void reset();
-
-    /** @brief Starts a new daily integration period. */
-    void beginDay(uint32_t boundaryMs);
-
-    /** @brief Integrates a light measurement when continuity is preserved. */
-    bool update(const SensorReading& reading, uint32_t maxGapMs);
-
-    /** @brief Finalises the day and evaluates accumulated light exposure. */
-    DailyLightResult finishDay(uint32_t boundaryMs, const ParameterLimits& limits);
-
-private:
-    // Daily integration state
-    bool active = false, seen = false, finished = false;
-
-    uint32_t start = 0, coveredMs = 0, lastBoundary = 0;
-    SensorReading previous{};
-
-    double luxHours = 0;
-
-    // Consecutive complete days outside optimal daily light limits
-    uint32_t belowDays = 0, aboveDays = 0;
 };

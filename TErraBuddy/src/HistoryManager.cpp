@@ -6,7 +6,7 @@
  * @brief Historical statistics and temporal exposure tracking.
  *
  * Implements circular buffers, continuous threshold exposure,
- * endpoint-based trends and trapezoidal light integration.
+ * and endpoint-based trends.
  */
 
 #include "include/HistoryManager.h"
@@ -167,100 +167,4 @@ ParameterHistory HistoryManager::get(SensorType type) const {
 
 bool HistoryManager::trendKnown(SensorType type) const {
     return isfinite(get(type).trend);
-}
-
-// Daily light integration
-
-void DailyLightTracker::reset() {
-    *this = DailyLightTracker{};
-}
-
-void DailyLightTracker::beginDay(uint32_t boundaryMs) {
-
-    // An abandoned or non-consecutive day breaks persistence evidence
-    if (active || (finished && boundaryMs != lastBoundary))
-        belowDays = aboveDays = 0;
-
-    active = true;
-    seen = false;
-    start = boundaryMs;
-
-    coveredMs = 0;
-    luxHours = 0;
-}
-
-bool DailyLightTracker::update(const SensorReading& r, uint32_t maxGapMs) {
-
-    // Accept only light measurements within the active 24-hour period
-    if (!active || r.type != SensorType::LIGHT ||
-        r.timestamp - start > 86400000UL) return false;
-
-    uint32_t dt = r.timestamp - previous.timestamp;
-
-    if (seen && (dt == 0 || dt >= 0x80000000UL)) return false;
-
-    // Integrate valid consecutive measurements using the trapezoidal rule
-    // Convert lux-milliseconds to lux-hours
-    if (seen && dt <= maxGapMs && usable(previous) && usable(r)) {
-        luxHours += (static_cast<double>(previous.value) + r.value)
-                    * 0.5 * dt / 3600000.0;
-
-        coveredMs += dt;
-    }
-
-    previous = r;
-    seen = true;
-
-    return true;
-}
-
-DailyLightResult DailyLightTracker::finishDay(uint32_t boundaryMs,
-                                              const ParameterLimits& l) {
-    DailyLightResult d{};
-    d.deviation = Deviation::UNKNOWN;
-
-    if (!active) return d;
-
-    active = false;
-    finished = true;
-    lastBoundary = boundaryMs;
-
-    d.luxHours = static_cast<float>(luxHours);
-    d.measuredSeconds = coveredMs / 1000;
-
-    // Require complete 24-hour coverage and known optimal daily limits
-    d.valid = boundaryMs - start == 86400000UL &&
-              coveredMs == 86400000UL &&
-              known(l.optimalMin) && known(l.optimalMax) &&
-              l.optimalMin.value <= l.optimalMax.value;
-
-    // Incomplete days interrupt consecutive-day evidence
-    if (!d.valid) belowDays = aboveDays = 0;
-
-    else if (luxHours < l.optimalMin.value) {
-
-        // Saturate counters to prevent integer overflow
-        if (belowDays < UINT32_MAX) ++belowDays;
-
-        aboveDays = 0;
-        d.deviation = Deviation::BELOW;
-
-    } else if (luxHours > l.optimalMax.value) {
-
-        if (aboveDays < UINT32_MAX) ++aboveDays;
-
-        belowDays = 0;
-        d.deviation = Deviation::ABOVE;
-
-    } else {
-
-        // An optimal day resets both persistence counters
-        belowDays = aboveDays = 0;
-        d.deviation = Deviation::NONE;
-    }
-
-    d.belowDays = belowDays;
-    d.aboveDays = aboveDays;
-
-    return d;
 }

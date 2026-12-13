@@ -2,8 +2,6 @@
 
 [Project README](../README.md) · [Documentation index](../README.md#documentation)
 
-TErraBuddy is a self-contained ESP32 monitoring system. Its firmware acquires environmental measurements, evaluates them using GPSAM and exposes the resulting plant state through a local web interface and an OLED display. The ESP32 is the authoritative source of measurements, assessments and alerts; the browser presents these results without implementing a second risk model.
-
 ## Technology stack
 
 | Technology | Role |
@@ -112,7 +110,7 @@ See [GPSAM](GPSAM.md) for the mathematical model, coverage rules, state transiti
 | [`NightDetector`](../TErraBuddy/src/NightDetector.cpp) | Nighttime detection using local time and measured illumination. |
 | [`AlertManager`](../TErraBuddy/src/AlertManager.cpp) | Independent alert lifecycles and events. |
 
-The older `DailyLightTracker` implementation within `HistoryManager` is associated with explicit-boundary historical tests. The integrated firmware uses `UtcLightTracker`.
+`HistoryManager` tracks rolling statistics and continuous threshold exposure. `UtcLightTracker` integrates daily light exposure across UTC boundaries in both the firmware and the temporal validation sketches.
 
 ### Configuration, persistence and presentation
 

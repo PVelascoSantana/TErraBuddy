@@ -8,12 +8,12 @@
 #include "../../src/include/RiskEvaluator.h"
 #include "../../src/include/HistoryManager.h"
 #include "../../src/include/TemporalEvaluator.h"
+#include "../../src/include/UtcLightTracker.h"
 #include <math.h>
 SensorManager sensors;
 ProfileStore store;
 BotanicalProfile profile{};
 HistoryManager history;
-DailyLightTracker daily;
 int passed = 0, failed = 0;
 
 void check(const char* name, bool condition) {
@@ -61,37 +61,44 @@ void runSimulationTests() {
     HistoryManager simulatedHistory;
     TemporalAssessment result{};
 
+    // Fixed test-only tolerances keep the simulation reproducible without
+    // changing the loaded profile used by live monitoring.
+    auto temperatureTime = profile.temperatureTime;
+    auto soilTime = profile.soilTime;
+    temperatureTime.criticalMin = {120, DataConfidence::ESTIMATED, true};
+    soilTime.criticalMin = {900, DataConfidence::ESTIMATED, true};
+
     for (uint32_t t = 0; t <= 120000; t += 30000)
         result = evaluate(simulatedHistory, {SensorType::TEMPERATURE, 12, t, true}, profile.plant.temperature,
-                          profile.temperatureTime, 45000);
+                          temperatureTime, 45000);
     check("Critical temperature risk", result.instantaneous.score == 80);
     check("Temperature exposure duration", result.exposureSeconds == 120);
     check("Persistent cold requires attention", result.attentionDue);
     result = evaluate(simulatedHistory, {SensorType::TEMPERATURE, 20, 150000, true},
-                      profile.plant.temperature, profile.temperatureTime, 45000);
+                      profile.plant.temperature, temperatureTime, 45000);
     check("Temperature recovery", result.instantaneous.score == 0 && !result.attentionDue);
 
     for (uint32_t t = 0; t <= 900000; t += 300000)
         result = evaluate(simulatedHistory, {SensorType::SOIL_MOISTURE, 20, t, true},
-                          profile.plant.soilMoisture, profile.soilTime, 450000);
+                          profile.plant.soilMoisture, soilTime, 450000);
     check("Critical soil moisture risk", result.instantaneous.score == 80);
     check("Persistent dryness requires attention", result.attentionDue && result.exposureSeconds == 900);
+    UtcLightTracker daily;
+    DailyCheckpoint checkpoint{};
     DailyLightResult dayResult{};
+    constexpr uint64_t UTC_BASE = 20000ULL * 86400000ULL;
 
-    for (uint32_t day = 0; day < 3; ++day) {
-        uint32_t start = day * 86400000UL;
-        daily.beginDay(start);
+    // Feed one continuous stream spanning three complete UTC days.
+    for (uint32_t t = 0; t <= 3 * 86400000UL; t += 30000)
+        daily.update(UTC_BASE + t, {SensorType::LIGHT, 0, t, true},
+                     45000, profile.dailyLight, checkpoint);
 
-        for (uint32_t t = 0; t <= 86400000UL; t += 30000)
-            daily.update({SensorType::LIGHT, 0, start + t, true}, 45000);
-        dayResult = daily.finishDay(start + 86400000UL, profile.dailyLight);
-    }
+    UtcLightTracker::result(checkpoint, daily.currentDay(), dayResult);
 
     result = TemporalEvaluator::evaluateDaily(dayResult, profile);
     check("Daily light integration", dayResult.valid && dayResult.luxHours == 0);
     check("Three consecutive dark days", dayResult.belowDays == 3);
     check("Persistent light deficiency", result.attentionDue);
-    daily.reset();
 }
 
 void setup() {
