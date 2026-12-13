@@ -128,9 +128,10 @@ See the [test guide](../test/README.md) for preparation and execution of the ske
 
 ## 8. Conclusions
 
-The experiment supports stable autonomous acquisition and logging, consistent risk scoring, temporal tracking and daily light integration on ESP32 hardware. Targeted tests complement the trial by exercising conditions that did not occur naturally.
+The experiment supports stable autonomous acquisition and logging, consistent risk scoring, temporal tracking and daily light integration on ESP32 hardware.
 
-These results support the functional and mathematical validity of the implementation within the tested conditions, not the scientific validity of GPSAM as a physiological stress model.
+These results support the functional and mathematical validity of the implementation within the tested conditions.
+
 ## 9. Other validations
 
 See [frontend validation](../frontend/VALIDATION.md) for the web interface, HTTP API and WiFi provisioning validation.
