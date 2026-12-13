@@ -8,7 +8,7 @@ GPSAM is a project-specific parametric engineering heuristic that converts envir
 
 The model combines species-specific limits, numerical severity, continuous exposure, historical trends and interactions. Its outputs support a consolidated state and independent alerts. GPSAM estimates **environmental risk**, not measured physiological damage, and is neither an established botanical standard nor a scientifically validated physiological stress model.
 
-NOTE: Some of the mathemathical notation does not work good in .md files, so, in some cases, it is written using just normal letters. Sorry
+Some mathematical symbols are written in plain text for compatibility with Markdown renderers.
 
 ## 2. Design principles
 
@@ -175,7 +175,7 @@ Remaining tolerance, when known, is $U_i=\max(0,t_{\mathrm{tolerance}}-t_{\mathr
 
 ## 7. Daily light exposure
 
-[`UtcLightTracker`](../TErraBuddy/src/UtcLightTracker.cpp) integrates light on UTC day boundaries using acquisition timestamps estimated from the current UTC time and sample age. Monotonic time remains the reference for elapsed durations. The documented validation sketch uses a clock availability range from 2024-01-01 through UINT32_MAX epoch seconds, rather than a direct synchronisation-status check. See [architecture](ARCHITECTURE.md) for clock acquisition.
+[`UtcLightTracker`](../TErraBuddy/src/UtcLightTracker.cpp) integrates light on UTC day boundaries using acquisition timestamps estimated from the current UTC time and sample age. Monotonic time remains the reference for elapsed durations. The historical experimental firmware used a clock availability range from 2024-01-01 through UINT32_MAX epoch seconds, rather than a direct synchronisation-status check. See [architecture](ARCHITECTURE.md) for clock acquisition.
 
 Daily exposure uses the trapezoidal rule:
 
@@ -189,7 +189,7 @@ The two subintervals are integrated separately. Both monotonic and UTC gaps must
 
 Complete days are compared with the profile’s optimal daily limits. Consecutive deficient or excessive days are counted and converted to seconds for persistence assessment, without assigning a fabricated instantaneous score.
 
-[`DailyLightTracker`](../TErraBuddy/src/HistoryManager.cpp), defined in [`HistoryManager.h`](../TErraBuddy/src/include/HistoryManager.h) and implemented in [`HistoryManager.cpp`](../TErraBuddy/src/HistoryManager.cpp), integrates light exposure across explicitly opened and closed days. This explicit-boundary implementation is retained for historical tests; the integrated backend uses `UtcLightTracker`.
+The production firmware and the incremental daily-light tests use the same `UtcLightTracker` implementation. Daily integration remains independent of the historical measurement buffers.
 
 
 ### Integration across midnight
@@ -310,15 +310,21 @@ A different target restarts confirmation; selection of the current state cancels
 
 Inadequate coverage does not automatically override an eligible adverse condition. Nighttime only selects the default healthy state; it does not suppress adverse conditions. The caller must supply fresh assessments and reliable flags. `reset()` restores the initial unknown state.
 
+### Automatic nighttime detection
+
+[`NightDetector`](../TErraBuddy/src/NightDetector.cpp) derives the nighttime flag from local time and sustained low illumination, using a valid clock and fresh light measurements. Entry and exit use separate illumination thresholds and confirmation durations to avoid oscillation. The detector uses the configured local timezone; daily light integration continues to use UTC boundaries.
+
+Invalid clock or light data and excessive sampling gaps interrupt nighttime evidence. The detector does not modify numerical risk scores, suspend sensor acquisition, or suppress independent alerts. The state machine still applies its own coverage requirements, risk priorities and transition rules before selecting `SLEEPING`.
+
 ### Candidate versus consolidated state
 
-The dominant condition is the first ranked entry. The candidate is the first entry eligible for state entry, so it need not be the dominant entry. The incumbent is the first eligible entry mapping to the consolidated state. A pending state is a target awaiting confirmation, not necessarily the currently displayed state. If no candidate or retained incumbent is selected, the default depends on coverage and nighttime flags. `SLEEPING` is supported by the state machine, but automatic nighttime detection is not implemented in the documented experimental backend.
+The dominant condition is the first ranked entry. The candidate is the first entry eligible for state entry, so it need not be the dominant entry. The incumbent is the first eligible entry mapping to the consolidated state. A pending state is a target awaiting confirmation, not necessarily the currently displayed state. If no candidate or retained incumbent is selected, the default depends on coverage and nighttime flags. `SLEEPING` is selected through the nighttime flag supplied by the integrated firmware.
 
 ![Illustrative state hysteresis and confirmation](assets/gpsam/state-hysteresis.svg)
 
 *Figure 4 — Synthetic 10-second updates for a single high-temperature deviation, with adequate coverage, no overdue tolerance and initial HAPPY state. Early excursions above 20 do not persist for 60 s. A sustained candidate from 50 s becomes HOT at 110 s; fluctuations below 20 do not remove it while the score exceeds 10. Recovery begins at 180 s and is confirmed at 240 s.*
 
-`HAPPY` indicates adequate coverage and no selected eligible adverse state; it is not a direct measurement of plant health. In the documented integrated backend, adequate coverage includes quantified temperature and soil risk, usable light with a quantified or below-optimal assessment, and an available previous valid daily assessment. An adverse candidate can still be selected without that coverage.
+`HAPPY` indicates adequate coverage and no selected eligible adverse state; it is not a direct measurement of plant health. In the integrated backend, adequate coverage includes quantified temperature and soil risk, usable light with a quantified or below-optimal assessment, and an available previous valid daily assessment. An adverse candidate can still be selected without that coverage.
 
 
 ## 11. Independent alert management
@@ -369,8 +375,14 @@ flowchart TD
   A -->|Data unknown or no eligible event| A
 ```
 
-The seven conditions are `COLD`, `HOT`, `DRY_SOIL`, `WET_SOIL`, `EXCESS_LIGHT`, `DAILY_LOW_LIGHT` and `DAILY_EXCESS_LIGHT`. The fixed-size batch can hold at most one event per condition per update. A missing score alone does not imply missing directional evidence. An active condition can remain unresolved even when no new notice is eligible. The checkpoint stores active conditions and highest notified bands; restoration restarts timing rather than assuming environmental continuity during downtime. Event generation is distinct from delivery through external mechanisms such as Telegram.
+The seven conditions are `COLD`, `HOT`, `DRY_SOIL`, `WET_SOIL`, `EXCESS_LIGHT`, `DAILY_LOW_LIGHT` and `DAILY_EXCESS_LIGHT`. The fixed-size batch can hold at most one event per condition per update. A missing score alone does not imply missing directional evidence. An active condition can remain unresolved even when no new notice is eligible. The checkpoint stores active conditions and highest notified bands; restoration restarts timing rather than assuming environmental continuity during downtime. Event generation is distinct from notification delivery; active alerts are exposed through the monitoring interface independently of the consolidated plant state.
 
+
+### Monitoring context changes
+
+Runtime species selection and custom profile activation use the same GPSAM algorithms with a different set of botanical parameters. When a new monitoring context is activated, incompatible historical measurements, exposure counters, daily integration, state transitions, alert lifecycles and nighttime detection are reset. Evaluation requires fresh measurements belonging to the new context.
+
+Incompatible persistent checkpoints are invalidated, and temporary monitoring contexts do not overwrite the default profile's checkpoint. Renaming a plant does not change its botanical thresholds or reset GPSAM history. See [architecture](ARCHITECTURE.md#monitoring-contexts-and-persistence) for context identity and persistence behaviour.
 
 ## 12. Worked example
 
@@ -431,7 +443,9 @@ The following are technical trade-offs of the implemented design, not claims abo
 | Lexicographic priorities | Deterministic, no user weights | Earlier criteria dominate later ones; fallback order is an engineering choice. |
 | Hysteresis and confirmation | Reduces state oscillation | Thresholds and timing may delay ordinary transitions. |
 | Independent alert lifecycle | Multiple simultaneous conditions and controlled repeat events | Depends on fresh inputs and configured recovery and reminder policies. |
+| Automatic nighttime detection | Stable presentation of nighttime conditions | Depends on clock and illuminance evidence; it is not a physiological model. |
+| Context isolation | Prevents incompatible accumulated evidence from influencing a new profile | Changing context discards prior monitoring history and requires new evidence. |
 
-Botanical thresholds, confidence codes, tolerance durations, severity boundaries, interaction coefficients and timing rules require broader validation. The analogue soil index is not volumetric water content and cannot reliably distinguish physical disconnection. Air humidity is monitored but not scored. Sensor flags do not independently establish measurement accuracy. Automatic night detection remains undocumented as an operational feature. Unknown evidence is intentionally preserved rather than replaced by numerical estimates.
+Botanical thresholds, confidence codes, tolerance durations, severity boundaries, interaction coefficients and timing rules require broader validation. The analogue soil index is not volumetric water content and cannot reliably distinguish physical disconnection. Air humidity is monitored but not scored. Sensor flags do not independently establish measurement accuracy. Automatic nighttime detection depends on clock availability, local timezone configuration and measured illumination; it does not establish a plant's physiological sleep state. Unknown evidence is intentionally preserved rather than replaced by numerical estimates.
 
 GPSAM is an embedded environmental decision model. Its mathematical consistency and software behaviour can be tested independently of whether it predicts physiological plant stress; that latter question requires separate biological evidence.
