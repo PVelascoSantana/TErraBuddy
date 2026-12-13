@@ -12,286 +12,288 @@
 #include <string.h>
 
 namespace {
-    /** @brief Escapes values and rejects output exceeding a fixed buffer. */
-    class Json {
-      public:
-        Json(char* buffer, size_t capacity) : buffer(buffer), capacity(capacity) {
-            if (capacity)
-                buffer[0] = 0;
+/** @brief Escapes values and rejects output exceeding a fixed buffer. */
+class Json {
+public:
+    Json(char* buffer, size_t capacity) : buffer(buffer), capacity(capacity) {
+        if (capacity)
+            buffer[0] = 0;
+    }
+
+    void raw(const char* value) {
+        const size_t n = strlen(value);
+
+        if (!ok || used + n >= capacity) {
+            ok = false;
+            return;
         }
 
-        void raw(const char* value) {
-            const size_t n = strlen(value);
+        memcpy(buffer + used, value, n + 1);
+        used += n;
+    }
 
-            if (!ok || used + n >= capacity) {
-                ok = false;
-                return;
+    void text(const char* value) {
+        raw("\"");
+
+        for (const unsigned char* p = reinterpret_cast<const unsigned char*>(value); *p && ok; ++p) {
+            if (*p == '"')
+                raw("\\\"");
+            else if (*p == '\\')
+                raw("\\\\");
+            else if (*p < 32) {
+                char escaped[7];
+                snprintf(escaped, sizeof(escaped), "\\u%04x", *p);
+                raw(escaped);
             }
-
-            memcpy(buffer + used, value, n + 1);
-            used += n;
-        }
-
-        void text(const char* value) {
-            raw("\"");
-
-            for (const unsigned char* p = reinterpret_cast<const unsigned char*>(value); *p && ok; ++p) {
-                if (*p == '"')
-                    raw("\\\"");
-                else if (*p == '\\')
-                    raw("\\\\");
-                else if (*p < 32) {
-                    char escaped[7];
-                    snprintf(escaped, sizeof(escaped), "\\u%04x", *p);
-                    raw(escaped);
-                }
-                else {
-                    char c[] = {char(*p), 0};
-                    raw(c);
-                }
+            else {
+                char c[] = {char(*p), 0};
+                raw(c);
             }
-
-            raw("\"");
         }
 
-        void number(double value) {
-            if (!isfinite(value)) {
-                raw("null");
-                return;
-            }
+        raw("\"");
+    }
 
-            char formatted[32];
-            snprintf(formatted, sizeof(formatted), "%.9g", value);
-            raw(formatted);
+    void number(double value) {
+        if (!isfinite(value)) {
+            raw("null");
+            return;
         }
 
-        void integer(uint64_t value) {
-            char formatted[24];
-            snprintf(formatted, sizeof(formatted), "%llu", (unsigned long long)value);
-            raw(formatted);
-        }
-
-        void boolean(bool value) {
-            raw(value ? "true" : "false");
-        }
-
-        void key(const char* name) {
-            text(name);
-            raw(":");
-        }
-
-        void field(const char* name, const char* value) {
-            key(name);
-            text(value);
-        }
-
-        void field(const char* name, bool value) {
-            key(name);
-            boolean(value);
-        }
-
-        void field(const char* name, uint64_t value) {
-            key(name);
-            integer(value);
-        }
-
-        size_t size() const {
-            return ok ? used : 0;
-        }
-
-      private:
-        char* buffer;
-        size_t capacity, used = 0;
-        bool ok = true;
-    };
-
-    const char* const LEVELS[] = {"OPTIMAL", "MILD", "MODERATE", "SEVERE", "CRITICAL", "UNKNOWN"};
-    const char* const DEVIATIONS[] = {"BELOW", "NONE", "ABOVE", "UNKNOWN"};
-    const char* const CONFIDENCE[] = {"UNKNOWN", "ESTIMATED", "DOCUMENTED"};
-    const char* const STATES[] = {"HAPPY",     "THIRSTY",      "OVERWATERED", "HOT",    "COLD",
-                                  "LOW_LIGHT", "EXCESS_LIGHT", "SLEEPING",    "UNKNOWN"};
-    const char* const CONDITIONS[] = {
-        "COLD", "HOT", "DRY_SOIL", "WET_SOIL", "EXCESS_LIGHT", "DAILY_LOW_LIGHT", "DAILY_EXCESS_LIGHT"};
-    const char* const PARAMETERS[] = {"temperature", "air_humidity", "soil_moisture", "light"};
-    const char* const INTERACTIONS[] = {"DEHYDRATION", "HEAT_LIGHT_STRESS", "ROOT_STRESS"};
-
-    template <size_t N, typename T> const char* label(const char* const (&names)[N], T value) {
-        unsigned index = unsigned(value);
-
-        return index < N ? names[index] : "UNKNOWN";
+        char formatted[32];
+        snprintf(formatted, sizeof(formatted), "%.9g", value);
+        raw(formatted);
     }
 
-    const SensorReading& reading(const SensorSnapshot& s, unsigned index) {
-        switch (index) {
-            case 0:
-                return s.temperature;
-            case 1:
-                return s.airHumidity;
-            case 2:
-                return s.soilMoisture;
-            default:
-                return s.light;
-        }
+    void integer(uint64_t value) {
+        char formatted[24];
+        snprintf(formatted, sizeof(formatted), "%llu", (unsigned long long)value);
+        raw(formatted);
     }
 
-    uint32_t maxAge(unsigned index) {
-        return (index == 2   ? Config::SOIL_PERIOD
-                : index == 3 ? Config::LIGHT_PERIOD
-                             : Config::SHT_PERIOD) *
-               3 / 2;
+    void boolean(bool value) {
+        raw(value ? "true" : "false");
     }
 
-    const char* health(const MonitoringSnapshot& s, unsigned index, uint32_t now) {
-        const auto& r = reading(s.raw, index);
-
-        if (index == 2 && !s.soilReady)
-            return "DISABLED";
-        if (s.awaitingSamples & (1u << index))
-            return "WAIT";
-        if (!(s.seenMask & (1u << index)))
-            return "WAIT";
-        if (uint32_t(now - r.timestamp) > maxAge(index))
-            return "STALE";
-        if (!r.valid || !isfinite(r.value) || !reading(s.evaluated, index).valid)
-            return "ERROR";
-        return "OK";
+    void key(const char* name) {
+        text(name);
+        raw(":");
     }
 
-    void nullable(Json& j, bool known, double value) {
-        if (known)
-            j.number(value);
-        else
-            j.raw("null");
+    void field(const char* name, const char* value) {
+        key(name);
+        text(value);
     }
 
-    void nullableInteger(Json& j, bool known, uint64_t value) {
-        if (known)
-            j.integer(value);
-        else
-            j.raw("null");
+    void field(const char* name, bool value) {
+        key(name);
+        boolean(value);
     }
 
-    void measurement(Json& j, const MonitoringSnapshot& s, unsigned index, uint32_t responseMs) {
-        const auto& r = reading(s.raw, index);
-        const char* status = health(s, index, responseMs);
-        j.raw("{\"value\":");
-        nullable(j, !strcmp(status, "OK"), r.value);
-        j.raw(",");
-        j.field("unit", index == 0 ? "C" : index == 3 ? "lux" : "%");
-        j.raw(",");
-        j.field("status", status);
-        j.raw(",\"sample_age_ms\":");
-        nullableInteger(j, s.seenMask & (1u << index), uint32_t(responseMs - r.timestamp));
-        j.raw(",\"sample_timestamp_ms\":");
-        nullableInteger(j, s.seenMask & (1u << index), r.timestamp);
-        j.raw(",");
-        j.field("max_age_ms", uint64_t(maxAge(index)));
-
-        if (index == 1)
-            j.raw(",\"risk_reason\":\"NOT_SCORED\"");
-        j.raw("}");
+    void field(const char* name, uint64_t value) {
+        key(name);
+        integer(value);
     }
 
-    void temporal(Json& j, const TemporalAssessment& a, bool usable, bool daily = false) {
-        const bool exposureKnown = usable && (a.instantaneous.deviation == Deviation::ABOVE ||
-                                              (a.instantaneous.deviation == Deviation::BELOW &&
-                                               (daily || a.instantaneous.type != SensorType::LIGHT)));
-        j.raw(",\"exposure_s\":");
-        nullableInteger(j, exposureKnown, a.exposureSeconds);
-        j.raw(",\"tolerance_s\":");
-        nullableInteger(j, usable && a.persistenceKnown, a.toleranceSeconds);
-        j.raw(",\"persistence_ratio\":");
-        nullable(j, usable && a.persistenceKnown, a.persistenceRatio);
-        j.raw(",\"attention_due\":");
-        j.boolean(usable && a.attentionDue);
-        j.raw(",\"trend_per_hour\":");
-        nullable(j, usable, a.trendPerHour);
-        j.raw(",");
-        j.field("tolerance_confidence", usable ? label(CONFIDENCE, a.toleranceConfidence) : "UNKNOWN");
+    size_t size() const {
+        return ok ? used : 0;
     }
 
-    void risk(Json& j, const MonitoringSnapshot& s, const AdjustedRisk& r, unsigned index) {
-        const auto& a = r.individual;
-        const auto& instant = a.instantaneous;
-        const bool usable = reading(s.evaluated, index).valid;
-        j.raw("{\"score\":");
-        nullable(j, usable && instant.valid, instant.score);
-        j.raw(",");
-        j.field("level", usable && instant.valid ? label(LEVELS, instant.level) : "UNKNOWN");
-        j.raw(",\"adjusted_score\":");
-        nullable(j, usable && r.valid, r.score);
-        j.raw(",");
-        j.field("adjusted_level", usable && r.valid ? label(LEVELS, r.level) : "UNKNOWN");
-        j.raw(",");
-        j.field("deviation", label(DEVIATIONS, instant.deviation));
-        j.raw(",");
-        j.field("confidence", label(CONFIDENCE, instant.confidence));
-        j.raw(",\"reason\":");
+private:
+    char* buffer;
+    size_t capacity, used = 0;
+    bool ok = true;
+};
 
-        if (!usable)
-            j.text("MEASUREMENT_UNAVAILABLE");
-        else if (index == 3 && instant.deviation == Deviation::BELOW)
-            j.text("DAILY_ASSESSMENT_REQUIRED");
-        else if (!instant.valid)
-            j.text("THRESHOLD_UNKNOWN");
-        else
-            j.raw("null");
-        j.raw(",\"interaction_bonus\":");
-        nullable(j, usable && r.valid, r.bonus);
-        temporal(j, a, usable);
-        j.raw("}");
+const char* const LEVELS[] = {"OPTIMAL", "MILD", "MODERATE", "SEVERE", "CRITICAL", "UNKNOWN"};
+const char* const DEVIATIONS[] = {"BELOW", "NONE", "ABOVE", "UNKNOWN"};
+const char* const CONFIDENCE[] = {"UNKNOWN", "ESTIMATED", "DOCUMENTED"};
+const char* const STATES[] = {"HAPPY",     "THIRSTY",      "OVERWATERED", "HOT",    "COLD",
+                              "LOW_LIGHT", "EXCESS_LIGHT", "SLEEPING",    "UNKNOWN"};
+const char* const CONDITIONS[] = {
+    "COLD", "HOT", "DRY_SOIL", "WET_SOIL", "EXCESS_LIGHT", "DAILY_LOW_LIGHT", "DAILY_EXCESS_LIGHT"};
+const char* const PARAMETERS[] = {"temperature", "air_humidity", "soil_moisture", "light"};
+const char* const INTERACTIONS[] = {"DEHYDRATION", "HEAT_LIGHT_STRESS", "ROOT_STRESS"};
+
+template <size_t N, typename T> const char* label(const char* const (&names)[N], T value) {
+    unsigned index = unsigned(value);
+
+    return index < N ? names[index] : "UNKNOWN";
+}
+
+const SensorReading& reading(const SensorSnapshot& s, unsigned index) {
+    switch (index) {
+    case 0:
+        return s.temperature;
+    case 1:
+        return s.airHumidity;
+    case 2:
+        return s.soilMoisture;
+    default:
+        return s.light;
     }
+}
 
-    void displayObject(Json& j, const MonitoringSnapshot& s) {
-        j.raw("{");
-        j.field("available", s.device.oledReady);
-        j.raw(",\"mode\":\"DIAGNOSTIC\",\"revision\":0,\"selection_supported\":false,\"persisted\":false}");
-    }
+uint32_t maxAge(unsigned index) {
+    return (index == 2   ? Config::SOIL_PERIOD
+            : index == 3 ? Config::LIGHT_PERIOD
+                         : Config::SHT_PERIOD) *
+           3 / 2;
+}
 
-    void capabilities(Json& j) {
-        j.raw(
-            "{\"monitoring\":true,\"catalogue\":true,\"custom_profiles\":true,\"owner_auth\":false,\"display_selection\":false,\"physical_emotions\":false,\"preferences_write\":true,\"profile_switch\":true,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
-    }
+const char* health(const MonitoringSnapshot& s, unsigned index, uint32_t now) {
+    const auto& r = reading(s.raw, index);
 
-    void resources(Json& j, const MonitoringDevice& d) {
-        j.raw("{");
-        j.field("free_heap_bytes", uint64_t(d.freeHeap));
-        j.raw(",");
-        j.field("minimum_heap_bytes", uint64_t(d.minimumHeap));
-        j.raw(",");
-        j.field("largest_free_block_bytes", uint64_t(d.largestBlock));
-        j.raw(",");
-        j.field("flash_bytes", uint64_t(d.flashBytes));
-        j.raw(",");
-        j.field("application_bytes", uint64_t(d.appBytes));
-        j.raw(",");
-        j.field("application_capacity_bytes", uint64_t(d.appCapacity));
-        j.raw(",");
-        j.field("littlefs_bytes", uint64_t(d.filesystemBytes));
-        j.raw(",");
-        j.field("littlefs_used_bytes", uint64_t(d.filesystemUsed));
-        j.raw("}");
-    }
+    if (index == 2 && !s.soilReady)
+        return "DISABLED";
+    if (s.awaitingSamples & (1u << index))
+        return "WAIT";
+    if (!(s.seenMask & (1u << index)))
+        return "WAIT";
+    if (uint32_t(now - r.timestamp) > maxAge(index))
+        return "STALE";
+    if (!r.valid || !isfinite(r.value) || !reading(s.evaluated, index).valid)
+        return "ERROR";
+    return "OK";
+}
 
-    void statusObject(Json& j, const MonitoringDevice& d) {
-        j.raw("{");
-        j.field("filesystem_ready", d.filesystemReady);
-        j.raw(",");
-        j.field("storage_ready", d.storageReady);
-        j.raw(",");
-        j.field("logger_ready", d.loggerReady);
-        j.raw(",");
-        j.field("logger_enabled", d.loggerEnabled);
-        j.raw(",");
-        j.field("logger_blocked", d.loggerBlocked);
-        j.raw(",\"last_log_write_ok\":");
+void nullable(Json& j, bool known, double value) {
+    if (known)
+        j.number(value);
+    else
+        j.raw("null");
+}
 
-        if (d.logWriteKnown)
-            j.boolean(d.logWriteOK);
-        else
-            j.raw("null");
-        j.raw("}");
-    }
+void nullableInteger(Json& j, bool known, uint64_t value) {
+    if (known)
+        j.integer(value);
+    else
+        j.raw("null");
+}
+
+void measurement(Json& j, const MonitoringSnapshot& s, unsigned index, uint32_t responseMs) {
+    const auto& r = reading(s.raw, index);
+    const char* status = health(s, index, responseMs);
+    j.raw("{\"value\":");
+    nullable(j, !strcmp(status, "OK"), r.value);
+    j.raw(",");
+    j.field("unit", index == 0 ? "C" : index == 3 ? "lux" : "%");
+    j.raw(",");
+    j.field("status", status);
+    j.raw(",\"sample_age_ms\":");
+    nullableInteger(j, s.seenMask & (1u << index), uint32_t(responseMs - r.timestamp));
+    j.raw(",\"sample_timestamp_ms\":");
+    nullableInteger(j, s.seenMask & (1u << index), r.timestamp);
+    j.raw(",");
+    j.field("max_age_ms", uint64_t(maxAge(index)));
+
+    if (index == 1)
+        j.raw(",\"risk_reason\":\"NOT_SCORED\"");
+    j.raw("}");
+}
+
+void temporal(Json& j, const TemporalAssessment& a, bool usable, bool daily = false) {
+    const bool exposureKnown = usable && (a.instantaneous.deviation == Deviation::ABOVE ||
+                                          (a.instantaneous.deviation == Deviation::BELOW &&
+                                           (daily || a.instantaneous.type != SensorType::LIGHT)));
+    j.raw(",\"exposure_s\":");
+    nullableInteger(j, exposureKnown, a.exposureSeconds);
+    j.raw(",\"tolerance_s\":");
+    nullableInteger(j, usable && a.persistenceKnown, a.toleranceSeconds);
+    j.raw(",\"persistence_ratio\":");
+    nullable(j, usable && a.persistenceKnown, a.persistenceRatio);
+    j.raw(",\"attention_due\":");
+    j.boolean(usable && a.attentionDue);
+    j.raw(",\"trend_per_hour\":");
+    nullable(j, usable, a.trendPerHour);
+    j.raw(",");
+    j.field("tolerance_confidence", usable ? label(CONFIDENCE, a.toleranceConfidence) : "UNKNOWN");
+}
+
+void risk(Json& j, const MonitoringSnapshot& s, const AdjustedRisk& r, unsigned index) {
+    const auto& a = r.individual;
+    const auto& instant = a.instantaneous;
+    const bool usable = reading(s.evaluated, index).valid;
+    j.raw("{\"score\":");
+    nullable(j, usable && instant.valid, instant.score);
+    j.raw(",");
+    j.field("level", usable && instant.valid ? label(LEVELS, instant.level) : "UNKNOWN");
+    j.raw(",\"adjusted_score\":");
+    nullable(j, usable && r.valid, r.score);
+    j.raw(",");
+    j.field("adjusted_level", usable && r.valid ? label(LEVELS, r.level) : "UNKNOWN");
+    j.raw(",");
+    j.field("deviation", label(DEVIATIONS, instant.deviation));
+    j.raw(",");
+    j.field("confidence", label(CONFIDENCE, instant.confidence));
+    j.raw(",\"reason\":");
+
+    if (!usable)
+        j.text("MEASUREMENT_UNAVAILABLE");
+    else if (index == 3 && instant.deviation == Deviation::BELOW)
+        j.text("DAILY_ASSESSMENT_REQUIRED");
+    else if (!instant.valid)
+        j.text("THRESHOLD_UNKNOWN");
+    else
+        j.raw("null");
+    j.raw(",\"interaction_bonus\":");
+    nullable(j, usable && r.valid, r.bonus);
+    temporal(j, a, usable);
+    j.raw("}");
+}
+
+void displayObject(Json& j, const MonitoringSnapshot& s) {
+    // Report the physical OLED as a companion display, not a selectable web view.
+    j.raw("{");
+    j.field("available", s.device.oledReady);
+    j.raw(",\"mode\":\"COMPANION\",\"revision\":0,\"selection_supported\":false,\"persisted\":false}");
+}
+
+void capabilities(Json& j) {
+    // Advertise physical expressions without implying remote display selection.
+    j.raw(
+        "{\"monitoring\":true,\"catalogue\":true,\"custom_profiles\":true,\"owner_auth\":false,\"display_selection\":false,\"physical_emotions\":true,\"preferences_write\":true,\"profile_switch\":true,\"watering\":false,\"telegram\":false,\"calibration\":false,\"factory_reset\":false}");
+}
+
+void resources(Json& j, const MonitoringDevice& d) {
+    j.raw("{");
+    j.field("free_heap_bytes", uint64_t(d.freeHeap));
+    j.raw(",");
+    j.field("minimum_heap_bytes", uint64_t(d.minimumHeap));
+    j.raw(",");
+    j.field("largest_free_block_bytes", uint64_t(d.largestBlock));
+    j.raw(",");
+    j.field("flash_bytes", uint64_t(d.flashBytes));
+    j.raw(",");
+    j.field("application_bytes", uint64_t(d.appBytes));
+    j.raw(",");
+    j.field("application_capacity_bytes", uint64_t(d.appCapacity));
+    j.raw(",");
+    j.field("littlefs_bytes", uint64_t(d.filesystemBytes));
+    j.raw(",");
+    j.field("littlefs_used_bytes", uint64_t(d.filesystemUsed));
+    j.raw("}");
+}
+
+void statusObject(Json& j, const MonitoringDevice& d) {
+    j.raw("{");
+    j.field("filesystem_ready", d.filesystemReady);
+    j.raw(",");
+    j.field("storage_ready", d.storageReady);
+    j.raw(",");
+    j.field("logger_ready", d.loggerReady);
+    j.raw(",");
+    j.field("logger_enabled", d.loggerEnabled);
+    j.raw(",");
+    j.field("logger_blocked", d.loggerBlocked);
+    j.raw(",\"last_log_write_ok\":");
+
+    if (d.logWriteKnown)
+        j.boolean(d.logWriteOK);
+    else
+        j.raw("null");
+    j.raw("}");
+}
 }
 
 size_t MonitoringJson::display(const MonitoringSnapshot& s, char* out, size_t capacity) {

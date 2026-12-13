@@ -3,8 +3,7 @@
 
 /**
  * @file TErraBuddy.ino
- * @brief Integrated backend.
- *
+ * @brief Coordinates acquisition, GPSAM, logging, networking and OLED animation.
  */
 
 #include "src/include/SensorManager.h"
@@ -604,23 +603,14 @@ void loop() {
     else
         Serial.println("N/A");
 
-    // Refresh temporary diagnostics using raw sensor readings.
+    // Network setup/address screens take precedence over plant animations.
+    // The OLED task owns the framebuffer and refreshes independently.
     if (displayReady) {
-        uint32_t displayNow = millis();
-        const char* logStatus = !logger.isReady()  ? "ERR"
-                                : logger.blocked() ? "ERR/LIMIT"
-                                : !logger.active() ? "STOP"
-                                : !logAttempted    ? "WAIT"
-                                : !logWriteOK      ? "ERR"
-                                : uint32_t(displayNow - lastLogSuccess) > DataLogger::PERIOD_MS * 2 ? "STALE"
-                                                                                                    : "OK";
         char a[22], b[22], c[22];
-
         if (network.screen(a, b, c))
             diagnostics.showNetwork(a, b, c);
         else
-            diagnostics.update(raw, displayNow, SOIL_READY, network.online(), bool(utc), true, logStatus,
-                               storageOK);
+            diagnostics.showExpression(state.state);
     }
 
     // Publish one complete cycle. No handler reads mutable GPSAM managers.

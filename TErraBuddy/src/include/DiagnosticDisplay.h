@@ -3,7 +3,7 @@
 
 /**
  * @file DiagnosticDisplay.h
- * @brief OLED diagnostics and temporary network setup screen.
+ * @brief OLED animations, diagnostics and temporary network setup screens.
  *
  * Uses a shared I2C mutex for display transfers.
  */
@@ -15,8 +15,10 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include "Types.h"
+#include <freertos/task.h>
+#include "../faces/PlantFaceController.h"
 
-/** @brief Shares the I2C bus while rendering diagnostics and setup information. */
+/** @brief Owns OLED rendering of animations, diagnostics and network screens. */
 class DiagnosticDisplay {
 public:
     /** @brief Initialises the OLED using the shared I2C mutex. */
@@ -28,10 +30,40 @@ public:
                 bool fsMounted, const char* loggerStatus,
                 bool storageOK);
 
-    /** @brief Temporary setup/address screen, using the existing OLED owner. */
+    /** @brief Select the consolidated GPSAM state for animated rendering. */
+    void showExpression(PlantState state);
+
+    /** @brief Queue a temporary setup/address screen. */
     void showNetwork(const char* line1, const char* line2, const char* line3);
 
 private:
+    enum class Mode : uint8_t { Startup, Animation, Network, Diagnostic };
+
+    // Only the main loop publishes requests; the OLED task owns rendering.
+    struct Request {
+        Mode mode = Mode::Startup;
+        PlantState state = PlantState::UNKNOWN;
+        SensorSnapshot readings{};
+        uint32_t now = 0;
+        bool soilReady = false, wifiConnected = false, utcOK = false;
+        bool fsMounted = false, storageOK = false;
+        char loggerStatus[22]{};
+        char a[22]{}, b[22]{}, c[22]{};
+        uint32_t revision = 0;
+    };
+
+    Request requested{};
+    portMUX_TYPE requestLock = portMUX_INITIALIZER_UNLOCKED;
+    // The animation controller is accessed only by the OLED task.
+    PlantFaceController controller;
+    static void taskEntry(void* parameter);
+    void run();
+    void publish(Request& request);
+    bool transfer();
+    void renderDiagnostic(const Request& request);
+    void renderNetwork(const Request& request);
+    static PlantExpression expressionFor(PlantState state);
+
     /** @brief Sensor acquisition health indicators. */
     enum class Health : uint8_t {
         WAIT,

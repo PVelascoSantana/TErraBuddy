@@ -25,6 +25,12 @@ namespace Config {
     constexpr uint8_t LIGHT_ADDRESS = 0x23;
     constexpr uint8_t OLED_ADDRESS = 0x3C;
 
+    // OLED refresh runs on its own task; transfers share the sensor I2C bus.
+    constexpr uint32_t I2C_CLOCK_HZ = 400000;
+    constexpr uint32_t OLED_FRAME_PERIOD_MS = 50;
+    constexpr uint32_t OLED_TASK_STACK_SIZE = 4096;
+    constexpr uint8_t OLED_TASK_PRIORITY = 1;
+
     // Active sampling periods (ms)
     constexpr uint32_t SHT_PERIOD = 30000;
     constexpr uint32_t LIGHT_PERIOD = 30000;

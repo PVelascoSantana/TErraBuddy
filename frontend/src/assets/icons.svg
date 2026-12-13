@@ -17,7 +17,7 @@
             <stop offset="1" stop-color="#c7825d"/>
         </linearGradient>
         <g id="plant-pot">
-            <path d="M176 324h208l-21 108c-3 20-30 29-83 29s-80-9-83-29Z" fill="url(#plant-pot-gradient)"/>
+            <path d="M176 324h208l-21 108c-3 20-30 29-83 29s-80-9-83-29Z" fill="#ce906c"/>
             <path d="m189 331 17 97c3 15 18 19 29 22" stroke="#efc4a2" stroke-width="5" stroke-linecap="round" opacity=".55"/>
             <path d="M178 324c17 14 183 14 204 0" stroke="#ac6749" stroke-width="3" opacity=".6"/>
             <rect x="168" y="309" width="224" height="29" rx="11" fill="#e2ac85"/>

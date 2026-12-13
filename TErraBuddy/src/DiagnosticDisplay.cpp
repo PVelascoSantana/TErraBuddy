@@ -3,7 +3,7 @@
 
 /**
  * @file DiagnosticDisplay.cpp
- * @brief Hardware diagnostic display implementation.
+ * @brief Hardware display and independent animation task.
  *
  * Reports readings, subsystem status and temporary network setup information.
  */
@@ -12,6 +12,7 @@
 #include "include/Config.h"
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 bool DiagnosticDisplay::begin(SemaphoreHandle_t sharedMutex) {
     mutex = sharedMutex;
@@ -20,7 +21,8 @@ bool DiagnosticDisplay::begin(SemaphoreHandle_t sharedMutex) {
         return false;
 
     // U8g2 expects the shifted I2C address.
-    oled.setI2CAddress(0x3C << 1);
+    oled.setI2CAddress(Config::OLED_ADDRESS << 1);
+    oled.setBusClock(Config::I2C_CLOCK_HZ);
     oled.begin();
     oled.setFont(u8g2_font_6x12_tf);
     oled.clearBuffer();
@@ -28,9 +30,9 @@ bool DiagnosticDisplay::begin(SemaphoreHandle_t sharedMutex) {
     oled.drawStr(0, 32, "Starting...");
     oled.sendBuffer();
     xSemaphoreGive(mutex);
-    ready = true;
-
-    return true;
+    ready = xTaskCreate(taskEntry, "OLEDTask", Config::OLED_TASK_STACK_SIZE,
+                        this, Config::OLED_TASK_PRIORITY, nullptr) == pdPASS;
+    return ready;
 }
 
 // Evaluate enablement, initial acquisition, age and numerical validity.
@@ -63,10 +65,28 @@ const char* DiagnosticDisplay::label(Health status) {
     }
 }
 
-void DiagnosticDisplay::update(const SensorSnapshot& r, uint32_t now, bool soilReady, bool wifiConnected,
-                               bool utcOK, bool fsMounted, const char* loggerStatus, bool storageOK) {
-    if (!ready)
-        return;
+void DiagnosticDisplay::update(const SensorSnapshot& readings, uint32_t now, bool soilReady,
+                               bool wifiConnected, bool utcOK, bool fsMounted,
+                               const char* loggerStatus, bool storageOK) {
+    Request request;
+    request.mode = Mode::Diagnostic;
+    request.readings = readings;
+    request.now = now;
+    request.soilReady = soilReady;
+    request.wifiConnected = wifiConnected;
+    request.utcOK = utcOK;
+    request.fsMounted = fsMounted;
+    request.storageOK = storageOK;
+    snprintf(request.loggerStatus, sizeof(request.loggerStatus), "%s", loggerStatus);
+    publish(request);
+}
+
+void DiagnosticDisplay::renderDiagnostic(const Request& request) {
+    const auto& r = request.readings;
+    const uint32_t now = request.now;
+    const bool soilReady = request.soilReady, wifiConnected = request.wifiConnected;
+    const bool utcOK = request.utcOK, fsMounted = request.fsMounted, storageOK = request.storageOK;
+    const char* loggerStatus = request.loggerStatus;
 
     seenT |= r.temperature.valid || r.temperature.timestamp != 0;
     seenRH |= r.airHumidity.valid || r.airHumidity.timestamp != 0;
@@ -122,25 +142,106 @@ void DiagnosticDisplay::update(const SensorSnapshot& r, uint32_t now, bool soilR
 
     oled.drawStr(0, 125, "*ADC not presence");
 
-    // Skip the transfer if the shared bus cannot be acquired in time.
-    if (xSemaphoreTake(mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
-        oled.sendBuffer();
-        xSemaphoreGive(mutex);
-    }
 }
 
-void DiagnosticDisplay::showNetwork(const char* a, const char* b, const char* c) {
-    if (!ready)
-        return;
+void DiagnosticDisplay::renderNetwork(const Request& request) {
     oled.clearBuffer();
     oled.drawStr(0, 12, "TErraBuddy WiFi");
     oled.drawHLine(0, 16, 128);
-    oled.drawStr(0, 40, a);
-    oled.drawStr(0, 64, b);
-    oled.drawStr(0, 88, c);
+    oled.drawStr(0, 40, request.a);
+    oled.drawStr(0, 64, request.b);
+    oled.drawStr(0, 88, request.c);
+}
 
-    if (xSemaphoreTake(mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
-        oled.sendBuffer();
-        xSemaphoreGive(mutex);
+void DiagnosticDisplay::publish(Request& request) {
+    if (!ready)
+        return;
+
+    portENTER_CRITICAL(&requestLock);
+    request.revision = requested.revision + 1;
+    requested = request;
+    portEXIT_CRITICAL(&requestLock);
+}
+
+// Copy setup text into the request so the OLED task never borrows caller buffers.
+void DiagnosticDisplay::showNetwork(const char* a, const char* b, const char* c) {
+    Request request;
+    request.mode = Mode::Network;
+    snprintf(request.a, sizeof(request.a), "%s", a);
+    snprintf(request.b, sizeof(request.b), "%s", b);
+    snprintf(request.c, sizeof(request.c), "%s", c);
+    publish(request);
+}
+
+void DiagnosticDisplay::showExpression(PlantState state) {
+    Request request;
+    request.mode = Mode::Animation;
+    request.state = state;
+    publish(request);
+}
+
+// Map consolidated GPSAM state to the corresponding face implementation.
+PlantExpression DiagnosticDisplay::expressionFor(PlantState state) {
+    switch (state) {
+        case PlantState::HAPPY:        return PlantExpression::FEELING_GREAT;
+        case PlantState::THIRSTY:      return PlantExpression::THIRSTY;
+        case PlantState::OVERWATERED: return PlantExpression::OVERWATERED;
+        case PlantState::HOT:          return PlantExpression::TOO_HOT;
+        case PlantState::COLD:         return PlantExpression::TOO_COLD;
+        case PlantState::LOW_LIGHT:    return PlantExpression::NEED_MORE_LIGHT;
+        case PlantState::EXCESS_LIGHT:return PlantExpression::TOO_MUCH_LIGHT;
+        case PlantState::SLEEPING:     return PlantExpression::SLEEPING;
+        case PlantState::UNKNOWN:
+        default:                       return PlantExpression::INDETERMINATE;
+    }
+}
+
+bool DiagnosticDisplay::transfer() {
+    // Do not wait behind a sensor transaction; retry on the next frame.
+    if (xSemaphoreTake(mutex, 0) != pdTRUE)
+        return false;
+    oled.sendBuffer();
+    xSemaphoreGive(mutex);
+    return true;
+}
+
+void DiagnosticDisplay::taskEntry(void* parameter) {
+    static_cast<DiagnosticDisplay*>(parameter)->run();
+}
+
+void DiagnosticDisplay::run() {
+    uint32_t renderedRevision = 0;
+    for (;;) {
+        const uint32_t started = millis();
+        Request request;
+        portENTER_CRITICAL(&requestLock);
+        request = requested;
+        portEXIT_CRITICAL(&requestLock);
+
+        // Startup was rendered by begin(). Static screens need only one
+        // successful transfer per request; animations use monotonic time.
+        if (request.mode != Mode::Startup &&
+            (request.mode == Mode::Animation || request.revision != renderedRevision)) {
+            oled.setDrawColor(1);
+            if (request.mode == Mode::Animation) {
+                controller.setExpression(expressionFor(request.state), started);
+                controller.update(started);
+                oled.clearBuffer();
+                controller.draw(oled);
+            } else if (request.mode == Mode::Network) {
+                renderNetwork(request);
+            } else {
+                renderDiagnostic(request);
+            }
+            if (transfer())
+                renderedRevision = request.revision;
+        }
+
+        // Never catch up with back-to-back frames after a slow transfer.
+        // Always yield at least one RTOS tick to other tasks.
+        const uint32_t elapsed = millis() - started;
+        const TickType_t wait = elapsed < Config::OLED_FRAME_PERIOD_MS
+            ? pdMS_TO_TICKS(Config::OLED_FRAME_PERIOD_MS - elapsed) : 0;
+        vTaskDelay(wait > 0 ? wait : 1);
     }
 }

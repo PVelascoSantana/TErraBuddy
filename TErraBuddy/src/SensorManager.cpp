@@ -38,9 +38,9 @@ bool SensorManager::begin() {
         SensorType::LIGHT, NAN, 0, false
     };
 
-    // Configure the shared I2C bus at 100 kHz
+    // Sensor reads and OLED transfers use the same I2C mutex.
     Wire.begin(Config::SDA_PIN, Config::SCL_PIN);
-    Wire.setClock(100000);
+    Wire.setClock(Config::I2C_CLOCK_HZ);
 
     // Configure analog soil moisture acquisition
     pinMode(Config::SOIL_PIN, INPUT);

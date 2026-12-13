@@ -27,6 +27,8 @@ def build_and_run(output_directory):
 
 
 class EmbeddedContractTests(unittest.TestCase):
+    """Check host-generated C++ responses against the monitoring/browser contract."""
+
     @classmethod
     def setUpClass(cls):
         with tempfile.TemporaryDirectory(prefix="terrabuddy-host-") as temp:
@@ -42,6 +44,7 @@ class EmbeddedContractTests(unittest.TestCase):
         return self.by_name[name]["monitoring"]
 
     def test_device_contract_and_bound(self):
+        """Keep the companion display contract and response size stable."""
         for case in self.cases:
             s = case["monitoring"]
             self.assertEqual(s["source"], "DEVICE")
@@ -49,7 +52,7 @@ class EmbeddedContractTests(unittest.TestCase):
             self.assertEqual(case["device"]["mode"], "DEVICE")
             self.assertTrue(case["device"]["capabilities"]["profile_switch"])
             self.assertEqual(s["display"], case["display"])
-            self.assertEqual(s["display"]["mode"], "DIAGNOSTIC")
+            self.assertEqual(s["display"]["mode"], "COMPANION")
             self.assertFalse(s["display"]["selection_supported"])
             self.assertEqual(s["profile"]["hash"], "12345678")
 
@@ -61,6 +64,7 @@ class EmbeddedContractTests(unittest.TestCase):
             self.assertEqual(s["measurements"]["air_humidity"]["risk_reason"], "NOT_SCORED")
 
     def test_health_and_coverage(self):
+        """Distinguish unavailable, stale and waiting readings from valid ones."""
         for name, parameter, status, reason in [("invalid", "temperature", "ERROR", "MEASUREMENT_UNAVAILABLE"), ("waiting", "temperature", "WAIT", "INITIAL_ACQUISITION"), ("stale", "soil_moisture", "STALE", "MEASUREMENT_STALE"), ("disabled", "soil_moisture", "DISABLED", "MEASUREMENT_UNAVAILABLE")]:
             s = self.snapshot(name)
             self.assertEqual(s["measurements"][parameter]["status"], status)
@@ -72,6 +76,7 @@ class EmbeddedContractTests(unittest.TestCase):
         self.assertIsNone(self.snapshot("no_clock")["daily_light"]["current"])
 
     def test_known_zero_and_unknown_are_distinct(self):
+        """Preserve actual zero readings without inventing unknown risk scores."""
         self.assertEqual(self.snapshot("zero_soil")["measurements"]["soil_moisture"]["value"], 0)
         self.assertEqual(self.snapshot("zero_soil")["assessments"]["soil_moisture"]["score"], 100)
         self.assertEqual(self.snapshot("happy")["assessments"]["temperature"]["score"], 0)
@@ -79,6 +84,7 @@ class EmbeddedContractTests(unittest.TestCase):
         self.assertEqual(self.snapshot("low_instant")["plant"]["state"], "HAPPY")
 
     def test_state_alert_and_pending_preservation(self):
+        """Retain all face states, pending transitions and active alerts."""
         for state in ["HAPPY", "THIRSTY", "OVERWATERED", "HOT", "COLD", "LOW_LIGHT", "EXCESS_LIGHT", "SLEEPING", "UNKNOWN"]:
             self.assertEqual(self.snapshot(state)["plant"]["state"], state)
 
@@ -91,6 +97,7 @@ class EmbeddedContractTests(unittest.TestCase):
         self.assertIsNone(self.snapshot("daily_alert")["alerts"][0]["score"])
 
     def test_escaping_and_timestamp_rollover(self):
+        """Protect JSON strings and sample ages across timer rollover."""
         self.assertEqual(self.snapshot("escaping")["profile"]["name"], 'Fern "quoted" \\ café\n')
         self.assertEqual(self.snapshot("rollover")["measurements"]["temperature"]["sample_age_ms"], 2116)
         self.assertEqual(self.snapshot("aging")["measurements"]["temperature"]["status"], "STALE")
