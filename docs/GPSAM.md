@@ -8,7 +8,7 @@ GPSAM is a project-specific parametric engineering heuristic that converts envir
 
 The model combines species-specific limits, numerical severity, continuous exposure, historical trends and interactions. Its outputs support a consolidated state and independent alerts. GPSAM estimates **environmental risk**, not measured physiological damage, and is neither an established botanical standard nor a scientifically validated physiological stress model.
 
-NOTE: some mathematical symbols are written in plain text for compatibility with Markdown renderers.
+NOTE: some mathematical symbols are written in plain text for compatibility with Markdown renderers. Illustrative graphs are AI generated
 
 ## 2. Design principles
 
@@ -200,7 +200,7 @@ The production firmware and the incremental daily-light tests use the same `UtcL
 
 Low instantaneous illumination is not itself a numerical deficiency risk: darkness can be normal within a daily cycle. Instantaneous excess light can be scored against its upper bounds, whereas daily deficiency and excess compare the accumulated exposure with daily optimal limits. Consecutive valid days below or above the optimal interval contribute to their respective persistence counters; an optimal day clears both, and gaps or invalid days break consecutiveness. The current daily evaluator retains an unknown numerical severity even when a daily direction and persistence are known.
 
-Lux·h measures photometric exposure. It is not DLI (daily light integral expressed as photosynthetic photon dose); a universal conversion without spectral information is not justified. In the [experiment](VALIDATION.md#46-daily-light-integration), the one complete valid day was below the configured minimum, but had not reached the three-day tolerance.
+Lux·h measures photometric exposure. It is not DLI (daily light integral expressed as photosynthetic photon dose); a universal conversion without spectral information is not justified. In the [experiment](VALIDATION.md#43-daily-light-integration), the one complete valid day was below the configured minimum, but had not reached the three-day tolerance.
 
 
 ## 8. Combined environmental risks
@@ -416,11 +416,11 @@ The [validation report](VALIDATION.md) documents a 50.09-hour hardware experimen
 
 | Behaviour | Evidence and scope |
 |---|---|
-| Instantaneous scoring | [Risk reconstruction](VALIDATION.md#43-mathematical-risk-evaluation): no mismatches for quantifiable observed risks; maximum temperature score 2, soil score 0. |
-| Persistence | [Cold episode](VALIDATION.md#44-temporal-persistence): 270 s of exposure against 7,200 s tolerance, ratio 0.0375, followed by reset. |
-| Trends | [Trend analysis](VALIDATION.md#45-trend-analysis): soil reconstruction agrees within rounding; lower logging frequency limits exact temperature and light reconstruction. |
-| Daily integration | [Daily exposure](VALIDATION.md#46-daily-light-integration): 534.448 lux·h recorded versus approximately 534.164 reconstructed (0.053% relative difference); only one complete valid day. |
-| State and confirmation | [State evolution](VALIDATION.md#47-state-transitions-and-alerts): UNKNOWN to HAPPY after daily coverage became adequate, with approximately 60.15 s confirmation. Other hysteresis paths require targeted tests. |
+| Instantaneous scoring | [Risk reconstruction](VALIDATION.md#42-mathematical-risk-evaluation): no mismatches for quantifiable observed risks; maximum temperature score 2, soil score 0. |
+| Persistence | [Cold episode](VALIDATION.md#42-mathematical-risk-evaluation): 270 s of exposure against 7,200 s tolerance, ratio 0.0375, followed by reset. |
+| Trends | [Trend analysis](VALIDATION.md#42-mathematical-risk-evaluation): soil reconstruction agrees within rounding; lower logging frequency limits exact temperature and light reconstruction. |
+| Daily integration | [Daily exposure](VALIDATION.md#43-daily-light-integration): 534.448 lux·h recorded versus approximately 534.164 reconstructed (0.053% relative difference); only one complete valid day. |
+| State and confirmation | [State evolution](VALIDATION.md#44-state-transitions-and-alerts): UNKNOWN to HAPPY after daily coverage became adequate, with approximately 60.15 s confirmation. Other hysteresis paths require targeted tests. |
 | Alerts and recovery | [Post-experiment checks](VALIDATION.md#5-persistence-and-recovery): deliberately disconnected probe produced critical soil risk and alert; checkpoints and active alerts were restored. No alert occurred during continuous monitoring. |
 | Combined risks and other edge cases | No interactions activated during the continuous trial. Deterministic tests address cases not naturally observed; see [test evidence](VALIDATION.md#6-unit-and-integration-testing). |
 

@@ -12,8 +12,8 @@ Spec-Driven Development establishes requirements, expected behaviour and module 
 
 | Role | Responsibility |
 |---|---|
-| Human developer (me) | System architecture, technical decisions, module specifications, collaborative backend programming, integration and physical hardware validation. |
-| Human collaborator | Development of the physical OLED animations and visual expressions. TErraBuddy 3D printed case|
+| Developer (me) | System architecture, technical decisions, module specifications, collaborative backend programming, integration and physical hardware validation. |
+| Collaborator | Development of the physical OLED animations and visual expressions. TErraBuddy 3D printed case|
 | Programming agent | Backend design and implementation in collaboration with me, test generation, debugging and integration support. |
 | Documentation agent | Source code documentation, technical guides and bilingual README maintenance. |
 | Plant expert agent | Research into species-specific requirements, botanical profiles and environmental monitoring criteria; contributes to the GPSAM specification. |
@@ -26,7 +26,7 @@ Spec-Driven Development establishes requirements, expected behaviour and module 
 
 Models used:
 
-| Modeln | Use |
+| Model | Use |
 |---|---|
 | Astra | Complex technical problems, architectural reasoning and implementation tasks requiring deeper analysis. |
 | Sol — Medium | Routine implementation, integration, debugging and changes spanning multiple files. |
@@ -72,7 +72,7 @@ See the [validation report](VALIDATION.md) for experimental results, test proced
 
 ## Documentation
 
-The repository maintains technical guides, development specifications and bilingual project documentation. Source code uses English comments and Doxygen-style documentation for interfaces and implementation details.
+The repository maintains technical guides and bilingual project README. Source code uses English comments and Doxygen-style documentation for interfaces and implementation details.
 
 The project's use of AI is explicitly disclosed to distinguish collaborative software engineering, AI-generated testing and human technical responsibility.
 

@@ -105,8 +105,8 @@ Permanently adding another illustrated species is a development task, as dynamic
 
 1. **Botanical definition:** copy an existing profile into [`data/plants/`](../TErraBuddy/data/plants/), assign a unique nonzero ID (check other profiles IDs) and slug, and define the thresholds, tolerances, confidence codes and references. The filename must match the slug. Keep unsupported values as `null` with confidence `ND`.
 2. **Firmware catalogue:** extend the supported slug list and any associated catalogue-size assumptions in [`Catalogue`](../TErraBuddy/src/Catalogue.cpp) and its header. (Check the comments in the code)
-3. **Frontend:** update the relevant catalogue presentation, species mappings and care information in [`frontend/src/`](../frontend/src/). Review `js/manage.js` and `js/app.js` for species-specific content and assumptions (Check the comments in the code). You can add the matching botanical illustration to `assets/icons.svg` if  desired (you should use the same structure from the other plants in the svg file). 
-4. **Development tools and tests (if wanted):** update the mock server's supported species list, affected fixtures and catalogue assertions. Validate profile loading, selection, context reset and rendering.
+3. **Frontend:** update the relevant catalogue presentation, species mappings and care information in [`frontend/src/`](../frontend/src/). Review `js/manage.js` and `js/app.js` for species-specific content and assumptions (check the comments in those files). You can add the matching botanical illustration to `assets/icons.svg` if  desired (you should use the same structure from the other plants in the svg file). 
+4. **Development tools and tests (recommended):** update the mock server's supported species list, affected fixtures and catalogue assertions. Validate profile loading, selection, context reset and rendering.
 5. **Deployment:** rebuild the production frontend (`npm run build` from `frontend/`), run the affected tests, compile and upload the firmware, and upload the updated LittleFS image.
 
 ## Nested schema and constraints

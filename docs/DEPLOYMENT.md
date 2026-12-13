@@ -6,7 +6,7 @@ This guide describes how to install TErraBuddy on an ESP32, upload its botanical
 
 ## 1. Hardware and toolchain
 
-Connect the sensors and OLED according to the GPIO assignments and I2C addresses in [`Config.h`](../TErraBuddy/src/include/Config.h) (or change Config.h according to the desire directions). Check the soil probe calibration and configuration before starting monitoring (recommendation: do a soil calibration with dry and wet soil and change the config values according to it). Disconnected probe generates a 0% soil moisture value.
+Connect the sensors and OLED according to the GPIO assignments and I2C addresses in [`Config.h`](../TErraBuddy/src/include/Config.h) (or change Config.h according to your hardware directions). Check the soil probe calibration and configuration before starting monitoring (recommendation: do a soil calibration with dry and wet soil and change the config values according to it). Disconnected probe generates a 0% soil moisture value.
 
 Install Arduino IDE and the **esp32 by Espressif Systems** boards package. The following configuration is the reference compilation target used during development:
 
@@ -126,7 +126,7 @@ Sensor acquisition and instantaneous GPSAM evaluation can continue without netwo
 
 ## 6. Configure and verify the device
 
-Once connected, open the monitoring dashboard and check that actual sensor readings are displayed. Use the "Especies", "Personalizar" and "Ajustes" sections to configure the plant specie, name (if desired) and local time. Time is used for the night detection. You may change the WiFi network in "Ajustes" if desired.
+Once connected, open the monitoring dashboard and check that actual sensor readings are displayed. Use the "Especies", "Personalizar" and "Ajustes" sections to configure the plant species, name (if desired) and local time. Time is used for the night detection. You may change the WiFi network in "Ajustes" if desired.
 
 Changing species starts a new monitoring process. WiFi credentials and timezone are persistent.
 
