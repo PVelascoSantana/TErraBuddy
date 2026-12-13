@@ -22,9 +22,9 @@ The ESP32 monitored a Boston fern (*Nephrolepis exaltata*) without a permanently
 | Illuminance | BH1750, every 30 s |
 | Soil moisture | Analogue probe, every 300 s |
 | Logging period | Approximately 60 s |
-| Experimental files | `monitoring.csv` (47 fields), `events.txt` |
+| Experimental files | `monitoring.csv` (47 fields), `events.txt` (not available in this repository. Contact me for the files) |
 
-Each record contains the latest available measurements, rather than every individual acquisition. See [data logging](DATA_LOGGING.md) for the recording and export procedures.
+See [data logging](DATA_LOGGING.md) for the recording and export procedures.
 
 ## 3. Results overview
 
@@ -40,8 +40,6 @@ Each record contains the latest available measurements, rather than every indivi
 | Quantifiable instantaneous risk mismatches | 0 |
 | Daily light reconstruction relative error | 0.053% |
 | Active interactions / alert activations | 0 / 0 |
-
-The following results summarise the original offline analysis. They have not been recalculated from raw logs for this documentation revision. The mathematical definitions are available in [GPSAM](GPSAM.md).
 
 ## 4. Experimental analysis
 
@@ -60,15 +58,7 @@ The following results summarise the original offline analysis. They have not bee
 
 Temperature remained within its configured optimal interval for approximately 99.8% of records, and soil moisture remained within its optimal interval throughout. Illumination was generally low. Air humidity was monitored but not scored.
 
-### 4.2. Temporal stability and concurrency
-
-![Logging cadence and sensor freshness](assets/graphs/06_cadence.png)
-
-*Figure 2 — Logging intervals and measurement ages.*
-
-The mean logging interval exceeded the 60-second target by approximately 1.63%. Sample ages followed the expected independent acquisition periods, supporting stable concurrent operation. These observations do not establish hard real-time guarantees.
-
-### 4.3. Mathematical risk evaluation
+### 4.2. Mathematical risk evaluation
 
 ![Instantaneous risk reconstruction](assets/graphs/02_risk.png)
 
@@ -76,23 +66,7 @@ The mean logging interval exceeded the 60-second target by approximately 1.63%. 
 
 Independent recalculation found no mismatches among quantifiable risks. The brief cold episode reached a maximum temperature score of 2/100, while soil risk remained zero. Scores of 1–2 belong to the `OPTIMAL` severity band despite the directional deviation. No interaction was activated; instantaneous light deficiency remained unquantified.
 
-### 4.4. Temporal persistence
-
-![Continuous exposure and persistence](assets/graphs/03_persistence.png)
-
-*Figure 4 — Exposure accumulation and recovery during the cold episode.*
-
-Cold exposure reached 270 seconds against a tolerance of 7,200 seconds (3.75%). The exposure counter reset on recovery, and no alert was triggered.
-
-### 4.5. Trend analysis
-
-![Historical trends](assets/graphs/07_trends.png)
-
-*Figure 5 — Historical trends in measurement units per hour.*
-
-Soil trend reconstruction agreed with the recorded values within numerical rounding. Temperature and light trends showed qualitatively consistent behaviour, but their complete internal sample histories cannot be reconstructed from the lower-frequency logs.
-
-### 4.6. Daily light integration
+### 4.3. Daily light integration
 
 ![Daily light integration](assets/graphs/04_light.png)
 
@@ -108,7 +82,7 @@ Soil trend reconstruction agreed with the recorded values within numerical round
 
 Only 8 December provided a complete valid UTC day. Although its exposure was approximately 1.65% of the configured minimum, the three-day tolerance had not been reached, so no daily deficiency alert opened. The reconstruction supports the integration algorithm under the observed conditions.
 
-### 4.7. State transitions and alerts
+### 4.4. State transitions and alerts
 
 ![Plant state and daily coverage](assets/graphs/05_states.png)
 
