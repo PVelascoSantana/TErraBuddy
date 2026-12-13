@@ -253,7 +253,6 @@ If the network or clock becomes unavailable, instantaneous assessment can contin
 ├── README.es.md
 ├── LICENSE
 ├── docs/                 # Technical guides and figures
-├── specs/                # Development specifications
 ├── frontend/
 │   ├── src/              # Editable web source
 │   ├── fixtures/         # Simulated monitoring scenarios
