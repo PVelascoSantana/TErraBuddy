@@ -20,8 +20,6 @@ Spec-Driven Development establishes requirements, expected behaviour and module 
 | Research agent | Information gathering, source review and experimental analysis support. |
 | Frontend agent | Design and implementation of the local web interface, integration with the embedded API and frontend validation. |
 
-These roles represent specialised responsibilities within the development workflow. The human developer coordinates their contributions and retains responsibility for technical decisions and acceptance of the resulting software.
-
 ## Development tools and AI models
 
 [OpenCode](https://opencode.ai/) was used as an AI-assisted coding environment for repository-level implementation, debugging, refactoring and test execution. ChatGPT supported specification writing, architecture discussions, botanical research, documentation and implementation review.
@@ -37,21 +35,7 @@ Models used:
 
 ## Development workflow
 
-```mermaid
-flowchart TD
-    A[Functional requirements and research] --> B[Human-led architecture and specifications]
-    B --> C[Collaborative implementation]
-    C --> D[AI-generated tests]
-    D --> E[Implementation and test review]
-    E --> F{Meets specifications?}
-    F -->|No| C
-    F -->|Yes| G[Integration and hardware validation]
-    G --> H{Accepted?}
-    H -->|No| B
-    H -->|Yes| I[Documentation and version control]
-```
-
-The development process follows an iterative sequence:
+The (ideal) development process follows an iterative sequence:
 
 1. Define functional requirements, hardware constraints and plant monitoring criteria.
 2. Specify module responsibilities, interfaces, expected behaviour and acceptance criteria.
