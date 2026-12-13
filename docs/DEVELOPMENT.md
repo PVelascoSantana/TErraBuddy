@@ -26,7 +26,7 @@ Spec-Driven Development establishes requirements, expected behaviour and module 
 
 Models used:
 
-| Model / configuration | Typical use |
+| Modeln | Use |
 |---|---|
 | Astra | Complex technical problems, architectural reasoning and implementation tasks requiring deeper analysis. |
 | Sol — Medium | Routine implementation, integration, debugging and changes spanning multiple files. |
