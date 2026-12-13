@@ -33,7 +33,7 @@ Desarrollado como proyecto académico en la Universidad de Granada, TErraBuddy c
 
 ## Arquitectura software
 
-El firmware está implementado en C/C++ mediante Arduino-ESP32 y FreeRTOS. Las tareas independientes de adquisición alimentan el backend modular de GPSAM, que publica instantáneas coherentes de monitorización para el servidor HTTP embebido y la pantalla local. Los perfiles botánicos y los recursos web se almacenan en LittleFS, mientras que NVS conserva los puntos de restauración compatibles y los ajustes del dispositivo. El frontend está desarrollado con HTML, CSS y JavaScript y se sirve directamente desde el ESP32 a través de la red local, sin necesidad de un servidor de aplicaciones externo. El registro experimental funciona de manera independiente de la monitorización habitual.
+El firmware está implementado en C++ mediante Arduino-ESP32 y FreeRTOS. Las tareas independientes de adquisición alimentan el backend modular de GPSAM, que publica instantáneas coherentes de monitorización para el servidor HTTP embebido y la pantalla local. Los perfiles botánicos y los recursos web se almacenan en LittleFS, mientras que NVS conserva los puntos de restauración compatibles y los ajustes del dispositivo. El frontend está desarrollado con HTML, CSS y JavaScript y se sirve directamente desde el ESP32 a través de la red local, sin necesidad de un servidor de aplicaciones externo. El registro experimental funciona de manera independiente de la monitorización habitual.
 
 [Arquitectura detallada, interfaces de los módulos y flujo de datos](docs/ARCHITECTURE.md)
 
@@ -45,7 +45,7 @@ Para desviaciones evaluables fuera del intervalo óptimo:
 
 $$R=\min\left(100,80\frac{|x-O|}{|C-O|}\right)$$
 
-Donde $x$ es el valor medido, $O$ el límite óptimo correspondiente y $C$ el límite crítico. El riesgo es cero dentro del intervalo óptimo, alcanza 80 en el límite crítico y está limitado a 100.
+Donde $x$ es el valor medido, O el límite óptimo correspondiente y C el límite crítico. El riesgo es cero dentro del intervalo óptimo, alcanza 80 en el límite crítico y está limitado a 100.
 
 Por ejemplo, con límites superiores hipotéticos de 25 °C (óptimo) y 35 °C (crítico), una medición de 30 °C obtiene una puntuación de **40/100**. Estos valores ilustran el modelo y no corresponden a una especie concreta.
 

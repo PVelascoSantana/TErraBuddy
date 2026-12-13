@@ -32,7 +32,7 @@ Developed as an academic project at the University of Granada, TErraBuddy combin
 
 ## Software architecture
 
-The firmware is implemented in C/C++ using the Arduino-ESP32 framework and FreeRTOS. Independent sensor acquisition tasks feed the modular GPSAM backend, which publishes coherent monitoring snapshots to the embedded HTTP server and local display. Botanical profiles and web assets are stored in LittleFS, while NVS retains compatible monitoring checkpoints and device settings. The frontend is built with HTML, CSS and JavaScript and runs directly from the ESP32 over the local network, without an external application server. Experimental logging operates independently of the ordinary monitoring workflow.
+The firmware is implemented in C++ using the Arduino-ESP32 framework and FreeRTOS. Independent sensor acquisition tasks feed the modular GPSAM backend, which publishes coherent monitoring snapshots to the embedded HTTP server and local display. Botanical profiles and web assets are stored in LittleFS, while NVS retains compatible monitoring checkpoints and device settings. The frontend is built with HTML, CSS and JavaScript and runs directly from the ESP32 over the local network, without an external application server. Experimental logging operates independently of the ordinary monitoring workflow.
 
 [Detailed architecture, module interfaces and data flow](docs/ARCHITECTURE.md)
 
@@ -44,7 +44,7 @@ For supported deviations outside the optimal interval:
 
 $$R=\min\left(100,80\frac{|x-O|}{|C-O|}\right)$$
 
-Here $x$ is the measured value, $O$ the corresponding optimal boundary and $C$ the critical boundary. The risk is zero within the optimal interval, 80 at the critical boundary and capped at 100.
+Here $x$ is the measured value, O the corresponding optimal boundary and C the critical boundary. The risk is zero within the optimal interval, 80 at the critical boundary and capped at 100.
 
 For example, with hypothetical upper limits of 25 °C (optimal) and 35 °C (critical), a measurement of 30 °C gives a score of **40/100**. These values illustrate the model, not a particular species.
 
