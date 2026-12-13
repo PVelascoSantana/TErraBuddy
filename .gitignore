@@ -13,3 +13,6 @@ experiments/**/terrabuddy_gnuplot/data/
 
 # Node.js dependencies
 frontend/node_modules/
+
+# SDD specs
+/specs
