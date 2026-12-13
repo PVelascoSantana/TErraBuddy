@@ -15,8 +15,8 @@ Rather than simply displaying sensor readings, TErraBuddy evaluates environmenta
 Developed as an academic project at the University of Granada, TErraBuddy combines embedded systems, botanical knowledge and an approachable interface to make everyday plant care more informative and engaging.
 
 <p align="center">
-  <img src="docs/assets/UI_pics/frontend_readme.png" alt="TErraBuddy monitoring dashboard" width="49%" />
-  <img src="docs/assets/UI_pics/frontend_readme.png" alt="Assembled TErraBuddy academic prototype in the plant" width="49%" />
+  <img src="docs/assets/UI_pics/frontend_readme_main.png" alt="TErraBuddy monitoring dashboard" width="49%" />
+  <img src="docs/assets/UI_pics/frontend_readme_main.png" alt="Assembled TErraBuddy academic prototype in the plant" width="49%" />
 </p>
 
 ## Main features
