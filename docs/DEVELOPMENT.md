@@ -29,8 +29,8 @@ Models used:
 | Model / configuration | Typical use |
 |---|---|
 | Astra | Complex technical problems, architectural reasoning and implementation tasks requiring deeper analysis. |
-| Sol — Medium reasoning effort | Routine implementation, integration, debugging and changes spanning multiple files. |
-| Sol — Low reasoning effort | Focused edits, formatting and well-defined changes requiring less extensive reasoning. |
+| Sol — Medium | Routine implementation, integration, debugging and changes spanning multiple files. |
+| Sol — Low  | Focused edits, formatting and well-defined changes requiring less extensive reasoning. |
 
 
 ## Development workflow
@@ -45,29 +45,6 @@ The (ideal) development process follows an iterative sequence:
 6. Update the documentation and integrate accepted changes into the repository.
 
 Specifications are refined when implementation or experimental evidence reveals limitations. Passing automated tests is treated as evidence of specific verified behaviour, rather than proof of complete correctness.
-
-## Collaborative specification and incremental delivery
-
-GPSAM was developed through botanical research, software design and human technical decisions. Its backend was implemented collaboratively, with active human participation in defining the model, designing interfaces, writing and reviewing code, and validating the integrated system.
-
-The initial backend was organised into ten increments:
-
-| Stage | Specification / deliverable |
-|---|---|
-| 1 | Hardware-independent types and validity/confidence representation |
-| 2 | Concurrent sensor acquisition and central configuration |
-| 3 | Versioned botanical profile loading |
-| 4 | Instantaneous risk scoring |
-| 5 | History, temporal persistence and daily light |
-| 6 | Combined environmental risk |
-| 7 | Dynamic priorities |
-| 8 | State machine and hysteresis |
-| 9 | Independent alert lifecycles |
-| 10 | NVS persistence, UTC integration and integrated validation infrastructure |
-
-Subsequent increments extended the integrated backend with experimental logging, automatic nighttime detection, the embedded HTTP server, the local web interface, runtime species selection, custom botanical profiles, WiFi provisioning and device settings.
-
-Development specifications are retained in [`specs/`](../specs/) as references for the incremental workflow. The current [architecture](ARCHITECTURE.md) and [GPSAM specification](GPSAM.md) describe the integrated design; historical specifications may describe earlier implementation decisions.
 
 ## AI-generated testing infrastructure
 
