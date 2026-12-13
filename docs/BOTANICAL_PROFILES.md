@@ -111,4 +111,14 @@ Permanently adding another illustrated species is a development task, as dynamic
 
 ## Nested schema and constraints
 
-`temperature`, `soil_moisture`, `light` and `daily_light` each contain the four threshold objects listed above. `persistence.temperature`, `persistence.soil_moisture` and `persistence.light` each contain the same four keys, with positive integer seconds or unknown values. `persistence.daily_light` contains `below_optimal_days` and `above_optimal_days`. Each value object has `value` and `confidence`. Temperature must be finite; soil is 0–100; light and daily exposure are nonnegative. Known limits must be nondecreasing, with a critical boundary strictly outside its corresponding optimal boundary when both are defined. Slugs contain lowercase ASCII letters, digits and underscores, maximum 47 characters; names fit 48-byte buffers and scientific names 64-byte buffers including terminators. IDs are nonzero uint16 values. The loader does not validate the contents of `sources` or `identification_confirmed`. The JSON files are the authoritative configuration records and contain the individual scientific names, source references and threshold values. The `custom` runtime profile additionally carries custom-definition metadata and uses the reserved ID `65535`.
+- `temperature`, `soil_moisture`, `light` and `daily_light` each contain the four threshold objects listed above. 
+- `persistence.temperature`, `persistence.soil_moisture` and `persistence.light` each contain the same four keys, with positive integer seconds or unknown values. 
+- `persistence.daily_light` contains `below_optimal_days` and `above_optimal_days`. 
+- Each value object has `value` and `confidence`. 
+- Temperature must be finite; soil is 0–100; light and daily exposure are nonnegative. 
+- Known limits must be nondecreasing, with a critical boundary strictly outside its corresponding optimal boundary when both are defined. 
+- Slugs contain lowercase ASCII letters, digits and underscores, maximum 47 characters; names fit 48-byte buffers and scientific names 64-byte buffers including terminators. 
+- IDs are nonzero uint16 values. 
+- The loader does not validate the contents of `sources` or `identification_confirmed`. 
+- The JSON files are the authoritative configuration records and contain the individual scientific names, source references and threshold values. 
+- The `custom` runtime profile additionally carries custom-definition metadata and uses the reserved ID `65535`.
