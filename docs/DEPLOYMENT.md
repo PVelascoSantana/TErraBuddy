@@ -1,27 +1,31 @@
-# Read-only ESP32 deployment procedure
+# Deployment and installation
 
-**Status:** implementation and compilation complete; physical deployment is NOT authorised by this document. The developer must explicitly approve firmware upload and, separately, any filesystem replacement. No dedicated asset updater is implemented.
+[Project README](../README.md) · [Architecture](ARCHITECTURE.md) · [Documentation index](../README.md#documentation)
 
-## 1. Confirm the target and preserve the validated configuration
+This guide describes how to install TErraBuddy on an ESP32, upload its botanical catalogue and web interface, configure WiFi and verify the installation. It also covers updates to an existing device without unintentionally losing monitoring data or experimental records.
 
-The installed toolchain was inspected and the following target compiled successfully:
+## 1. Hardware and toolchain
+
+Connect the sensors and OLED according to the GPIO assignments and I2C addresses in [`Config.h`](../TErraBuddy/src/include/Config.h) (or change Config.h according to the desire directions). Check the soil probe calibration and configuration before starting monitoring (recommendation: do a soil calibration with dry and wet soil and change the values according). Disconnected probe generates a 0% soil moisture value.
+
+Install Arduino IDE and the **esp32 by Espressif Systems** boards package. The following configuration is the reference compilation target used during development:
 
 | Setting | Value |
 |---|---|
-| Boards package | **esp32 by Espressif Systems, 4.0.0** (`esp32:esp32`) |
-| Board | **ESP32 Dev Module** (`esp32:esp32:esp32`) |
-| CPU | 240 MHz |
+| Boards package | esp32 by Espressif Systems, 4.0.0 (`esp32:esp32`) |
+| Board | ESP32 Dev Module (`esp32:esp32:esp32`) |
+| CPU frequency | 240 MHz |
 | Flash size | 4 MB |
 | Flash mode / frequency | DIO / 40 MHz |
-| Partition scheme | **Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)** |
+| Partition scheme | Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS) |
 | PSRAM | Disabled |
-| Erase All Flash Before Sketch Upload | **Disabled** |
+| Erase All Flash Before Sketch Upload | Disabled |
 | Serial monitor | 115200 baud |
-| Upload speed | 115200 recommended for first controlled upload; not a runtime setting |
+| Upload speed | 115200 recommended |
 
-The board/FQBN is a verified **compilation target**, not a remotely detected physical-board identity. Confirm the actual board marking, flash size and previous IDE configuration before approval. Do not select the separately installed **Arduino ESP32 Boards** package or change partitions to make a build fit.
+Confirm that the physical board and its flash capacity match this configuration.
 
-The installed `default.csv` is:
+### Flash layout
 
 | Partition | Offset | Size |
 |---|---:|---:|
@@ -32,13 +36,13 @@ The installed `default.csv` is:
 | `spiffs` (used by LittleFS) | `0x290000` | `0x160000` (1,441,792 bytes) |
 | coredump | `0x3f0000` | `0x10000` |
 
-The IDE menu/partition label says SPIFFS, but the firmware mounts **LittleFS**. Do not format it as SPIFFS.
+The partition label refers to SPIFFS for historical reasons; TErraBuddy uses **LittleFS**. Do not upload a SPIFFS image or change the partition layout simply to make a build fit.
 
 ## 2. Required libraries
 
-Installed versions used by the successful build:
+Install the following libraries through the Arduino IDE Library Manager. Versions are those used in the development process.
 
-| Library | Version |
+| Library | Reference version |
 |---|---|
 | ArduinoJson | 7.4.3 |
 | Adafruit SHT31 Library | 2.2.2 |
@@ -46,127 +50,177 @@ Installed versions used by the successful build:
 | BH1750 | 1.3.0 |
 | U8g2 | 2.36.19 |
 
-WiFi, Wire, LittleFS, Preferences, FreeRTOS and `esp_http_server` come with Arduino-ESP32. No AsyncTCP, external web framework or Telegram library is required. The installed ESP-IDF headers report 6.1.1. Arduino CLI bundled with the IDE is 1.6.0; the LittleFS extension installed locally is 1.6.4.
+WiFi, Wire, LittleFS, Preferences, FreeRTOS and `esp_http_server` are supplied by Arduino-ESP32. No external web framework is required.
 
-## 3. Configure the isolated local network
+For filesystem installation, download the [Arduino LittleFS Filesystem Uploader](https://github.com/earlephilhower/arduino-littlefs-upload/releases). Place its `.vsix` extension in `~/.arduinoIDE/plugins/` (you may need to create the directory) and restart the IDE. Version 1.6.4 was used during development.
 
-1. Copy `TErraBuddy/src/include/LocalSecrets.example.h` to `LocalSecrets.h` in the same directory.
-2. Set `TERRABUDDY_WIFI_SSID` and `TERRABUDDY_WIFI_PASSWORD` to the presentation network credentials.
-3. Keep `LocalSecrets.h` private. It is ignored by Git; do not copy credentials into `.ino`, logs or public build reports.
-4. Leave `PROFILE_OVERRIDE = "boston_fern"`, sensor periods and calibration unchanged. Confirm the soil probe is connected: a disconnected probe can produce a valid 0% relative reading and a real critical GPSAM assessment.
-5. Connect the presentation computer to the same trusted isolated network. Disable client isolation if it prevents peer-to-peer LAN access. Do not use port forwarding or expose the device publicly.
+## 3. Prepare the firmware and filesystem
 
-Without credentials, acquisition and GPSAM still operate but no network web service becomes reachable. UTC availability still follows the existing SNTP behaviour. A local network without internet may leave daily-light evaluation unavailable after boot; that must be shown as unavailable, not healthy.
-
-## 4. Compile without deploying
-
-In Arduino IDE, open `TErraBuddy/TErraBuddy.ino`, apply the settings above and click **Verify**. This does not require opening a serial monitor or uploading anything.
-
-Equivalent command used in this environment, from the repository root:
-
-```bash
-/opt/arduino-ide/resources/app/lib/backend/resources/arduino-cli compile \
-  --config-file /home/pedrovs/.arduinoIDE/arduino-cli.yaml \
-  --fqbn esp32:esp32:esp32:FlashSize=4M,PartitionScheme=default,PSRAM=disabled,FlashMode=dio,FlashFreq=40,CPUFreq=240,EraseFlash=none \
-  --build-path /tmp/opencode/terrabuddy-readonly \
-  TErraBuddy
-```
-
-Paths to the bundled CLI and user configuration are installation-specific. Check compile output against [EMBEDDED_VALIDATION.md](EMBEDDED_VALIDATION.md); available application space is 1,310,720 bytes. Re-run `python3 frontend/tools/measure_assets.py` after web changes and keep the web payload below 128 KiB.
-
-Do not flash a merged full-flash binary as a shortcut: it may overwrite areas that the normal sketch upload preserves.
-
-## 5. Final experimental-data preservation gate
-
-The 50.09-hour experiment was completed and exported, as confirmed by the developer. Before a physical update:
-
-1. Confirm the archive includes `monitoring.csv` and `events.txt`, with complete extraction framing/byte counts, and has an independent backup outside the deployment staging directory.
-2. Decide whether newer records written since that export must also be retained. If so, approve and perform a **final** serial extraction with the existing `TErraBuddy/extract_logs.py`, using the actual port. Opening serial may reset the board; extraction stops logging. Do not issue `LOG_CLEAR`.
-3. Record the current partition configuration and inventory all files that must survive, including profiles and any other filesystem content. The existing extractor exports the two logs, not a complete filesystem/NVS backup.
-4. Keep the source archive unchanged. Compare SHA-256 digests of staged copies with the independent archive. Do not treat a successful compile as a verified backup.
-5. Stop before any upload if the board configuration, backup completeness or filesystem inventory is uncertain.
-
-## 6. Prepare a complete LittleFS image offline
-
-**A LittleFS image upload replaces the entire filesystem partition. A backup on the computer does not automatically preserve device-side files.** The repository's `data/` contains web assets and profiles, not the current device logs.
-
-Use the existing IDE extension with a separate deployment copy:
-
-1. Create a separate staging sketch folder named `TErraBuddy`, containing the current `.ino`, `src/` and `data/`. Keep this outside the source/archive directories.
-2. Its `data/` must contain:
-   - `/plants/`: the exact unchanged ten profile JSON files;
-   - `/www/`: the eight current web files, including `assets/logoTEbuddy.svg`;
-   - `/logs/monitoring.csv` and `/logs/events.txt`: byte-identical copies from the approved final export;
-   - any other inventoried device filesystem files that must survive.
-3. Do not include `validation48h/`, plots, screenshots, fixtures, tests, secrets or development dependencies in the filesystem image.
-4. Confirm the staged profile bytes match the deployed profile. Even whitespace edits alter the current profile hash and invalidate its checkpoint.
-5. Open the **staging** sketch in Arduino IDE with the same board/partition settings. In the command palette (`Ctrl+Shift+P`), choose **Build LittleFS image in sketch directory**. This command builds locally; it is distinct from Upload.
-6. Verify that the extension selects size `0x160000` and the correct LittleFS tool. Stop if it proposes another partition/offset, formatting or an unexpected file inventory.
-7. List/extract the generated image offline and compare the extracted file hashes with the staged files, especially both logs and all profiles. Retain at least the existing logger's 64 KiB free-space guard, plus filesystem overhead/headroom.
-
-The installed `mklittlefs` supports offline extraction. For a known image, a typical verification command is:
-
-```bash
-mklittlefs -b 4096 -p 256 -s 1441792 -u /path/to/empty-verification-directory /path/to/staged-image.bin
-```
-
-Use the installed tool's full path if not on `PATH`. Do not guess the image filename: use the path printed by the extension. The automated test in this increment built and extracted a **temporary** image with all web/profile files and copies of the supplied logs, verifying 20 files and unchanged source logs. It did not upload an image or establish the complete live-device filesystem inventory.
-
-## 7. Approved physical operations — human execution only
-
-Proceed only after explicit approval of the staged firmware and complete image:
-
-1. Connect the confirmed board and select its actual port. Close any process using that port. Keep **Erase All Flash Before Sketch Upload: Disabled**.
-2. Upload the current firmware using the normal Arduino IDE **Upload** action. Do not change partitions, erase NVS or format LittleFS.
-3. Open Serial Monitor at 115200 and verify profile loading, existing checkpoint restoration/new-checkpoint explanation, sensor acquisition, diagnostics and logger status. A missing `/www` only affects web assets; monitoring should continue.
-4. Close Serial Monitor. Confirm once more that the **staging sketch with preserved logs** is active, and that no newly generated records require another export. Obtain/confirm the separate filesystem-replacement approval.
-5. Select **Upload LittleFS to Pico/ESP8266/ESP32** from the command palette. Confirm target offset `0x290000`, size `0x160000` and the staged file inventory. This is the destructive partition-write step; it must never be run against the web/profile-only source `data/` by mistake.
-6. Reopen Serial Monitor; reset only if required by the uploader. Confirm the logger resumes, preserved file sizes do not shrink, and `LOG_INFO` reports sensible capacity and health. New BOOT/PROFILE events and samples may append to the preserved logs.
-7. Retain the original archive and prior firmware/image. If a filesystem write is interrupted, do not enable automatic formatting. Stop and restore an approved complete image; confirm profile bytes before interpreting checkpoints.
-
-Normal sketch upload with the same partition layout and erase disabled is expected to preserve NVS and LittleFS. Filesystem upload intentionally replaces LittleFS; preserving its records depends on complete staging. These behaviours still require verification on the actual board/tool combination.
-
-## 8. Checkpoint compatibility
-
-`StorageManager.cpp/.h`, checkpoint magic/version, 624-byte layout, CRC, profile hash and namespace are unchanged. No preference namespace or migration is introduced. With the same profile bytes and preserved NVS, the existing loader can restore compatible daily/hourly/alert data.
-
-Reboot retains the original semantics: partial daily integration is not restored, alert notice timing restarts, and state/history initialise as before. An absent, corrupt or incompatible checkpoint still causes the existing clean initialisation; this integration does not reinterpret or silently migrate it. `generation: 1` is an API placeholder for the fixed context, not a persisted new-generation key.
-
-The CSV remains the original 47-column format. A `PROFILE_CONTEXT` boot event adds slug/hash/fixed-context information without modifying old records or CSV columns. Profile switching and v2 logs remain deferred.
-
-## 9. Discover the address and verify real data
-
-After WiFi connects, Serial Monitor prints:
+Clone the repository. The inner `TErraBuddy/` directory is the Arduino sketch:
 
 ```text
-WEB_READY http://192.168.x.y/ source=DEVICE read_only=1
+TErraBuddy/
+├── TErraBuddy.ino
+├── src/
+│   └── include/
+└── data/
+    ├── plants/    # Botanical catalogue
+    └── www/       # Production web interface
 ```
 
-Open that exact IPv4 URL on the same LAN. Custom DNS names, mDNS, access-point provisioning and HTTPS are not implemented. If needed, use the router's DHCP client list to locate the address.
+Open `TErraBuddy/TErraBuddy.ino` in Arduino IDE. Verify the hardware settings in `Config.h`. The default botanical profile is `boston_fern`; species and plant name can be changed through the web interface after installation. WiFi credentials are configured on the device, not in source files.
 
-Verify:
+### Frontend assets
 
-- `/api/v1/device` contains `mode: "DEVICE"`, firmware `frontend-readonly-v1`, board/core versions and resource counters.
-- `/api/v1/monitoring` contains `source: "DEVICE"`, changing sequence/uptime/sample ages, the real profile hash and actual measurements.
-- The web connection label says **Conectado**, the simulated-data picker is absent, and Settings says **ESP32 · datos reales**.
-- `/api/v1/display` reports **DIAGNOSTIC**, `selection_supported: false`. The existing physical diagnostic screen remains active; browser previews do not change it.
-- `?scenario=thirsty` does not simulate data on the ESP32. `/dev/scenarios` is not served in production.
+The repository includes prebuilt production assets in `TErraBuddy/data/www/`. For a normal installation, Node.js, npm, the mock server and the test suite are not required.
 
-## 10. Hardware acceptance checklist (not yet executed)
+If the editable frontend has been modified, rebuild it from the repository root:
 
-- [ ] Confirm board, actual flash size, partition offsets and the preserved archive/image inventory.
-- [ ] Confirm startup and NVS recovery with unchanged profile bytes; no unintended NVS erase or filesystem format.
-- [ ] Compare all four API readings, validity and ages with serial/OLED diagnostics.
-- [ ] Compare instantaneous/adjusted risks, persistence, trends, state/pending state and alerts with the backend/records.
-- [ ] Confirm humidity remains neutral and low instantaneous light never becomes a browser-created deficiency.
-- [ ] Confirm missing history, missing UTC and invalid/stale sensors have distinct explanations; valid soil zero is retained.
-- [ ] Verify file hashes/record preservation after deployment and new logging without schema mixing.
-- [ ] Exercise all three GET routes, asset MIME types, missing files, arbitrary paths and rejected write methods.
-- [ ] Open two browsers, reload repeatedly and simulate a slow/disconnected client; verify acquisition cadence, logger writes and OLED diagnostics continue.
-- [ ] Interrupt/reconnect WiFi and browser access; verify sequence/boot handling, clear **Sin conexión**, retained alerts and no mock fallback.
-- [ ] Observe `/api/v1/device` free/minimum heap, largest block and HTTP stack minimum under repeated loads. Investigate decreasing memory or inadequate stack margin before acceptance.
-- [ ] Verify stale-publication failure handling, including the existing blocking serial-dump behaviour when explicitly exercised in maintenance.
-- [ ] Verify static assets with no internet/CDN access and the projector layouts at both target resolutions.
-- [ ] Verify that the application resumes after an approved restart and that the preserved records remain recoverable.
+```bash
+cd frontend
+npm ci
+npm run build
+```
 
-Do not proceed to runtime profile switching, persistent preferences or emotional OLED integration until this checklist has been reviewed and the read-only increment accepted on hardware.
+The build minifies the frontend and writes the production files to `TErraBuddy/data/www/`. Do not upload `frontend/src/`, `node_modules/`, screenshots, fixtures or development tools to LittleFS.
+
+The current web budget is 192 KiB (196,608 bytes). From the repository root, the following command reports the asset sizes and nominal filesystem budget:
+
+```bash
+python3 frontend/tools/measure_assets.py
+```
+
+The web budget is not the total LittleFS capacity. Botanical profiles, optional experimental logs, filesystem metadata and free-space headroom must also fit. See [data logging](DATA_LOGGING.md) for logging limits and [botanical profiles](BOTANICAL_PROFILES.md) for catalogue maintenance.
+
+## 4. First installation
+
+For an existing device with data to preserve, read [Updating an existing installation](#7-updating-an-existing-installation) before uploading either component.
+
+1. Connect the ESP32 via USB and select the correct board, partition scheme and serial port.
+2. Open the production sketch and click **Verify**. Check that the compiled application fits within 1,310,720 bytes.
+3. Close the Serial Monitor and any other process using the selected port.
+4. Open the command palette with `Ctrl+Shift+P` and select **Upload LittleFS to Pico/ESP8266/ESP32**. Confirm that the uploader uses the sketch's `data/` directory and the expected filesystem partition (`0x290000`, size `0x160000`).
+5. Upload the firmware using the normal Arduino IDE **Upload** action, keeping full-flash erase disabled.
+6. Open the Serial Monitor at 115200 baud and restart the board if required. Check filesystem mounting, profile loading, sensor acquisition and display initialisation.
+
+Firmware upload and filesystem upload are separate operations. Both are required for a first installation; the compiled sketch does not contain the botanical JSON files or the web interface.
+
+## 5. WiFi provisioning and first access
+
+On a device without usable saved network credentials, TErraBuddy starts a temporary protected setup access point.
+
+1. Locate the `TErraBuddy-Setup` network and obtain its generated password from the OLED or Serial Monitor.
+2. Connect a phone or computer to that access point and open `http://192.168.4.1/` in a browser.
+3. Enter the SSID and password of the intended WiFi network and submit the form.
+4. The device attempts to connect and stores credentials in NVS after successful connection. The temporary setup access point is then stopped.
+5. Reconnect the phone or computer to the same local network and open the device's assigned IP address, shown on the OLED and in the serial output.
+
+<!-- PHOTO: WiFi provisioning page showing the network configuration form (hide real credentials). -->
+<!-- PHOTO: OLED showing the assigned local IP address after successful connection. -->
+
+The interface is intended for trusted local networks. It uses local HTTP, without application-level user authentication or HTTPS. Do not expose it directly to the Internet
+
+Sensor acquisition and instantaneous GPSAM evaluation can continue without network access. A valid UTC clock is required for daily-light integration and automatic nighttime detection; a network without access to the configured time service may leave those results unavailable after boot.
+
+## 6. Configure and verify the device
+
+Once connected, open the monitoring dashboard and check that actual sensor readings are displayed. Use the "Especies", "Personalizar" and "Ajustes" sections to configure the plant specie, name (if desired) and local time. Time is used for the night detection. You may change the WiFi network in "Ajustes" if desired.
+
+Changing species starts a new monitoring process. WiFi credentials and timezone are persistent.
+
+![Ajustes](/docs/assets/UI_pics/ajustes.png)
+
+### Verify real device data
+
+Open the following URLs using the actual local IP address of the ESP32:
+
+| Endpoint | Expected result |
+|---|---|
+| `/api/v1/device` | `mode: "DEVICE"`, connection status, capabilities and resource counters. |
+| `/api/v1/monitoring` | `source: "DEVICE"`, live measurements, sequence, sample ages, assessments, state and alerts. |
+| `/api/v1/profiles` | Ten built-in profiles and the active monitoring context. |
+| `/api/v1/preferences` | Current plant name and context identity. |
+| `/api/v1/settings` | Device timezone, clock, network and operation status. |
+| `/api/v1/display` | Physical display status and capabilities. |
+
+The production interface does not use mock scenarios as a fallback. `/dev/scenarios` is a development-server route, not a production endpoint. See [architecture](ARCHITECTURE.md) for the management API and monitoring pipeline.
+
+Initially, some readings or assessments may be unavailable. A full valid UTC day is required for daily-light assessment; restarting or changing profiles may therefore leave the plant in `UNKNOWN` while sufficient evidence is collected. An eligible adverse condition can still be displayed during this period.
+
+## 7. Updating an existing installation
+
+**Uploading a LittleFS image replaces the entire filesystem partition.** A firmware-only update and a filesystem update have different preservation requirements.
+
+| Update | Required operation |
+|---|---|
+| Firmware source changes only | Compile and upload firmware. |
+| Botanical JSON or frontend changes only, with unchanged firmware interfaces | Upload a compatible LittleFS image. |
+| Changes to both firmware and assets or their contract | Upload both matching components. |
+
+Normal firmware upload with unchanged partitions and full-flash erase disabled is expected to preserve NVS and LittleFS. A merged full-flash image, full erase or partition change may destroy stored data. Confirm the settings before updating.
+
+### Preserve experimental records
+
+Experimental logging is optional and disabled by default after startup. If records must survive an update:
+
+1. Stop logging and export the required files using [`tools/extract_logs.py`](../tools/extract_logs.py), following the [data logging guide](DATA_LOGGING.md). Opening a serial connection may reset the board.
+2. Verify the exported records and keep an independent backup outside the deployment directory. Do not issue `LOG_CLEAR` if records are still required.
+3. Inventory the filesystem content that must survive. Depending on the firmware and previous experiments, logs can include `monitoring.csv`, `monitoring_v2.csv`, `events.txt` and `contexts.jsonl`. Preserve the files that actually exist and are needed, including context metadata for v2 records.
+4. Decide whether to retain logs only on the computer or also restore them to the ESP32. An external backup does not automatically restore device-side records.
+
+The serial log export is not a full filesystem or NVS backup. The completed 50-hour experiment is historical evidence and does not need to be installed on a new device.
+
+### Prepare a preserved filesystem image (optional)
+
+When device-side records must be retained, create a separate staging sketch directory named `TErraBuddy` containing the matching `.ino`, `src/` and `data/` directories. Add verified copies of the logs and any other required filesystem files to their original relative paths under `data/`. Keep original archives unchanged.
+
+Open the staging sketch in Arduino IDE and select **Build LittleFS image in sketch directory**. Verify the generated image size, expected partition configuration and file inventory before uploading. With the appropriate `mklittlefs` version and geometry, offline extraction can be performed using:
+
+```bash
+mklittlefs -b 4096 -p 256 -s 1441792 \
+  -u /path/to/empty-verification-directory /path/to/staged-image.bin
+```
+
+Use the image path reported by the uploader and compare extracted files with the staging copies using SHA-256 or equivalent checks. Allow for filesystem overhead and retain the configured 64 KiB logger free-space guard. The nominal maximum logging limits are not guaranteed to fit together with all installed assets.
+
+Upload only the intended staging image and verify preserved records afterwards. Logging must be explicitly started again when required. Never enable automatic formatting as a recovery shortcut if the filesystem contains valuable data.
+
+### Checkpoint compatibility
+
+NVS checkpoints are checked for schema/version, integrity and profile compatibility. Changing the bytes of a botanical JSON profile, even through whitespace edits, changes its fingerprint and may invalidate the corresponding checkpoint. Incompatible or unavailable checkpoints result in clean initialisation rather than migration of unrelated monitoring data.
+
+Runtime context changes invalidate incompatible history and prevent temporary contexts from overwriting the default profile checkpoint. Partial daily integration is not restored after reboot; alert timing and historical acquisition restart according to the firmware's recovery rules.
+
+Factory reset is a separate device settings operation that resets network configuration, device settings and monitoring checkpoints before rebooting; it does not replace the LittleFS catalogue or web assets and is not a log-clearing command.
+
+## 8. Installation acceptance checklist
+
+Use this checklist for each new installation or significant update. It is a procedure, not a report of test results.
+
+- [ ] Correct board, flash capacity, partition layout and library configuration.
+- [ ] Firmware compilation and LittleFS upload completed successfully.
+- [ ] Botanical catalogue loads and all connected sensors provide plausible readings.
+- [ ] OLED and serial output operate correctly.
+- [ ] WiFi provisioning succeeds and the local web interface opens.
+- [ ] Dashboard shows real measurements and distinct unavailable/stale states where applicable.
+- [ ] Species selection, custom profile creation and plant naming behave as expected.
+- [ ] Timezone configuration and UTC availability are correct.
+- [ ] Monitoring continues when the browser disconnects; no mock data replaces real data.
+- [ ] Reboot restores saved network settings and compatible checkpoints while resetting volatile preferences.
+- [ ] Device resources remain adequate during repeated requests; filesystem headroom is sufficient.
+- [ ] If experimental logging is needed, start, export and stop it and verify preserved records after any update.
+
+## 9. Troubleshooting
+
+| Symptom | Checks |
+|---|---|
+| Compilation fails | Verify the selected Espressif boards package, reference libraries and application partition capacity. |
+| Profile cannot be loaded | Check LittleFS upload, partition layout and `/plants/` contents. |
+| Dashboard does not load | Verify `/www/` assets, assigned IP address and client access on the same LAN. |
+| Device cannot connect to WiFi | Check credentials, network availability and the temporary provisioning access point. Use serial/OLED diagnostics. |
+| Soil moisture remains at 0% | Check probe wiring, supply, ADC configuration and calibration before interpreting it as drought. |
+| Daily light or nighttime status is unavailable | Check UTC synchronisation, timezone and measurement continuity; daily assessment requires complete valid coverage. |
+| Previously saved history is unavailable | Check checkpoint compatibility, profile fingerprint and whether a context change or reset occurred. |
+| Logs stop growing | Check whether logging is enabled, filesystem capacity and logger status (`LOG_INFO`). Export records before clearing them. |
+
+Do not change flash partitions, erase NVS or format LittleFS as a first troubleshooting step. Preserve data first and identify the cause.
