@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file DiagnosticDisplay.h
- * @brief Temporary OLED hardware diagnostic interface.
+ * @brief OLED diagnostics and temporary network setup screen.
  *
  * Uses a shared I2C mutex for display transfers.
  */
@@ -13,6 +16,7 @@
 #include <freertos/semphr.h>
 #include "Types.h"
 
+/** @brief Shares the I2C bus while rendering diagnostics and setup information. */
 class DiagnosticDisplay {
 public:
     /** @brief Initialises the OLED using the shared I2C mutex. */

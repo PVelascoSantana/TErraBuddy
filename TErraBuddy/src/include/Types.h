@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file Types.h
  * @brief Core data types for the TErraBuddy backend.
@@ -8,6 +11,7 @@
  */
 
 #pragma once
+
 #include <stdint.h>
 #include <stddef.h>
 

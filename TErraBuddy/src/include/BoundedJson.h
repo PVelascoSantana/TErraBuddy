@@ -1,9 +1,17 @@
-/** @brief ArduinoJson allocator with a per-document heap ceiling. */
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file BoundedJson.h
+ *  @brief ArduinoJson allocator with a per-document heap ceiling.
+ */
+
 #pragma once
+
 #include <ArduinoJson.h>
 #include <stdlib.h>
 #include <stddef.h>
 
+/** @brief Limits total live JSON allocations for one document. */
 class BoundedJsonAllocator : public ArduinoJson::Allocator {
 public:
     explicit BoundedJsonAllocator(size_t limit = 16384) : limit(limit) {

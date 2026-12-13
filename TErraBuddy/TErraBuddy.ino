@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file TErraBuddy.ino
  * @brief Integrated backend.

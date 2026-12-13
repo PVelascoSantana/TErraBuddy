@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file SessionContext.cpp
+ *  @brief Volatile profile metadata and bounded command mailbox.
+ */
+
 #include "include/SessionContext.h"
 #include <string.h>
 #include <math.h>
@@ -12,9 +19,11 @@ bool ContextMailbox::begin() {
 const char* ContextMailbox::submit(const ContextCommand& command) {
     if (!mutex)
         return "COMMAND_UNAVAILABLE";
+    
     if (xSemaphoreTake(mutex, pdMS_TO_TICKS(20)) != pdTRUE)
         return "COMMAND_BUSY";
-    const char* error = nullptr;
+    
+        const char* error = nullptr;
 
     if (!strcmp(command.id, operation.id))
         error = "REQUEST_ID_REUSED";
@@ -35,9 +44,11 @@ const char* ContextMailbox::submit(const ContextCommand& command) {
 bool ContextMailbox::take(ContextCommand& command) {
     if (!mutex)
         return false;
+    
     if (xSemaphoreTake(mutex, pdMS_TO_TICKS(20)) != pdTRUE)
         return false;
-    const bool ready = operation.status == ContextOperation::Queued;
+    
+        const bool ready = operation.status == ContextOperation::Queued;
 
     if (ready) {
         command = pending;
@@ -52,6 +63,7 @@ bool ContextMailbox::take(ContextCommand& command) {
 void ContextMailbox::finish(const char* error, uint32_t generation, uint32_t revision, bool noop) {
     if (!mutex || xSemaphoreTake(mutex, portMAX_DELAY) != pdTRUE)
         return;
+    
     operation.error = error;
     operation.status = error ? ContextOperation::Failed : ContextOperation::Succeeded;
     operation.generation = generation;
@@ -63,6 +75,7 @@ void ContextMailbox::finish(const char* error, uint32_t generation, uint32_t rev
 ContextOperation ContextMailbox::result() const {
     if (!mutex || xSemaphoreTake(mutex, pdMS_TO_TICKS(20)) != pdTRUE)
         return ContextOperation{};
+    
     ContextOperation copy = operation;
     xSemaphoreGive(mutex);
 
@@ -73,8 +86,10 @@ bool SessionContext::begin(uint32_t id, const BotanicalProfile& profile, uint32_
                            const char* definition) {
     if (!definitionMutex)
         definitionMutex = xSemaphoreCreateMutex();
+    
     if (!definitionMutex || !definition || strlen(definition) >= sizeof(canonical))
         return false;
+    
     boot = id;
     generation = 1;
     revision = 0;
@@ -85,7 +100,6 @@ bool SessionContext::begin(uint32_t id, const BotanicalProfile& profile, uint32_
     awaitingSamples = 0;
     named = false;
     strcpy(name, profile.plant.name);
-    strcpy(pack, "kawaii");
     snprintf(canonical, sizeof(canonical), "%s", definition);
 
     return true;
@@ -113,12 +127,14 @@ void SessionContext::activate(const ContextCommand& command, uint32_t now) {
 
     if (!named)
         strcpy(name, command.candidate.plant.name);
+    
     xSemaphoreGive(definitionMutex);
 }
 
 bool SessionContext::definition(char* output, size_t capacity, uint32_t& currentGeneration) const {
     if (!definitionMutex || xSemaphoreTake(definitionMutex, pdMS_TO_TICKS(20)) != pdTRUE)
         return false;
+    
     const size_t n = strlen(canonical);
     bool ok = n && n < capacity;
 
@@ -141,13 +157,9 @@ bool SessionContext::personalise(const ContextCommand& command) {
         changed = true;
     }
 
-    if (command.hasPack && strcmp(pack, command.pack)) {
-        strcpy(pack, command.pack);
-        changed = true;
-    }
-
     if (changed)
         ++revision;
+    
     return changed;
 }
 
@@ -179,6 +191,6 @@ void SessionContext::describe(MonitoringSnapshot& snapshot) const {
     for (unsigned i = 0; i < 4; ++i)
         if ((awaitingSamples & (1u << i)) && values[i]->valid)
             snapshot.awaitingSamples |= 1u << i;
+    
     strcpy(snapshot.plantName, name);
-    strcpy(snapshot.animationPack, pack);
 }

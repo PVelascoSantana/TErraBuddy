@@ -1,10 +1,17 @@
-/** @brief HTTP validation/queue adapter. Never touches GPSAM managers. */
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file ManagementApi.h
+ *  @brief Validates HTTP management requests and queues owner-loop actions.
+ */
+
 #pragma once
 
 #include "Catalogue.h"
 #include "DeviceSettings.h"
 #include <esp_http_server.h>
 
+/** @brief Routes configuration requests without accessing mutable GPSAM managers. */
 class ManagementApi {
 public:
     void configure(ContextMailbox& commands, SessionContext& context) {

@@ -1,3 +1,4 @@
+/** @file esp_random.h @brief Use repeatable pseudo-random values in host tests. */
 #pragma once
 #include <stdint.h>
 

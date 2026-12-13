@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file StateManager.cpp
  * @brief Implementation of the plant state machine.
@@ -13,46 +16,46 @@
 
 namespace {
 
-/** @brief Maps an environmental deviation to a plant state. */
-PlantState stateFor(const PriorityEntry& e) {
-    const bool below = e.deviation == Deviation::BELOW;
+    /** @brief Maps an environmental deviation to a plant state. */
+    PlantState stateFor(const PriorityEntry& e) {
+        const bool below = e.deviation == Deviation::BELOW;
 
-    if (!below && e.deviation != Deviation::ABOVE)
-        return PlantState::UNKNOWN;
-
-    switch (e.type) {
-        case SensorType::TEMPERATURE:
-            return below ? PlantState::COLD : PlantState::HOT;
-
-        case SensorType::SOIL_MOISTURE:
-            return below ? PlantState::THIRSTY : PlantState::OVERWATERED;
-
-        case SensorType::LIGHT:
-            // Light deficiency requires a daily exposure assessment
-            if (below && e.source != PrioritySource::DAILY_LIGHT)
-                return PlantState::UNKNOWN;
-
-            return below ? PlantState::LOW_LIGHT : PlantState::EXCESS_LIGHT;
-
-        default:
+        if (!below && e.deviation != Deviation::ABOVE)
             return PlantState::UNKNOWN;
+
+        switch (e.type) {
+            case SensorType::TEMPERATURE:
+                return below ? PlantState::COLD : PlantState::HOT;
+
+            case SensorType::SOIL_MOISTURE:
+                return below ? PlantState::THIRSTY : PlantState::OVERWATERED;
+
+            case SensorType::LIGHT:
+                // Light deficiency requires a daily exposure assessment
+                if (below && e.source != PrioritySource::DAILY_LIGHT)
+                    return PlantState::UNKNOWN;
+
+                return below ? PlantState::LOW_LIGHT : PlantState::EXCESS_LIGHT;
+
+            default:
+                return PlantState::UNKNOWN;
+        }
     }
-}
 
-/** @brief Checks whether a condition qualifies for entry or retention. */
-bool eligible(const PriorityEntry& e, uint8_t threshold, bool retaining) {
+    /** @brief Checks whether a condition qualifies for entry or retention. */
+    bool eligible(const PriorityEntry& e, uint8_t threshold, bool retaining) {
 
-    // Entry includes the threshold; retention requires exceeding it.
-    // Reached temporal tolerances qualify independently of numerical risk.
-    return stateFor(e) != PlantState::UNKNOWN &&
-        (e.risk.individual.attentionDue || (e.risk.valid &&
-        (retaining ? e.risk.score > threshold : e.risk.score >= threshold)));
-}
+        // Entry includes the threshold; retention requires exceeding it.
+        // Reached temporal tolerances qualify independently of numerical risk.
+        return stateFor(e) != PlantState::UNKNOWN &&
+            (e.risk.individual.attentionDue || (e.risk.valid &&
+            (retaining ? e.risk.score > threshold : e.risk.score >= threshold)));
+    }
 
-/** @brief Checks whether a condition has a quantified critical risk. */
-bool critical(const PriorityEntry* e) {
-    return e && e->risk.valid && e->risk.score >= 80;
-}
+    /** @brief Checks whether a condition has a quantified critical risk. */
+    bool critical(const PriorityEntry* e) {
+        return e && e->risk.valid && e->risk.score >= 80;
+    }
 
 }
 

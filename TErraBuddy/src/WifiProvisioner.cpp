@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file WifiProvisioner.cpp
+ *  @brief Runs temporary setup AP and station connection transitions.
+ */
+
 #include "include/WifiProvisioner.h"
 #include "include/WebApi.h"
 #include <WiFi.h>

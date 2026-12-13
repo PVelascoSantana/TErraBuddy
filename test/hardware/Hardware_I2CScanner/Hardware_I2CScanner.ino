@@ -1,3 +1,7 @@
+/** @file Hardware_I2CScanner.ino
+ *  @brief Lists I2C device addresses to diagnose sensor and OLED wiring.
+ */
+
 #include <Wire.h>
 
 void setup() {

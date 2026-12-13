@@ -1,4 +1,7 @@
-"""Meaningful read-only mock/fixture contract tests; no hardware dependencies."""
+"""Check fixture semantics and local mock HTTP access without hardware.
+
+Ensures unavailable risks stay unknown and server routes never expose project files.
+"""
 
 import importlib.util
 import json

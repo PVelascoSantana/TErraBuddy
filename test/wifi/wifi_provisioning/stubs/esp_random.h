@@ -1,3 +1,4 @@
+/** @file esp_random.h @brief Make provisioning randomness repeatable on the host. */
 #pragma once
 #include <stdint.h>
 

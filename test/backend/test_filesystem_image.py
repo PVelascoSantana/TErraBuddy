@@ -1,4 +1,7 @@
-"""Optional offline image round-trip. Copies backups only; never opens a serial port."""
+"""Verify a temporary LittleFS image by unpacking and comparing file hashes.
+
+Optional backup copies are used so device logs and serial state remain untouched.
+"""
 import hashlib
 import os
 from pathlib import Path

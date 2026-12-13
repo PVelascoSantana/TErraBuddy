@@ -1,4 +1,4 @@
-// Run every relocated browser test; preserve any failing exit status.
+// Run the browser and accessibility suites, preserving a failing exit status.
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 

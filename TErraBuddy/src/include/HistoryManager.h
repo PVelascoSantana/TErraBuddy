@@ -1,12 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file HistoryManager.h
- * @brief Historical measurements and daily light tracking.
+ * @brief Historical measurements and explicit-boundary daily light tracking.
  *
  * Maintains fixed-size measurement buffers, environmental trends,
  * continuous exposure durations and accumulated daily light.
  */
 
 #pragma once
+
 #include "Types.h"
 
 /** @brief Tracks historical measurements and threshold exposure. */

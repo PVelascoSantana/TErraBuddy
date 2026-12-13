@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove only inter-element SVG indentation in the web build (stdlib only)."""
+"""Compact SVG build assets while checking that their parsed contents are unchanged."""
 
 import re
 import sys

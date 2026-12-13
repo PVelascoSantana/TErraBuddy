@@ -1,4 +1,7 @@
-// Focused local browser integration: real DOM, production-shaped mock API, no screenshots.
+/** @file catalogue_browser.mjs
+ *  @brief Exercise catalogue, custom profiles and watering using the production-shaped mock.
+ *  @details Checks context isolation, botanical illustrations and confirmation flows in the DOM.
+ */
 import assert from 'node:assert/strict';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || new URL('../../frontend/node_modules/playwright/index.mjs', import.meta.url).href);
 const base = process.env.BASE_URL || 'http://127.0.0.1:8000';

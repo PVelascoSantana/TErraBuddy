@@ -1,4 +1,8 @@
-// Production profile/transition/owner code compiled against host filesystem/NVS shims.
+/** @file context_backend.cpp
+ *  @brief Tests catalogue validation and volatile GPSAM context switching on the host.
+ *  @details Filesystem and NVS shims make A–B–A, checkpoint invalidation and reboot cases repeatable.
+ */
+
 #include "Catalogue.h"
 #include "ContextTransition.h"
 #include "FilesystemAccess.h"
@@ -285,9 +289,7 @@ void personalisationAndOwner() {
     update.generation = session.generation;
     update.revision = session.revision;
     update.hasName = true;
-    update.hasPack = true;
     std::strcpy(update.name, "Pepita");
-    std::strcpy(update.pack, "classic");
     std::strcpy(update.id, "preference-1");
     assert(!mailbox.submit(update));
     assert(!std::strcmp(mailbox.submit(update), "REQUEST_ID_REUSED"));
@@ -305,13 +307,14 @@ void personalisationAndOwner() {
                                      invalidate, metadata, clockNow, &audit, reset, noop));
     assert(!reset && !noop && session.generation == 1 && session.revision == 1 && audit.deleted == 0 &&
            audit.events == 0);
-    assert(!std::strcmp(session.name, "Pepita") && !std::strcmp(session.pack, "classic"));
+    assert(!std::strcmp(session.name, "Pepita"));
     mailbox.finish(nullptr, session.generation, session.revision);
     assert(mailbox.result().status == ContextOperation::Succeeded);
     assert(!std::strcmp(mailbox.submit(update), "REQUEST_ID_REUSED"));
     auto snapshot = MonitoringSnapshot{};
     session.describe(snapshot);
-    assert(!std::strcmp(snapshot.animationPack, "classic") && snapshot.generation == 1);
+    assert(!std::strcmp(snapshot.plantName, "Pepita") && snapshot.generation == 1);
+    assert(!session.personalise(update) && session.revision == 1);
     std::cout << "personalisation/mailbox passed\n";
 }
 

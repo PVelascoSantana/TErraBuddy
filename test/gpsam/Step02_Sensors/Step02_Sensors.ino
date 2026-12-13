@@ -1,3 +1,8 @@
+/** @file Step02_Sensors.ino
+ *  @brief Prints live readings and timestamps from concurrent acquisition tasks.
+ *  @details Step 2 verifies sensor availability and snapshot publication on hardware.
+ */
+
 #include "../../src/include/SensorManager.h"
 SensorManager sensors;
 

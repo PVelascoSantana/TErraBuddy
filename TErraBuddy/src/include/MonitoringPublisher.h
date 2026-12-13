@@ -1,6 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /** @file MonitoringPublisher.h
  *  @brief Fixed-size, coherent publication of an already evaluated backend cycle.
  */
+
 #pragma once
 
 #include "StateManager.h"
@@ -8,6 +12,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/portmacro.h>
 
+/** @brief Connectivity, storage, display and resource information. */
 struct MonitoringDevice {
     bool wifiConnected = false, filesystemReady = false, storageReady = false;
     bool loggerReady = false, loggerEnabled = false, loggerBlocked = false;
@@ -23,6 +28,7 @@ struct MonitoringDevice {
     uint32_t filesystemBytes = 0, filesystemUsed = 0;
 };
 
+/** @brief One evaluated backend cycle and its associated device context. */
 struct MonitoringSnapshot {
     uint32_t bootId = 0, sequence = 0, nowMs = 0, profileHash = 0;
     uint64_t utcMs = 0;
@@ -34,11 +40,11 @@ struct MonitoringSnapshot {
     char slug[48]{}, name[48]{}, scientificName[64]{};
     bool provisional = true;
 
-    uint32_t generation = 1, configRevision = 0;
+    uint32_t generation = 1, configRevision = 0; ///< Volatile context identity and revision.
     bool userDefined = false, checkpointAllowed = true;
-    uint8_t awaitingSamples = 0;
+    uint8_t awaitingSamples = 0; ///< Sensors awaiting a post-switch reading.
 
-    char plantName[48]{}, animationPack[8] = "kawaii";
+    char plantName[48]{};
 
     CombinedAssessment combined{};
     PriorityAssessment priority{};
@@ -55,6 +61,7 @@ struct MonitoringSnapshot {
     MonitoringDevice device{};
 };
 
+/** @brief Publishes and copies complete snapshots under a short critical section. */
 class MonitoringPublisher {
 public:
     // Called only by the backend owner, after one complete evaluation cycle.

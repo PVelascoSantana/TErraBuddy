@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file ManagementApi.cpp
+ *  @brief Checks request bounds and context revisions before queueing commands.
+ */
+
 #include "include/ManagementApi.h"
 #include <WiFi.h>
 #include <string.h>
@@ -233,7 +240,6 @@ esp_err_t ManagementApi::handle(httpd_req_t* r, const char* path, const Monitori
         else if (preferences) {
             identity(doc["context"].to<JsonObject>(), s);
             doc["plant_name"] = s.plantName;
-            doc["animation_pack"] = s.animationPack;
             doc["persisted"] = false;
         }
         else {
@@ -290,8 +296,8 @@ esp_err_t ManagementApi::handle(httpd_req_t* r, const char* path, const Monitori
     ContextCommand& c = candidateBuffer;
     c.boot = c.generation = c.revision = c.hash = 0;
     c.kind = ContextCommand::Select;
-    c.id[0] = c.name[0] = c.pack[0] = c.canonical[0] = 0;
-    c.newContext = c.hasName = c.hasPack = false;
+    c.id[0] = c.name[0] = c.canonical[0] = 0;
+    c.newContext = c.hasName = false;
     const char* const selectionKeys[] = {
         "request_id", "expected_boot_id", "expected_generation",           "expected_revision",
         "slug",       "new_context",      "confirm_new_monitoring_context"};
@@ -299,9 +305,9 @@ esp_err_t ManagementApi::handle(httpd_req_t* r, const char* path, const Monitori
         "request_id", "expected_boot_id", "expected_generation", "expected_revision",
         "base_slug",  "overrides",        "new_context",         "confirm_new_monitoring_context"};
     const char* const preferenceKeys[] = {"request_id",        "expected_boot_id", "expected_generation",
-                                          "expected_revision", "plant_name",       "animation_pack"};
+                                          "expected_revision", "plant_name"};
     const char* const* keys = select ? selectionKeys : custom ? customKeys : preferenceKeys;
-    const size_t count = select ? 7 : custom ? 8 : 6;
+    const size_t count = select ? 7 : custom ? 8 : 5;
 
     if (!Catalogue::only(doc.as<JsonVariantConst>(), keys, count) ||
         !id(doc["request_id"], c.id, sizeof(c.id)))
@@ -335,12 +341,8 @@ esp_err_t ManagementApi::handle(httpd_req_t* r, const char* path, const Monitori
     else {
         c.kind = ContextCommand::Personalise;
         c.hasName = doc.as<JsonObjectConst>().containsKey("plant_name");
-        c.hasPack = doc.as<JsonObjectConst>().containsKey("animation_pack");
 
-        if ((!c.hasName && !c.hasPack) ||
-            (c.hasName && !ProfileCodec::text(doc["plant_name"], c.name, sizeof(c.name))) ||
-            (c.hasPack && (!ProfileCodec::text(doc["animation_pack"], c.pack, sizeof(c.pack)) ||
-                           (strcmp(c.pack, "classic") && strcmp(c.pack, "kawaii")))))
+        if (!c.hasName || !ProfileCodec::text(doc["plant_name"], c.name, sizeof(c.name)))
             return fail(r, "422 Unprocessable Entity", "INVALID_PREFERENCES");
     }
 

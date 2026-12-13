@@ -1,3 +1,4 @@
+/** @file esp_http_server.h @brief Capture requests and responses for management HTTP tests. */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>

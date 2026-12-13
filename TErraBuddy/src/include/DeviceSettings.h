@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file DeviceSettings.h
+ *  @brief Device timezone and maintenance operations.
+ */
+
 #pragma once
 
 #include <Arduino.h>
@@ -5,9 +12,10 @@
 #include <atomic>
 #include <string.h>
 
-// HTTP publishes one operation; only the owner loop performs NVS/radio changes.
+/** @brief Queues device actions for owner-loop application and NVS writes. */
 class DeviceSettings {
 public:
+    /** @brief Supported timezone and device maintenance actions. */
     enum class Action : uint8_t {
         Madrid = 0,
         Canarias = 1,
@@ -51,6 +59,7 @@ public:
         UtcPlus1400
     };
 
+    /** @brief Lifecycle of the one pending device operation. */
     enum class Status : uint32_t {
         Idle,
         Reserved,
@@ -141,6 +150,7 @@ public:
         }
     }
 
+    /** @brief Persists a supported timezone without changing monitoring history. */
     bool setTimezone(Action value) {
         if (!ready || !findZone(value))
             return false;

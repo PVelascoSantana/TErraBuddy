@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report deployed source bytes, separate from fixtures/screenshots and FS overhead."""
+"""Report web build size against the device budget, excluding filesystem overhead."""
 
 from pathlib import Path
 import os

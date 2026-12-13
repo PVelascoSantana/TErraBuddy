@@ -1,4 +1,7 @@
-"""Exercise the production logger with a temporary host-only LittleFS shim."""
+"""Exercise the production logger with an isolated LittleFS shim.
+
+Checks log-schema separation, metadata readiness and storage limits without touching device records.
+"""
 from pathlib import Path
 import subprocess
 import tempfile

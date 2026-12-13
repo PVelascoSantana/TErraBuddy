@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file MonitoringJson.cpp
+ *  @brief Serialises published monitoring data into bounded JSON buffers.
+ */
+
 #include "include/MonitoringJson.h"
 #include "include/Config.h"
 #include <math.h>
@@ -5,7 +12,7 @@
 #include <string.h>
 
 namespace {
-    // Small writer with explicit escaping and a hard output bound. No JSON DOM/heap.
+    /** @brief Escapes values and rejects output exceeding a fixed buffer. */
     class Json {
       public:
         Json(char* buffer, size_t capacity) : buffer(buffer), capacity(capacity) {
@@ -333,8 +340,6 @@ size_t MonitoringJson::monitoring(const MonitoringSnapshot& s, uint32_t response
     // Explicit, non-persistent presentation defaults, not user preferences.
     j.raw(",\"preferences\":{");
     j.field("plant_name", s.plantName[0] ? s.plantName : s.name);
-    j.raw(",");
-    j.field("animation_pack", s.animationPack);
     j.raw(",\"persisted\":false}");
     j.raw(",\"checkpoint_persistence_enabled\":");
     j.boolean(s.checkpointAllowed);

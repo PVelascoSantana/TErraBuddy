@@ -1,3 +1,8 @@
+/** @file test_network.cpp
+ *  @brief Simulates provisioning, reconnection and reset without an ESP32 radio.
+ *  @details Fake HTTP, WiFi and NVS implementations make failure paths reproducible.
+ */
+
 #include "include/WifiProvisioner.h"
 #include "include/WebApi.h"
 #include "WiFi.h"

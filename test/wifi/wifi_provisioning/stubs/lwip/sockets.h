@@ -1,3 +1,4 @@
+/** @file sockets.h @brief Simulate IPv4 and IPv6 socket addresses for portal routing checks. */
 #pragma once
 #include <sys/socket.h>
 #include <netinet/in.h>

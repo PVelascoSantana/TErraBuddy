@@ -1,3 +1,4 @@
+/** @file Preferences.h @brief Simulate NVS failures and writes to protect saved credentials. */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>

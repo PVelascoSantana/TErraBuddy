@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file RiskEvaluator.h
  * @brief Instantaneous environmental risk evaluation using GPSAM.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include "Types.h"
 
 /** @brief Evaluates instantaneous environmental stress. */

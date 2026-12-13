@@ -1,3 +1,8 @@
+/** @file Step01_Types.ino
+ *  @brief Exercises core sensor, profile, risk and plant-state structures.
+ *  @details Step 1 checks representative fields and memory layout before module integration.
+ */
+
 #include "../../src/include/Types.h"
 SensorSnapshot readings = {{SensorType::TEMPERATURE, 21.5, 0, true},
                            {SensorType::AIR_HUMIDITY, 65.0, 0, true},

@@ -1,3 +1,8 @@
+/** @file Step07_Priority.ino
+ *  @brief Checks deterministic ordering of current environmental conditions.
+ *  @details Step 7 covers urgency, persistence, trends and unscored daily light.
+ */
+
 #include "../../src/include/PriorityManager.h"
 #include "../../src/include/RiskEvaluator.h"
 #include <math.h>

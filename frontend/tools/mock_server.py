@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only TErraBuddy fixture and session simulator. No device access."""
+"""Serve fixture scenarios and simulated session actions on loopback without a device."""
 
 import argparse
 import copy
@@ -99,7 +99,7 @@ class MockSession:
         self.boot = "mock-" + secrets.token_hex(4)
         self.generation, self.revision = 1, 1
         self.active = profile("boston_fern")
-        self.name, self.pack, self.named = "Pepita", "kawaii", False
+        self.name, self.named = "Pepita", False
         self.operation, self.pending = None, None
         self.metadata_bytes = 0
 
@@ -123,7 +123,7 @@ class MockSession:
             if "new_context" in body and type(body["new_context"]) is not bool:
                 raise ValueError("INVALID_REQUEST")
             candidate = custom_profile(body) if path.endswith("custom-profiles") else profile(body.get("slug"))
-        elif not ("plant_name" in body or "animation_pack" in body) or ("plant_name" in body and not text_valid(body["plant_name"], 47)) or ("animation_pack" in body and body["animation_pack"] not in ("classic", "kawaii")):
+        elif not text_valid(body.get("plant_name"), 47):
             raise ValueError("INVALID_PREFERENCES")
         self.operation = {"operation_id": identifier, "status": "QUEUED", "generation": self.generation, "revision": self.revision, "noop": False}
         self.pending = (time.monotonic() + 0.05, body, candidate)
@@ -148,11 +148,8 @@ class MockSession:
                 if not self.named:
                     self.name = candidate["name"]
         else:
-            noop = ("plant_name" not in body or self.named and self.name == body["plant_name"]) and ("animation_pack" not in body or self.pack == body["animation_pack"])
-            if "plant_name" in body:
-                self.name, self.named = body["plant_name"], True
-            if "animation_pack" in body:
-                self.pack = body["animation_pack"]
+            noop = self.named and self.name == body["plant_name"]
+            self.name, self.named = body["plant_name"], True
         if not noop:
             self.revision += 1
         self.operation.update(status="SUCCEEDED", generation=self.generation, revision=self.revision, noop=noop)
@@ -162,7 +159,7 @@ class MockSession:
         data["boot_id"] = self.boot
         data["profile"].update({key: self.active[key] for key in ("slug", "name", "scientific_name", "provisional", "user_defined")})
         data["profile"].update(generation=self.generation, config_revision=self.revision)
-        data["preferences"].update(plant_name=self.name, animation_pack=self.pack, persisted=False)
+        data["preferences"] = {"plant_name": self.name, "persisted": False}
         data["checkpoint_persistence_enabled"] = self.generation == 1
         if self.generation > 1:
             # A hot-reset fixture has no new evidence; never reuse Boston risk history.
@@ -263,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.error(404, "PROFILE_NOT_FOUND", "Profile not found.")
         elif path == "/api/v1/preferences":
             with SESSION.lock:
-                self.respond(200, {"context": SESSION.identity(), "plant_name": SESSION.name, "animation_pack": SESSION.pack, "persisted": False})
+                self.respond(200, {"context": SESSION.identity(), "plant_name": SESSION.name, "persisted": False})
         elif path.startswith("/api/v1/operations/"):
             with SESSION.lock:
                 SESSION.apply()
@@ -311,7 +308,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/dev/reset":
                     SESSION.reset()
                     return self.respond(200, {"mode": "MOCK", "reset": True})
-                allowed_fields = {"request_id", "expected_boot_id", "expected_generation", "expected_revision", "slug", "new_context", "confirm_new_monitoring_context", "base_slug", "overrides", "plant_name", "animation_pack"}
+                allowed_fields = {"request_id", "expected_boot_id", "expected_generation", "expected_revision", "slug", "new_context", "confirm_new_monitoring_context", "base_slug", "overrides", "plant_name"}
+                if path == "/api/v1/preferences":
+                    allowed_fields = {"request_id", "expected_boot_id", "expected_generation", "expected_revision", "plant_name"}
                 if set(body) - allowed_fields:
                     raise ValueError("INVALID_REQUEST")
                 return self.respond(202, SESSION.submit(path, body))

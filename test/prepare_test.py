@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Prepare a standalone Arduino sketch without touching the production sketch."""
+"""Prepare archived hardware tests in an isolated Arduino sketch.
+
+Arduino IDE compiles sketch-local sources, so the helper copies current modules without editing firmware.
+"""
 
 import argparse
 import shutil

@@ -1,3 +1,8 @@
+/** @file Step06_CombinedRisk.ino
+ *  @brief Verifies interaction bonuses and their bounded effect on GPSAM risks.
+ *  @details Step 6 checks direction matching, invalid inputs and non-accumulating bonuses.
+ */
+
 #include "../../src/include/CombinedRiskEvaluator.h"
 #include "../../src/include/RiskEvaluator.h"
 

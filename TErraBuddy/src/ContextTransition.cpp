@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file ContextTransition.cpp
+ *  @brief Applies a hot reset only after checkpoint and log checks pass.
+ */
+
 #include "include/ContextTransition.h"
 
 const char* ContextTransition::apply(const ContextCommand& command, SessionContext& context,

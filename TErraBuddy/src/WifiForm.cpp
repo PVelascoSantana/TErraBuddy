@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file WifiForm.cpp
+ *  @brief Parses bounded WiFi credentials without retaining request bodies.
+ */
+
 #include "include/WifiForm.h"
 #include <string.h>
 

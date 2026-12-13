@@ -1,4 +1,7 @@
-"""Compile and execute the real C++ publication/JSON adapter on the host."""
+"""Compile and exercise the real C++ monitoring publisher and JSON adapter.
+
+Generated cases guard snapshot integrity and browser-contract compatibility without ESP32 access.
+"""
 import json
 import os
 from pathlib import Path

@@ -1,4 +1,9 @@
-// State labels and shared OLED SVG symbols. No risk evaluation lives here.
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file expressions.js @brief Map device states to labels and shared OLED SVG expressions. */
+
+/** Device state copy shared by live monitoring and browser-only previews. */
 export const STATES = {
     HAPPY: {
         label: '¡Estoy genial!',
@@ -47,6 +52,7 @@ export const STATES = {
     },
 };
 
+/** Point an SVG at the matching face symbol, falling back to UNKNOWN. */
 export function renderExpression(svg, state) {
     const safeState = Object.hasOwn(STATES, state) ? state : 'UNKNOWN';
 

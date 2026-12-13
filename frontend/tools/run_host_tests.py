@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every relocated host test group and retain a failing exit status."""
+"""Run backend, frontend and WiFi host suites and retain a failing exit status."""
 
 from pathlib import Path
 import subprocess

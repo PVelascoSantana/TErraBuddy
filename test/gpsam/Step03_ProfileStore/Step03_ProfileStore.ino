@@ -1,3 +1,8 @@
+/** @file Step03_ProfileStore.ino
+ *  @brief Loads all ten built-in botanical profiles from LittleFS.
+ *  @details Step 3 checks unknown thresholds and rejects missing profiles without changing the last valid one.
+ */
+
 #include "../../src/include/ProfileStore.h"
 #include <math.h>
 ProfileStore store;

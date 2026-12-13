@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file NightDetector.cpp
+ *  @brief Confirms nighttime from local time and sustained light samples.
+ */
+
 #include "include/NightDetector.h"
 #include "include/Config.h"
 #include <time.h>

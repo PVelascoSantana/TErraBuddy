@@ -1,4 +1,9 @@
-// Volatile catalogue/configuration UI. Threshold validation is not risk evaluation.
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file manage.js @brief Handle session-only catalogue, profile and preference workflows. */
+
+// Form threshold validation does not calculate GPSAM risk.
 const $ = id => document.getElementById(id);
 const parameters = {
     temperature: ['Temperatura', '°C'],
@@ -18,6 +23,7 @@ const days = {
 };
 const fields = [];
 const cached = new Map();
+// Volatile catalogue, selected profile and pending-form state.
 let latest = null, catalogue = [], cataloguePromise = null, baseProfile = null, selected = null;
 let busy = false, preferencesDirty = false, confirmResolve = null;
 const errors = {
@@ -47,6 +53,7 @@ const speciesSymbols = new Set([
     'custom'
 ]);
 
+/** Use only bundled botanical symbols, with a generic custom fallback. */
 export function plantArtwork(slug) {
     const species = speciesSymbols.has(slug) ? slug : 'custom';
 
@@ -98,6 +105,7 @@ function message(value, success = false) {
     el.classList.toggle('success', success);
 }
 
+/** Send a management request and translate backend errors for display. */
 async function request(path, { method = 'GET', body } = {}) {
     const headers = {};
 
@@ -139,6 +147,7 @@ async function request(path, { method = 'GET', body } = {}) {
     return data;
 }
 
+/** Retry a read once when the device filesystem is temporarily busy. */
 async function read(path) {
     try {
         return await request(path);
@@ -155,6 +164,7 @@ async function read(path) {
 
 document.querySelectorAll('[data-management-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
 
+/** Ask before replacing the current monitoring context. */
 function confirmContext(name) {
     $('context-target').textContent = `Perfil solicitado: ${name}.`;
     $('context-dialog').showModal();
@@ -175,6 +185,7 @@ $('context-dialog').addEventListener('close', () => {
     confirmResolve = null;
 });
 
+/** Bind writes to the boot, generation and revision currently shown. */
 function identity() {
     if (!latest || !['Simulación conectada', 'Conectado'].includes($('connection-label').textContent.trim())) {
         throw new Error('Espera a tener una conexión válida.');
@@ -191,6 +202,7 @@ function requestId() {
     return [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
 }
 
+/** Submit one context operation and poll its request ID until completion. */
 async function perform(path, method, payload, name = null) {
     if (busy) {
         return false;
@@ -281,6 +293,7 @@ async function perform(path, method, payload, name = null) {
     }
 }
 
+/** Load the catalogue once for both the species grid and custom form. */
 async function profiles() {
     if (!cataloguePromise) {
         cataloguePromise = read('/profiles').then(data => {
@@ -341,6 +354,7 @@ function renderCatalogue() {
     }
 }
 
+/** Display known thresholds and confidence without filling unknown values. */
 function requirementTable(profile, persistence = false) {
     const scroll = node('div', 'table-scroll');
     const table = node('table', 'requirements-table');
@@ -381,6 +395,7 @@ function requirementTable(profile, persistence = false) {
     return scroll;
 }
 
+/** Visualize optimal and critical bounds, including missing limits. */
 function rangeCard(profile, parameter, icon) {
     const [title, unit] = parameters[parameter];
     const values = profile[parameter];
@@ -502,6 +517,7 @@ async function chooseProfile(force) {
 $('select-profile').addEventListener('click', () => chooseProfile(false));
 $('reset-context').addEventListener('click', () => chooseProfile(true));
 
+// Display units and conversion factors for persisted exposure durations.
 const timeUnits = {
     temperature: ['min', 60],
     soil_moisture: ['h', 3600],
@@ -509,6 +525,7 @@ const timeUnits = {
     daily_light: ['días', 1]
 };
 
+/** Register an input and its schema path for later profile validation. */
 function inputField(path, label, unit, container, factor = 1) {
     const wrapper = node('label', '', `${label} (${unit})`), input = document.createElement('input');
     input.type = 'number';
@@ -581,6 +598,7 @@ function setPath(object, path, value) {
     target[path.at(-1)] = value;
 }
 
+/** Populate the custom form from a template or leave it blank for manual entry. */
 async function fillCustom() {
     const manual = document.querySelector('[name="custom-workflow"]:checked').value === 'manual';
     $('custom-template-choice').hidden = manual;
@@ -628,6 +646,7 @@ function clearFieldErrors() {
     }
 }
 
+/** Mark an invalid field and reveal errors inside advanced settings. */
 function invalid(input, error, text) {
     input.setAttribute('aria-invalid', 'true');
     error.textContent = text;
@@ -637,6 +656,7 @@ function invalid(input, error, text) {
     }
 }
 
+// Client-side checks prevent malformed overrides before the device validates them.
 $('custom-form').addEventListener('submit', async event => {
     event.preventDefault();
     clearFieldErrors();
@@ -661,6 +681,7 @@ $('custom-form').addEventListener('submit', async event => {
         name,
         scientific_name: scientific
     };
+    // Effective values include the template; overrides include only user changes.
     const effective = {};
 
     for (const field of fields) {
@@ -763,6 +784,7 @@ window.addEventListener('hashchange', route);
 route();
 
 // Device settings: separate persistent device preferences from volatile plant context.
+// Epochs discard old replies when a new settings action starts.
 let deviceSettingsData = null;
 let settingsLoading = false;
 let settingsSending = false;
@@ -786,6 +808,7 @@ function settingsControls(enabled) {
     }
 }
 
+/** Advance the last reported device time locally until it needs refreshing. */
 function settingsClock() {
     const utc = deviceSettingsData?.utc_ms;
     const elapsed = performance.now() - settingsClockBase;
@@ -809,6 +832,7 @@ function settingsClock() {
     }).format(new Date(utc + elapsed + offset * 60000));
 }
 
+/** Refresh real-device settings without overwriting an edited timezone. */
 async function refreshDeviceSettings() {
     if (location.hash !== '#settings' || settingsLoading || settingsSending) {
         return;
@@ -884,6 +908,7 @@ async function refreshDeviceSettings() {
     }
 }
 
+/** Submit a settings action once and wait for device-reported status. */
 async function changeDeviceSettings(action, extra = {}) {
     if (!deviceSettingsData || settingsSending || settingsPending || latest?.source === 'MOCK') {
         return;

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file StateManager.h
  * @brief Plant state management and transition stabilisation.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include "PriorityManager.h"
 
 /** @brief Consolidated plant state and transition information. */
@@ -57,4 +61,4 @@ private:
     uint32_t since = 0, pendingSince = 0;
 
     bool initialized = false, waiting = false;
-}; 
+};

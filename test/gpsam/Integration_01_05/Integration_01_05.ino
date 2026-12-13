@@ -1,3 +1,8 @@
+/** @file Integration_01_05.ino
+ *  @brief Integrates Steps 1–5 with live acquisition and simulated exposure.
+ *  @details Checks that sensor, profile, risk and temporal modules agree end to end.
+ */
+
 #include "../../src/include/SensorManager.h"
 #include "../../src/include/ProfileStore.h"
 #include "../../src/include/RiskEvaluator.h"

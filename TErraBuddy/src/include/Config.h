@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file Config.h
  * @brief Centralised hardware and acquisition configuration.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include <stdint.h>
 
 namespace Config {
@@ -26,12 +30,12 @@ namespace Config {
     constexpr uint32_t LIGHT_PERIOD = 30000;
     constexpr uint32_t SOIL_PERIOD = 300000;
 
-    // Soil moisture calibration (raw ADC values)
+    // Soil moisture calibration (raw ADC values) (Relative values. MUST be calibrated for the soil used for it to be EXACT)
     constexpr uint16_t SOIL_DRY = 1023;  ///< 0% moisture.
     constexpr uint16_t SOIL_WET = 300;   ///< 100% moisture.
     constexpr uint8_t ADC_RESOLUTION = 10;
 
-    // Night detection (Madrid civil time, automatic CET/CEST).
+    // Default night-detection timezone; an explicit device setting can override it.
     constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0/2,M10.5.0/3";
     constexpr uint8_t NIGHT_START_HOUR = 22;
     constexpr uint8_t NIGHT_END_HOUR = 7;

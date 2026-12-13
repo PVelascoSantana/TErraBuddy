@@ -1,3 +1,4 @@
+/** @file WiFi.h @brief Supply a stable local address and SSID to host HTTP tests. */
 #pragma once
 #include <stdint.h>
 #include <string>

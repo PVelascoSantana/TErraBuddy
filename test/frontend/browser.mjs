@@ -1,4 +1,7 @@
-// Development-only browser verification. Playwright is not a frontend dependency.
+/** @file browser.mjs
+ *  @brief Verify projector/mobile layout and backend-driven monitoring states in a browser.
+ *  @details Local fixtures exercise unknown readings, disconnection, alert retention and previews.
+ */
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';

@@ -1,4 +1,10 @@
-/** @brief Temporary AP provisioning and persistent station connection. */
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file WifiProvisioner.h
+ *  @brief Temporary AP provisioning and persistent station connection.
+ */
+
 #pragma once
 
 #include <Arduino.h>
@@ -11,9 +17,12 @@
 
 class WebApi;
 
+/** @brief Runs WiFi transitions and credentials storage in the owner loop. */
 class WifiProvisioner {
 public:
+    /** @brief Loads saved credentials or starts the temporary setup portal. */
     void begin();
+    /** @brief Advances network state without owning sensor acquisition. */
     void update(WebApi& web);
 
     void requestReset() {
@@ -24,6 +33,7 @@ public:
         reconfigureRequested = true;
     } // owner loop only
 
+    /** @brief Removes only the saved WiFi credentials. */
     bool clearCredentials(); // owner loop only
     bool online() const;
 

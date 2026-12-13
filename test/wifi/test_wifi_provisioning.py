@@ -1,6 +1,7 @@
 """Compile the real WiFi form/provisioner against deterministic host-only stubs.
 
-This exercises the logic, not the Arduino SDK ABI or physical networking.
+This checks malformed forms and network recovery without changing saved device credentials;
+it does not establish Arduino SDK ABI or physical radio behaviour.
 """
 import os
 from pathlib import Path

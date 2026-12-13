@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Build minified frontend assets for the device's web filesystem.
 
 set -euo pipefail
 

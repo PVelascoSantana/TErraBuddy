@@ -1,3 +1,8 @@
+/** @file Step09_Alerts.ino
+ *  @brief Checks independent alert opening, escalation, reminders and recovery.
+ *  @details Step 9 ensures missing data does not silently resolve an active alert.
+ */
+
 #include "../../src/include/AlertManager.h"
 #include <Arduino.h>
 int passed = 0, failed = 0;

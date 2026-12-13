@@ -1,3 +1,4 @@
+/** @file Arduino.h @brief Control time and serial dependencies in WiFi provisioning tests. */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>

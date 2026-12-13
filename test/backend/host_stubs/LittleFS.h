@@ -1,3 +1,4 @@
+/** @file LittleFS.h @brief Back the filesystem-dependent host tests with temporary local files. */
 #pragma once
 #include <fstream>
 #include <filesystem>

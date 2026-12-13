@@ -1,3 +1,8 @@
+/** @file Step05_Temporal.ino
+ *  @brief Tests exposure durations, trends and explicitly bounded daily light integration.
+ *  @details Step 5 checks gaps, duplicate samples, rollover and incomplete-day evidence.
+ */
+
 #include "../../src/include/ProfileStore.h"
 #include "../../src/include/RiskEvaluator.h"
 #include "../../src/include/HistoryManager.h"

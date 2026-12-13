@@ -1,4 +1,7 @@
-"""Compile real C++ catalogue/context logic using host filesystem/NVS shims."""
+"""Check real catalogue and hot-reset logic using host filesystem/NVS shims.
+
+The host run verifies profile validation and incompatible-checkpoint rejection without a device.
+"""
 from pathlib import Path
 import subprocess
 import tempfile

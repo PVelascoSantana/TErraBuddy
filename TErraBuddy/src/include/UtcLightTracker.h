@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file UtcLightTracker.h
  * @brief UTC-aligned daily light integration.
@@ -6,6 +9,7 @@
  */
 
 #pragma once
+
 #include "StorageManager.h"
 #include "HistoryManager.h"
 
@@ -33,4 +37,3 @@ private:
     uint32_t day = 0, covered = 0;
     double integral = 0;
 };
- 

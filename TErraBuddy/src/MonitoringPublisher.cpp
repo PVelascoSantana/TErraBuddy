@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file MonitoringPublisher.cpp
+ *  @brief Atomically publishes evaluated monitoring snapshots.
+ */
+
 #include "include/MonitoringPublisher.h"
 
 void MonitoringPublisher::publish(const MonitoringSnapshot& next) {

@@ -1,3 +1,8 @@
+/** @file context_logger.cpp
+ *  @brief Tests v2 records and context metadata against a temporary LittleFS shim.
+ *  @details Ensures old logs survive and logging never resumes without identified profile metadata.
+ */
+
 #include "DataLogger.h"
 #include <Arduino.h>
 #include <LittleFS.h>

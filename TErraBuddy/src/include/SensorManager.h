@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file SensorManager.h
  * @brief Hardware abstraction and concurrent sensor acquisition.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_SHT31.h>

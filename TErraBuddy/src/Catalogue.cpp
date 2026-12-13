@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file Catalogue.cpp
+ *  @brief Loads built-in profiles and validates RAM-only custom candidates.
+ */
+
 #include "include/Catalogue.h"
 #include "include/FilesystemAccess.h"
 #include <LittleFS.h>

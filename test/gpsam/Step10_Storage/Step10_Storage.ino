@@ -1,4 +1,8 @@
-// Uses isolated NVS test namespace.
+/** @file Step10_Storage.ino
+ *  @brief Tests versioned checkpoints, alert restoration and UTC daily light.
+ *  @details Step 10 uses the isolated tb_test NVS namespace to protect production state.
+ */
+
 #include "../../src/include/StorageManager.h"
 #include "../../src/include/UtcLightTracker.h"
 #include "../../src/include/AlertManager.h"

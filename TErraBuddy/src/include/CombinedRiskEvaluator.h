@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file CombinedRiskEvaluator.h
  * @brief Combined environmental risk evaluation using GPSAM.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include "TemporalEvaluator.h"
 
 /** @brief Supported environmental stress interactions. */

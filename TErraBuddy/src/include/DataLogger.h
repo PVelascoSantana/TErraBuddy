@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file DataLogger.h
  * @brief Autonomous LittleFS logging interface.
@@ -10,7 +13,7 @@
 #include <Arduino.h>
 #include <LittleFS.h>
 
-// Only the main loop may access this logger; LittleFS must already be mounted.
+/** @brief Owner-loop logger for bounded LittleFS records and serial export. */
 class DataLogger {
 public:
     static constexpr uint32_t PERIOD_MS = 60000UL;
@@ -26,7 +29,7 @@ public:
     /** @brief Appends an operational or environmental event. */
     bool event(const char* line);
 
-    // Complete schema-v1 definition retained only as bounded experimental metadata.
+    /** @brief Records the complete profile definition before accepting v2 samples. */
     bool context(uint32_t boot, uint32_t generation, uint32_t hash, const char* canonical);
 
     /** @brief Processes bounded serial command input. */

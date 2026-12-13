@@ -1,3 +1,8 @@
+/** @file Step08_State.ino
+ *  @brief Exercises plant-state entry, hysteresis, recovery and pending transitions.
+ *  @details Step 8 checks critical overrides, nighttime precedence and timer rollover.
+ */
+
 #include "../../src/include/StateManager.h"
 
 int passed = 0, failed = 0;

@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file app.js @brief Render monitoring views and connection states from backend snapshots. */
+
 import { MonitorClient, fetchJSON } from './api.js';
 import { STATES, renderExpression } from './expressions.js';
 import { plantArtwork } from './manage.js';
@@ -143,6 +148,7 @@ const careTopics = [
     ['Mascotas', 'leaf'],
     ['¿Sabías que...?', 'spark']
 ];
+// Last accepted snapshot and its receipt times drive offline and stale displays.
 let snapshot = null;
 let receivedAt = null;
 let receivedMonotonic = null;
@@ -152,9 +158,11 @@ let transportError = '';
 let previewState = 'HAPPY';
 let lastAnnouncement = '';
 let scenarioId = 'happy';
+// Browser-local watering records are scoped to a boot and profile generation.
 const WATERING_KEY = 'terrabuddy.last-watering.v1';
 let lastWatering = null;
 
+/** Identify the current monitoring context for local watering records. */
 function contextId(data) {
     return `${data.boot_id}:${data.profile.generation}`;
 }
@@ -174,6 +182,7 @@ function renderWatering() {
     $('watering-last').textContent = lastWatering ? wateringLabel(lastWatering.timestamp) : 'Sin registro de riego';
 }
 
+/** Restore only a watering record belonging to the current context. */
 function syncWatering(data) {
     try {
         const saved = JSON.parse(localStorage.getItem(WATERING_KEY));
@@ -213,6 +222,7 @@ function icon(name) {
     return svg;
 }
 
+/** Avoid repeating identical screen-reader announcements on each poll. */
 function announce(message) {
     if (lastAnnouncement !== message) {
         $('announcer').textContent = message;
@@ -238,6 +248,7 @@ function timeAgo(ms) {
     return `hace ${Math.floor(seconds / 60)} min`;
 }
 
+// Keep references to metric cards so each snapshot can update them in place.
 const cards = new Map();
 
 for (const metric of metrics) {
@@ -273,6 +284,7 @@ for (const metric of metrics) {
     });
 }
 
+/** Display reading freshness and backend risk labels without recalculating risk. */
 function renderMeasurements() {
     const elapsed = receivedMonotonic === null ? 0 : performance.now() - receivedMonotonic;
 
@@ -355,6 +367,7 @@ function renderConnection() {
     notice.textContent = 'Sin conexión, revisa los ajustes y la conectividad de la red';
 }
 
+/** Present the device state or explain missing coverage and disconnection. */
 function renderState() {
     const state = snapshot?.plant.state || 'UNKNOWN';
     const copy = STATES[state];
@@ -433,6 +446,7 @@ function renderState() {
     $('state-description').hidden = !detail.trim();
 }
 
+/** Show only backend-confirmed daily light totals and attention status. */
 function renderDaily() {
     const day = snapshot?.daily_light;
     $('daily-current').textContent = connected && day?.current ? number.format(day.current.lux_hours) : '—';
@@ -465,6 +479,7 @@ function renderDaily() {
     $('daily-summary').textContent = summary;
 }
 
+/** Preserve active-alert context when current measurements are unavailable. */
 function renderAlerts() {
     const list = $('alerts-list');
     const active = snapshot?.alerts.filter(item => item.active) || [];
@@ -499,6 +514,7 @@ function renderAlerts() {
     }
 }
 
+/** Show static species care notes separately from live assessment. */
 function renderCare() {
     const section = $('care-section'), advice = connected && snapshot && CARE[snapshot.profile.slug];
     section.hidden = !advice;
@@ -537,6 +553,7 @@ function render() {
     renderCare();
 }
 
+// One polling client distributes validated updates to monitoring and management.
 const client = new MonitorClient(data => {
     // An older result from the same boot must not replace a newer snapshot.
     if (snapshot && snapshot.boot_id === data.boot_id && data.sequence < snapshot.sequence) {
@@ -567,6 +584,7 @@ const client = new MonitorClient(data => {
     announce('No se puede actualizar la monitorización. Reintentando conexión.');
 });
 
+/** Switch hash-based views and keep navigation state accessible. */
 function route() {
     const routeName = location.hash.slice(1);
     const name = ['plant', 'species', 'personalise', 'settings', 'about'].includes(routeName) ? routeName : 'plant';
@@ -617,6 +635,7 @@ window.addEventListener('hashchange', () => {
     window.scrollTo(0, 0);
 });
 
+/** Update the browser-only expression preview without changing device state. */
 function renderPreview() {
     renderExpression($('preview-face'), previewState);
     $('preview-message').textContent = STATES[previewState].message;
@@ -722,6 +741,7 @@ window.addEventListener('offline', () => {
     render();
 });
 
+/** Detect mock mode, populate scenarios and start monitoring. */
 async function start() {
     render();
     renderPreview();

@@ -1,4 +1,8 @@
-// Host executable exercises the production publisher/serializer and unchanged GPSAM.
+/** @file embedded_contract.cpp
+ *  @brief Exercises production snapshot publication and JSON serialization on the host.
+ *  @details Checks bounded output, concurrent copies and GPSAM regression cases without hardware.
+ */
+
 #include "MonitoringJson.h"
 #include "RiskEvaluator.h"
 #include <assert.h>

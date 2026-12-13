@@ -1,4 +1,7 @@
-// Optional development-only automated accessibility scan, not a manual audit.
+/** @file accessibility.mjs
+ *  @brief Scan the main views, modal and risk states for automated accessibility regressions.
+ *  @note This complements, but does not replace, a manual accessibility review.
+ */
 import assert from 'node:assert/strict';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || new URL('../../frontend/node_modules/playwright/index.mjs', import.meta.url).href);
 const {default: AxeBuilder} = await import(process.env.AXE_MODULE || new URL('../../frontend/node_modules/@axe-core/playwright/dist/index.mjs', import.meta.url).href);

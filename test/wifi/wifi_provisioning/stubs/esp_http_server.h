@@ -1,3 +1,4 @@
+/** @file esp_http_server.h @brief Capture portal routes and HTTP replies without a device. */
 #pragma once
 #include <stddef.h>
 #include <string>

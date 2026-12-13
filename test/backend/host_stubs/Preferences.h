@@ -1,3 +1,4 @@
+/** @file Preferences.h @brief Model namespaced NVS records for catalogue and checkpoint tests. */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>

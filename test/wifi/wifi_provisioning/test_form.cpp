@@ -1,3 +1,8 @@
+/** @file test_form.cpp
+ *  @brief Validates the bounded WiFi provisioning form parser on the host.
+ *  @details Malformed and randomized inputs exercise decoding without exposing real credentials.
+ */
+
 #include "include/WifiForm.h"
 #include <cassert>
 #include <cstring>

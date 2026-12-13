@@ -1,4 +1,10 @@
-/** @brief Read-only esp_http_server adapter. One server task owns its scratch buffers. */
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file WebApi.h
+ *  @brief Serves monitoring assets and validated configuration routes.
+ */
+
 #pragma once
 
 #include "MonitoringJson.h"
@@ -6,13 +12,17 @@
 
 class ManagementApi;
 
+/** @brief Hosts LittleFS assets and API requests in a separate HTTP task. */
 class WebApi {
 public:
+    /** @brief Attaches handlers for validated configuration requests. */
     void configure(ManagementApi& api) {
         management = &api;
     }
 
+    /** @brief Starts the HTTP service without blocking sensor acquisition. */
     bool begin(MonitoringPublisher& publisher);
+    /** @brief Stops the HTTP service before WiFi provisioning. */
     bool end();
 
     bool active() const {

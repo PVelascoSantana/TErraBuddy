@@ -1,6 +1,11 @@
-// Contract validation and transport only. Assessment values are never derived here.
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file api.js @brief Validate device responses and poll monitoring data without deriving assessments. */
+
 import { STATES } from './expressions.js';
 
+// Allowed backend enums; unknown values must not silently become valid readings.
 const LEVELS = new Set(['OPTIMAL', 'MILD', 'MODERATE', 'SEVERE', 'CRITICAL', 'UNKNOWN']);
 const STATUS = new Set(['OK', 'WAIT', 'ERROR', 'STALE', 'DISABLED']);
 const DEVIATIONS = new Set(['NONE', 'ABOVE', 'BELOW', 'UNKNOWN']);
@@ -15,11 +20,12 @@ function require(condition) {
     }
 }
 
+/** Reject malformed monitoring snapshots before they reach the UI. */
 export function validateSnapshot(data) {
     require(object(data) && data.api_version === 1 && text(data.boot_id) && numeric(data.sequence) && numeric(data.uptime_ms));
     require(['MOCK', 'DEVICE'].includes(data.source));
     require(object(data.profile) && ['slug', 'name', 'scientific_name', 'hash'].every(key => text(data.profile[key])) && numeric(data.profile.generation));
-    require(object(data.preferences) && text(data.preferences.plant_name) && ['classic', 'kawaii'].includes(data.preferences.animation_pack));
+    require(object(data.preferences) && text(data.preferences.plant_name));
     require(object(data.plant) && Object.hasOwn(STATES, data.plant.state) && typeof data.plant.coverage_adequate === 'boolean' && Array.isArray(data.plant.coverage_reasons));
     require(data.plant.pending_state === null || Object.hasOwn(STATES, data.plant.pending_state));
     require(object(data.clock) && typeof data.clock.available === 'boolean' && nullableNumber(data.clock.utc_s));
@@ -54,6 +60,7 @@ export function validateSnapshot(data) {
     return data;
 }
 
+/** Fetch same-origin JSON, reporting unsuccessful HTTP responses as errors. */
 export async function fetchJSON(path, { signal, headers = {} } = {}) {
     const response = await fetch(path, {
         signal,
@@ -69,6 +76,7 @@ export async function fetchJSON(path, { signal, headers = {} } = {}) {
     return response.json();
 }
 
+/** Poll monitoring with a timeout, retry delay and generation-based cancellation. */
 export class MonitorClient {
     constructor(onSnapshot, onError) {
         this.onSnapshot = onSnapshot;
@@ -78,6 +86,7 @@ export class MonitorClient {
         this.failures = 0;
     }
 
+    /** Restart polling, optionally selecting a local mock scenario. */
     refresh(scenario = this.scenario) {
         this.scenario = scenario;
         this.generation += 1;
@@ -87,6 +96,7 @@ export class MonitorClient {
         this.poll(this.generation);
     }
 
+    /** Ignore replies from a superseded request before notifying the view. */
     async poll(generation) {
         const controller = new AbortController();
         this.controller = controller;

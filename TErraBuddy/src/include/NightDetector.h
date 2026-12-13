@@ -1,10 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file NightDetector.h
+ *  @brief Nighttime indication from local time and sustained light samples.
+ */
+
 #pragma once
+
 #include <stdint.h>
 
-// Expressive night detection; does not alter GPSAM assessments.
+/** @brief Determines the nighttime flag without modifying GPSAM risk scores. */
 class NightDetector {
 public:
+    /** @brief Updates the flag from fresh light and a valid UTC clock. */
     bool update(bool valid, float lux, uint32_t sampleMs, uint32_t nowMs, uint64_t utcMs, const char* zoneRule = nullptr);
+    /** @brief Clears accumulated nighttime evidence. */
     void reset();
 
 private:

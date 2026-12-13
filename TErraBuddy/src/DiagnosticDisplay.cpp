@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file DiagnosticDisplay.cpp
  * @brief Hardware diagnostic display implementation.
  *
- * Reports readings, freshness and subsystem status without providing the final UI.
+ * Reports readings, subsystem status and temporary network setup information.
  */
 
 #include "include/DiagnosticDisplay.h"

@@ -1,3 +1,4 @@
+/** @file semphr.h @brief Model timed FreeRTOS locking for host-side concurrency checks. */
 #pragma once
 #include "FreeRTOS.h"
 #include <mutex>

@@ -1,5 +1,7 @@
-// Host-generated production serializer output, injected only by this test harness.
-// This does NOT claim an ESP32/network/hardware test or add a runtime fallback.
+/** @file production_browser.mjs
+ *  @brief Render host-generated production C++ responses in the browser.
+ *  @details Checks contract and source indicators without claiming an ESP32 network test.
+ */
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || new URL('../../frontend/node_modules/playwright/index.mjs', import.meta.url).href);

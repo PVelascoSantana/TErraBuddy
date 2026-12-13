@@ -1,3 +1,4 @@
+/** @file queue.h @brief Simulate queue saturation and delivery of provisioning commands. */
 #pragma once
 #include <stddef.h>
 #include <vector>

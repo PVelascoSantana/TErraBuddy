@@ -1,3 +1,8 @@
+/** @file Hardware_AllSensorsOLED.ino
+ *  @brief Displays raw sensor values on serial and the OLED for wiring checks.
+ *  @details Uses historical soil calibration constants; it is not the active firmware calibration.
+ */
+
 #include <Wire.h>
 #include <U8g2lib.h>
 #include <Adafruit_SHT31.h>

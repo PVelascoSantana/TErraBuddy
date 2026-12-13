@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file TemporalEvaluator.h
  * @brief Temporal assessment of environmental stress.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include "HistoryManager.h"
 #include "ProfileStore.h"
 

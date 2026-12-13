@@ -1,11 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file StorageManager.h
  * @brief Versioned persistent storage interface.
  *
- * Stores profile selection, hourly records, daily light and alert checkpoints.
+ * Stores hourly records, daily light and alerts; retains a legacy profile key.
  */
 
 #pragma once
+
 #include <stdint.h>
 #include <stddef.h>
 #include <Preferences.h>

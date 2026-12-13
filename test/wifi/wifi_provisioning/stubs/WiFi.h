@@ -1,3 +1,4 @@
+/** @file WiFi.h @brief Control station and access-point states during recovery tests. */
 #pragma once
 #include "Arduino.h"
 #include <string>

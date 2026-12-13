@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file ProfileCodec.cpp
+ *  @brief Validates profile thresholds, confidence and temporal limits.
+ */
+
 #include "include/ProfileCodec.h"
 #include <math.h>
 #include <string.h>

@@ -1,3 +1,8 @@
+/** @file Step04_InstantRisk.ino
+ *  @brief Checks instantaneous GPSAM scores, severity and invalid-input handling.
+ *  @details Step 4 also verifies that air humidity and low instantaneous light remain unscored.
+ */
+
 #include "../../src/include/ProfileStore.h"
 #include "../../src/include/RiskEvaluator.h"
 ProfileStore store;

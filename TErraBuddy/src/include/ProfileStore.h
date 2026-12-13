@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file ProfileStore.h
  * @brief Botanical profile storage and loading interface.
@@ -7,6 +10,7 @@
  */
 
 #pragma once
+
 #include <Arduino.h>
 #include "Types.h"
 

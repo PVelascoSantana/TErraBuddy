@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate C++ serializer cases, then run the relocated browser integration check."""
+"""Generate production C++ responses for the browser contract check."""
 
 import os
 from pathlib import Path

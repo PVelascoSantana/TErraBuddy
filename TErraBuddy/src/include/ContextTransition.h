@@ -1,10 +1,17 @@
-/** @brief Owner-only hot reset; storage/log prerequisites are injected for testing. */
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file ContextTransition.h
+ *  @brief Owner-loop hot reset with explicit storage prerequisites.
+ */
+
 #pragma once
 
 #include "SessionContext.h"
 #include "UtcLightTracker.h"
 
 namespace ContextTransition {
+    /** @brief Applies a validated command or leaves the active context untouched on failure. */
     const char* apply(
         const ContextCommand& command,
         SessionContext& context,

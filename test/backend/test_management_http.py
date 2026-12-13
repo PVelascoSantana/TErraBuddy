@@ -1,4 +1,7 @@
-"""Host-check the production ManagementApi HTTP validation and command admission."""
+"""Host-check real management HTTP validation and bounded command admission.
+
+Fake network/filesystem services exercise conflicts and failure responses without firmware upload.
+"""
 from pathlib import Path
 import subprocess
 import tempfile

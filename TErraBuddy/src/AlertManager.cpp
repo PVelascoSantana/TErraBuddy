@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
 /**
  * @file AlertManager.cpp
  * @brief Environmental alert lifecycle implementation.
@@ -124,7 +127,7 @@ bool AlertManager::restore(uint32_t packed, uint32_t nowMs) {
     for (unsigned i=0; i<7; ++i)
         if (((packed >> (4*i)) & 15u) > 6) return false;
     
-        reset();
+    reset();
     
     for (unsigned i=0; i<7; ++i) {
         unsigned n = (packed >> (4*i)) & 15u;

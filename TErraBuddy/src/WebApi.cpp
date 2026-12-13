@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 TErraBuddy contributors
+
+/** @file WebApi.cpp
+ *  @brief Serves allowlisted LittleFS assets and validated API routes.
+ */
+
 #include "include/WebApi.h"
 #include "include/ManagementApi.h"
 #include "include/FilesystemAccess.h"

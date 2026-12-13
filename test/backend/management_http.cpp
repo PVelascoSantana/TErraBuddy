@@ -1,3 +1,8 @@
+/** @file management_http.cpp
+ *  @brief Exercises catalogue GET and queued configuration HTTP handlers on the host.
+ *  @details Simulates filesystem contention and checks origin, bounds and operation results.
+ */
+
 #include "ManagementApi.h"
 #include "FilesystemAccess.h"
 #include <LittleFS.h>
@@ -30,7 +35,6 @@ int main(int argc, char** argv) {
     snapshot.bootId = 0x1234;
     std::strcpy(snapshot.slug, "boston_fern");
     std::strcpy(snapshot.plantName, "Helecho de Boston");
-    std::strcpy(snapshot.animationPack, "kawaii");
     snapshot.generation = 1;
     snapshot.configRevision = 0;
     char output[8192];
@@ -109,12 +113,20 @@ int main(int argc, char** argv) {
             "bad-custom",
             "\"base_slug\":null,\"overrides\":{\"name\":\"Incomplete\"},\"confirm_new_monitoring_context\":true"));
     assert(malformed.status == "422 Unprocessable Entity");
+    auto obsolete = call("/api/v1/preferences", HTTP_PATCH,
+                         body("obsolete-pack", "\"plant_name\":\"Nuevo nombre\",\"animation_pack\":\"classic\""));
+    assert(obsolete.status == "400 Bad Request");
+    assert(call("/api/v1/preferences", HTTP_PATCH, body("missing-name", "\"plant_name\":null")).status ==
+           "422 Unprocessable Entity");
+    auto preferences = call("/api/v1/preferences", HTTP_GET, "");
+    assert(preferences.status == "200 OK");
+    assert(preferences.output.find("animation_pack") == std::string::npos);
     auto preference =
         call("/api/v1/preferences", HTTP_PATCH,
-             body("preference", "\"plant_name\":\"Nuevo nombre\",\"animation_pack\":\"classic\""));
+             body("preference", "\"plant_name\":\"Nuevo nombre\""));
     assert(preference.status == "202 Accepted");
     assert(mailbox.take(candidate) && candidate.kind == ContextCommand::Personalise);
-    assert(candidate.hasName && candidate.hasPack && !std::strcmp(candidate.name, "Nuevo nombre"));
+    assert(candidate.hasName && !std::strcmp(candidate.name, "Nuevo nombre"));
     assert(call("/api/v1/operations/preference", HTTP_GET, "").status == "200 OK");
     std::cout
         << "GET catalogue/detail, no pairing, same-origin, strict inputs, conflicts, queued/completed, preference passed\n";

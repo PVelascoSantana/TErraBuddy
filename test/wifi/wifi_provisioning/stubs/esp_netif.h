@@ -1,3 +1,4 @@
+/** @file esp_netif.h @brief Provide a test network interface name for portal binding. */
 #pragma once
 #include <cstring>
 using esp_netif_t = int;
