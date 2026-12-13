@@ -39,6 +39,7 @@ const errors = {
     REQUEST_ID_REUSED: 'La solicitud ya se recibió. Comprueba su estado antes de repetirla.'
 };
 
+// Change if you updated the catalogue
 const speciesSymbols = new Set([
     'aloe',
     'boston_fern',

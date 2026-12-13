@@ -4,6 +4,7 @@
 /** @file Catalogue.h
  *  @brief Built-in profiles and RAM-only candidate construction.
  */
+
 #pragma once
 
 #include "ProfileCodec.h"

@@ -99,15 +99,15 @@ Activating a different profile starts a new monitoring context, clearing incompa
 
 ## Extending the built-in catalogue
 
-For ordinary use, the custom-profile option is the simplest way to monitor a species outside the built-in catalogue. Permanently adding another illustrated species is a development task. The current fixed catalogue deliberately keeps supported species and their presentation explicit; adding a JSON file alone is insufficient.
+For ordinary use, the custom-profile option is the simplest way to monitor a species outside the built-in catalogue. 
 
-1. **Botanical definition:** copy an existing profile into [`data/plants/`](../TErraBuddy/data/plants/), assign a unique nonzero ID (avoiding the custom-profile ID `65535`) and slug, and define the thresholds, tolerances, confidence codes and references. The filename must match the slug. Keep unsupported values as `null` with confidence `ND`.
-2. **Firmware catalogue:** extend the supported slug list and any associated catalogue-size assumptions in [`Catalogue`](../TErraBuddy/src/Catalogue.cpp) and its header. The generic profile decoder and GPSAM algorithms do not need species-specific changes.
-3. **Frontend:** update the relevant catalogue presentation, species mappings and care information in [`frontend/src/`](../frontend/src/). Review `js/manage.js` and `js/app.js` for species-specific content and assumptions; add the matching botanical illustration to `assets/icons.svg` if a dedicated illustration is desired, you should use the same structure from the other plants in the svg file.
-4. **Development tools and tests:** update the mock server's supported species list, affected fixtures and catalogue assertions. Validate profile loading, selection, context reset and rendering.
+Permanently adding another illustrated species is a development task, as dynamic discovery and presentation of arbitrary species is not supported (yet?). The current fixed catalogue deliberately keeps supported species and their presentation explicit; adding a JSON file alone is insufficient. 
+
+1. **Botanical definition:** copy an existing profile into [`data/plants/`](../TErraBuddy/data/plants/), assign a unique nonzero ID (check other profiles IDs) and slug, and define the thresholds, tolerances, confidence codes and references. The filename must match the slug. Keep unsupported values as `null` with confidence `ND`.
+2. **Firmware catalogue:** extend the supported slug list and any associated catalogue-size assumptions in [`Catalogue`](../TErraBuddy/src/Catalogue.cpp) and its header. (Check the comments in the code)
+3. **Frontend:** update the relevant catalogue presentation, species mappings and care information in [`frontend/src/`](../frontend/src/). Review `js/manage.js` and `js/app.js` for species-specific content and assumptions (Check the comments in the code). You can add the matching botanical illustration to `assets/icons.svg` if  desired (you should use the same structure from the other plants in the svg file). 
+4. **Development tools and tests (if wanted):** update the mock server's supported species list, affected fixtures and catalogue assertions. Validate profile loading, selection, context reset and rendering.
 5. **Deployment:** rebuild the production frontend (`npm run build` from `frontend/`), run the affected tests, compile and upload the firmware, and upload the updated LittleFS image.
-
-The separation between botanical definitions and the generic evaluation model makes extending the catalogue possible without redesigning GPSAM. Fully dynamic discovery and presentation of arbitrary installed species is not supported by the current application.
 
 ## Nested schema and constraints
 

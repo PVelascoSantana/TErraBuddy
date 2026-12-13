@@ -10,6 +10,7 @@
 #include <LittleFS.h>
 #include <string.h>
 
+// Change if you updated the catalogue
 const char* const Catalogue::SLUGS[COUNT] = {"aloe",        "boston_fern",  "jade",   "monstera",
                                              "peace_lily",  "philodendron", "pothos", "rubber_plant",
                                              "snake_plant", "spider_plant"};

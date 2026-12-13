@@ -66,8 +66,9 @@ const alertLabels = {
     DAILY_LOW_LIGHT: 'Exposición diaria insuficiente',
     DAILY_EXCESS_LIGHT: 'Exposición diaria excesiva'
 };
-// Concise care excerpts from the reviewed, separately retained frontend/care/*.json files.
+
 // Education is static and never changes GPSAM or real-time recommendations.
+// Change if you updated the catalogue
 const CARE = {
     aloe: [
         'Ventanas luminosas y terrazas protegidas del frío.',

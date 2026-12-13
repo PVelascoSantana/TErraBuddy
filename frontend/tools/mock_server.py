@@ -22,6 +22,7 @@ BASE["boot_id"] = f"mock-{secrets.token_hex(4)}"
 SCENARIOS = {item["id"]: item for item in json.loads((FIXTURES / "scenarios.json").read_text(encoding="utf-8"))}
 STARTED = time.monotonic()
 PLANTS = ROOT / "TErraBuddy/data/plants"
+# Change if you updated the catalogue
 SLUGS = ("aloe", "boston_fern", "jade", "monstera", "peace_lily", "philodendron", "pothos", "rubber_plant", "snake_plant", "spider_plant")
 PARAMETERS = ("temperature", "soil_moisture", "light", "daily_light")
 LIMITS = ("critical_min", "optimal_min", "optimal_max", "critical_max")
