@@ -70,7 +70,7 @@ These activities address software correctness, mathematical consistency and hard
 
 See the [validation report](VALIDATION.md) for experimental results, test procedures and limitations.
 
-## Documentation and traceability
+## Documentation
 
 The repository maintains technical guides, development specifications and bilingual project documentation. Source code uses English comments and Doxygen-style documentation for interfaces and implementation details.
 
