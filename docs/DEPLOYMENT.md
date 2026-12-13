@@ -116,8 +116,8 @@ On a device without usable saved network credentials, TErraBuddy starts a tempor
 5. Reconnect the phone or computer to the same local network and open the device's assigned IP address, shown on the OLED and in the serial output.
 
 <p align="center">
-  <img src="assets/UI_pics/WiFi_conectar.png" alt="WiFi config page" width="30%" />
-  <img src="assets/UI_pics/OLED_IP.jpeg" alt="OLED showing IP" width="30%" />
+  <img src="assets/UI_pics/WiFi_conectar.png" alt="WiFi config page" width="20%" />
+  <img src="assets/UI_pics/OLED_IP.jpeg" alt="OLED showing IP" width="14%" />
 </p>
 
 The interface is intended for trusted local networks. It uses local HTTP, without application-level user authentication or HTTPS. Do not expose it directly to the Internet
