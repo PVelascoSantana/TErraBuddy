@@ -101,7 +101,7 @@ Activating a different profile starts a new monitoring context, clearing incompa
 
 For ordinary use, the custom-profile option is the simplest way to monitor a species outside the built-in catalogue. 
 
-Permanently adding another illustrated species is a development task, as dynamic discovery and presentation of arbitrary species is not supported (yet?). The current fixed catalogue deliberately keeps supported species and their presentation explicit; adding a JSON file alone is insufficient. 
+Permanently adding another illustrated species is a development task, as dynamic discovery and presentation of arbitrary species is not supported (yet?). The steps you should follow to update the catalogue are: 
 
 1. **Botanical definition:** copy an existing profile into [`data/plants/`](../TErraBuddy/data/plants/), assign a unique nonzero ID (check other profiles IDs) and slug, and define the thresholds, tolerances, confidence codes and references. The filename must match the slug. Keep unsupported values as `null` with confidence `ND`.
 2. **Firmware catalogue:** extend the supported slug list and any associated catalogue-size assumptions in [`Catalogue`](../TErraBuddy/src/Catalogue.cpp) and its header. (Check the comments in the code)
