@@ -16,7 +16,7 @@ Developed as an academic project at the University of Granada, TErraBuddy combin
 
 <p align="center">
   <img src="docs/assets/UI_pics/frontend_readme_main.png" alt="TErraBuddy monitoring dashboard" width="49%" />
-  <img src="docs/assets/UI_pics/frontend_readme_main.png" alt="Assembled TErraBuddy academic prototype in the plant" width="49%" />
+  <img src="docs/assets/final_prototype.jpeg" alt="Assembled TErraBuddy academic prototype in the plant" width="49.7%" />
 </p>
 
 ## Main features
