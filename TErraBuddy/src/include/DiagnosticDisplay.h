@@ -77,7 +77,7 @@ private:
                          uint32_t maxAge, bool enabled, bool seen);
     static const char* label(Health status);
 
-    U8G2_SH1107_SEEED_128X128_F_HW_I2C oled{U8G2_R0, U8X8_PIN_NONE};
+    U8G2_SH1107_SEEED_128X128_F_HW_I2C oled{U8G2_R3, U8X8_PIN_NONE};
     SemaphoreHandle_t mutex = nullptr;
 
     bool ready = false, seenT = false, seenRH = false, seenSoil = false, seenLight = false;
